@@ -17,7 +17,7 @@ use serde::Deserialize;
 use tauri::AppHandle;
 
 use super::exec::{act, log_invoked};
-use crate::screens;
+use librumad2::screens;
 
 /// Numbered/lettered menu options read a single keystroke with no Enter;
 /// free-text prompts (course-code search, `Bajas`/`Altas`/`Cambio`'s

@@ -6,7 +6,7 @@
 use tauri::AppHandle;
 
 use super::exec::{act, log_invoked};
-use crate::screens::{self, TuiScreen};
+use librumad2::screens::{self, TuiScreen};
 
 #[tauri::command]
 pub async fn login(

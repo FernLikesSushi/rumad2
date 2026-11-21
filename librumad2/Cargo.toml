@@ -1,0 +1,21 @@
+[package]
+name = "librumad2"
+version = "0.1.0"
+description = "Scraping library for the RUMAD system: drives its SSH TUI and classifies screens into typed data"
+authors = ["Fern"]
+edition = "2021"
+license = "LGPL-3.0-or-later"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"
+vt100 = "0.16"
+regex = "1"
+russh = "0.63.1"
+# russh is async-only, so the library needs a runtime and `async fn` in the
+# `RumadScreen` trait object.
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "time", "net", "macros", "sync"] }
+async-trait = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

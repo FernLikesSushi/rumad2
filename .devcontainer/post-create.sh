@@ -8,4 +8,4 @@ sudo chown -R "$(id -u):$(id -g)" node_modules /workspaces/target
 corepack enable
 pnpm install
 
-cargo fetch --manifest-path src-tauri/Cargo.toml
+cargo fetch

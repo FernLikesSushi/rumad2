@@ -167,7 +167,7 @@ impl TuiSession {
     /// to wait for more. Used by the long-lived background watcher
     /// (`commands::exec::spawn_screen_watcher`) that ticks continuously
     /// rather than waiting on one specific redraw the way `settle` does.
-    pub(crate) async fn drain_available(&mut self) -> Result<bool> {
+    pub async fn drain_available(&mut self) -> Result<bool> {
         let mut changed = false;
         while self.pump_once().await? {
             changed = true;
@@ -193,7 +193,7 @@ impl TuiSession {
     /// Reflects the last `ChannelMsg::Eof`/`Close` a pump observed -- so
     /// this is only meaningful right after a pump (`pump_once`/`settle`/
     /// `drain_available`) has run, not as an independent poll.
-    pub(crate) fn is_closed(&self) -> bool {
+    pub fn is_closed(&self) -> bool {
         self.closed
     }
 

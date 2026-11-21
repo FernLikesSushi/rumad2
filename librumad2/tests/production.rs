@@ -34,9 +34,9 @@
 //! backs out immediately -- it never actually submits `Login`'s 4 fields,
 //! so no real login attempt (successful or not) ever happens.
 
-use rumad_2_lib::config;
-use rumad_2_lib::screens::{self, Dialog, MenuKind, RumadScreen, SearchKind, TuiScreen};
-use rumad_2_lib::ssh::session::TuiSession;
+use librumad2::config;
+use librumad2::screens::{self, Dialog, MenuKind, RumadScreen, SearchKind, TuiScreen};
+use librumad2::ssh::session::TuiSession;
 
 async fn connect_as_shared_account() -> TuiSession {
     TuiSession::connect(

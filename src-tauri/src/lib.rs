@@ -1,23 +1,10 @@
-//! Two things live in this crate: the Tauri app (`run`, and `commands` --
-//! private, since it's IPC glue built on `tauri::AppHandle`) and a
-//! standalone RUMAD-scraping library underneath it (`ssh` to connect and
-//! drive a session, `screens` to classify its raw VT100 text into typed
-//! data). The two are independent -- nothing in `screens`/`ssh`/`config`
-//! depends on Tauri, and the `tauri` feature (on by default, gating
-//! `commands`/`run()` plus the `tauri`/`tauri-plugin-opener`/`tauri-build`
-//! dependencies themselves) makes that actually enforced rather than just
-//! true by convention: a caller that only wants the scraping depends on
-//! this crate with `default-features = false` and pulls in none of Tauri.
+//! The Tauri app: `run()` plus the `commands` IPC glue on top of
+//! `librumad2`, which does all the SSH/scraping work.
 
-#[cfg(feature = "tauri")]
 mod commands;
-pub mod config;
-pub mod screens;
-pub mod ssh;
 
-#[cfg(feature = "tauri")]
 use commands::{AppState, ScreenSeq};
-#[cfg(feature = "tauri")]
+#[cfg(target_os = "ios")]
 use tauri::Manager;
 
 // WKWebView's own scroll view already rubber-bands once its content
@@ -31,7 +18,7 @@ use tauri::Manager;
 // hierarchy" pattern `tauri-plugin-native-map`'s Swift plugin already
 // uses for `MKMapView`, just from the Rust side instead, since this
 // only needs one property flipped rather than a whole plugin.
-#[cfg(all(feature = "tauri", target_os = "ios"))]
+#[cfg(target_os = "ios")]
 fn enable_native_bounce(window: &tauri::WebviewWindow) {
     use objc2::msg_send;
     use objc2::runtime::AnyObject;
@@ -50,7 +37,6 @@ fn enable_native_bounce(window: &tauri::WebviewWindow) {
     });
 }
 
-#[cfg(feature = "tauri")]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()

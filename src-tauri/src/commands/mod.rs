@@ -13,9 +13,9 @@ pub mod login;
 use exec::{act, finish, log_invoked, log_screen, spawn_screen_watcher, stamp, ScreenUpdate, SCREEN_CHANGED_EVENT};
 pub use exec::ScreenSeq;
 
-use crate::config;
-use crate::screens::{self, ClassifiedScreen, TuiScreen};
-use crate::ssh::session::TuiSession;
+use librumad2::config;
+use librumad2::screens::{self, ClassifiedScreen, TuiScreen};
+use librumad2::ssh::session::TuiSession;
 
 /// Holds the one live TUI session for this app instance, if connected.
 /// `tokio::sync::Mutex`, not `std::sync::Mutex` -- `act`/`spawn_screen_watcher`

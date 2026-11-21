@@ -107,7 +107,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri -> target
+          workspaces: . -> target
 
       - run: pnpm install --frozen-lockfile
 
@@ -192,7 +192,7 @@ jobs:
 
           $payload = "msix-payload"
           New-Item -ItemType Directory -Path "$payload\Assets" -Force | Out-Null
-          Copy-Item "src-tauri\target\release\rumad-2.exe" "$payload\rumad-2.exe"
+          Copy-Item "target\release\rumad-2.exe" "$payload\rumad-2.exe"
           Copy-Item "src-tauri\icons\Square150x150Logo.png" "$payload\Assets\Square150x150Logo.png"
           Copy-Item "src-tauri\icons\Square44x44Logo.png" "$payload\Assets\Square44x44Logo.png"
           Copy-Item "src-tauri\icons\StoreLogo.png" "$payload\Assets\StoreLogo.png"
@@ -220,7 +220,7 @@ jobs:
             throw "makeappx.exe/signtool.exe not found under Windows Kits -- skipping MSIX"
           }
 
-          $bundleDir = "src-tauri\target\release\bundle\msix"
+          $bundleDir = "target\release\bundle\msix"
           New-Item -ItemType Directory -Path $bundleDir -Force | Out-Null
           $msixPath = "$bundleDir\rumad-2_$($tauriConf.version)_x64.msix"
 
@@ -238,8 +238,8 @@ jobs:
         with:
           name: rumad-2-windows-msix
           path: |
-            src-tauri/target/release/bundle/msix/*.msix
-            src-tauri/target/release/bundle/msix/*.cer
+            target/release/bundle/msix/*.msix
+            target/release/bundle/msix/*.cer
 
       # tauri-action already resolved/uploaded to this same release above
       # (via `releaseId`); this just attaches the one bundle type it
@@ -250,13 +250,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! compgen -G "src-tauri/target/release/bundle/msix/*.msix" > /dev/null; then
+          if ! compgen -G "target/release/bundle/msix/*.msix" > /dev/null; then
             echo "No MSIX bundle produced (Package MSIX step failed/skipped) -- skipping upload."
             exit 0
           fi
           gh release upload "${{ needs.release.outputs.tag }}" \
-            src-tauri/target/release/bundle/msix/*.msix \
-            src-tauri/target/release/bundle/msix/*.cer \
+            target/release/bundle/msix/*.msix \
+            target/release/bundle/msix/*.cer \
             --clobber \
             --repo "${{ github.repository }}"
 
@@ -313,7 +313,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri -> target
+          workspaces: . -> target
 
       - run: pnpm install --frozen-lockfile
 

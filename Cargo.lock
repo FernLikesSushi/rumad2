@@ -2582,6 +2582,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "librumad2"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "regex",
+ "russh",
+ "serde",
+ "tokio",
+ "vt100",
+]
+
+[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3721,19 +3734,15 @@ name = "rumad-2"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "async-trait",
+ "librumad2",
  "objc2",
- "regex",
- "russh",
  "serde",
- "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-native-map",
  "tauri-plugin-opener",
  "tauri-plugin-os",
  "tokio",
- "vt100",
 ]
 
 [[package]]

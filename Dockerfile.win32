@@ -67,7 +67,7 @@ COPY . .
 # own flag instead (confirmed live -- with `--` present, cargo itself
 # rejected it as an unknown argument). No `--runner` needed either: the
 # gnu target links via the mingw-w64 `x86_64-w64-mingw32-gcc` linker
-# configured in src-tauri/.cargo/config.toml, not a special runner binary.
+# configured in .cargo/config.toml, not a special runner binary.
 RUN pnpm run tauri build \
     --target x86_64-pc-windows-gnu
 
@@ -79,7 +79,7 @@ RUN pnpm run tauri build \
 # create`/`docker cp` against) ends up a few MB instead of 10GB+, since
 # unused builder-stage layers never become part of it.
 FROM scratch AS export
-COPY --from=builder /app/src-tauri/target/x86_64-pc-windows-gnu/release/bundle/nsis /nsis
+COPY --from=builder /app/target/x86_64-pc-windows-gnu/release/bundle/nsis /nsis
 # `scratch` has no filesystem of its own, so there's nothing here `CMD`
 # could actually exec -- but `docker create` still requires *some*
 # command be set on the image (confirmed live: "no command specified"

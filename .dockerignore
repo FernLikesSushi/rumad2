@@ -1,6 +1,6 @@
 node_modules
 dist
-src-tauri/target
+target
 src-tauri/gen/android/.gradle
 src-tauri/gen/android/**/build
 src-tauri/gen/android/**/.cxx
@@ -11,5 +11,5 @@ src-tauri/gen/apple/**/DerivedData
 .idea
 *.log
 ./node_modules
-./src-tauri/target
+./target
 ./dist

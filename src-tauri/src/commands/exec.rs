@@ -9,8 +9,8 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::AppState;
-use crate::screens::{self, ClassifiedScreen, TuiScreen};
-use crate::ssh::session::TuiSession;
+use librumad2::screens::{self, ClassifiedScreen, TuiScreen};
+use librumad2::ssh::session::TuiSession;
 
 /// Event name the frontend listens for (`@tauri-apps/api/event`'s
 /// `listen`) to redraw itself when `spawn_screen_watcher` sees a change --
