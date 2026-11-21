@@ -1,5 +1,5 @@
-import type { JSX } from "solid-js";
-import { LogOut, Plus, Minus, RefreshCw, Calendar } from "lucide-solid";
+import type { JSX } from "@solidjs/web";
+import { LogOut, Plus, Minus, RefreshCw, Calendar } from "@lucide/solid";
 import type { MenuKind } from "./tui";
 
 export type IconMenu = MenuKind | "Matricula" | "Unknown";

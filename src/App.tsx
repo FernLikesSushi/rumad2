@@ -1,17 +1,25 @@
-import { Footer } from "./components/Footer";
 import { Drawer } from "./components/Drawer";
 import { BottomNav } from "./components/BottomNav";
 import { TuiDialogHandler } from "./components/TuiDialogHandler";
 import { Toast } from "./components/Toast";
-import { HashRouter, Route } from "@solidjs/router";
-import { Heart } from "lucide-solid";
+import { createRouter, hashHistory } from "@solidjs/router";
 import { Connect } from "./page/Connect";
 import { TuiSession } from "./page/TuiSession";
 import { DevScreens } from "./page/DevScreens";
 import { Map } from "./page/Map";
 import { ClassPreview } from "./page/ClassPreview/ClassPreview";
-import { t } from "./i18n";
 import "./App.css";
+
+const Router = createRouter({
+  routes: [
+    { path: "/", component: Connect },
+    { path: "/session", component: TuiSession },
+    { path: "/map/:roomCode?", component: Map },
+    { path: "/class-preview", component: ClassPreview },
+    { path: "/dev", component: DevScreens },
+  ],
+  history: hashHistory(),
+});
 
 // The thin top-level shell: a two-route router picking between the two
 // pages. `Connect` navigates to "/session" after a successful `connect`;
@@ -20,8 +28,8 @@ import "./App.css";
 // logout, or the remote's own "PROCESO CONCLUIDO").
 function App() {
   return (
-    <HashRouter
-      root={(props) => (
+    <Router>
+      {(props) => (
         // `justify-start`, not `-center`: this wraps every page's children as
         // one group, so centering it would re-center (and visibly shift) the
         // header whenever the rest of the content is short or still loading
@@ -41,13 +49,7 @@ function App() {
           <BottomNav />
         </main>
       )}
-    >
-      <Route path="/" component={Connect} />
-      <Route path="/session" component={TuiSession} />
-      <Route path="/map/:roomCode?" component={Map} />
-      <Route path="/class-preview" component={ClassPreview} />
-      <Route path="/dev" component={DevScreens} />
-    </HashRouter>
+    </Router>
   );
 }
 

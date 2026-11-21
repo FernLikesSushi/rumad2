@@ -1,12 +1,9 @@
-import { SettingsButton } from '../components/SettingsButton'
-import { Match, Switch, Show, onMount } from "solid-js";
+import { Match, Switch, Show, onSettled } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { t } from "../i18n";
-import { devMode, setDevMode } from "../data/devMode";
 import { ensureStarted, screen, busy, canExit, canContinue, send, exitScreen, continueScreen, login, disconnect as disconnectSession } from "../data/tui";
 import type { TuiScreen } from "../data/tui";
 import { Spinner } from "../components/Spinner";
-import { Toggle } from "../components/Toggle";
 import { MenuScreen } from "../screens/MenuScreen";
 import { LoginScreen } from "../screens/Login";
 import { MatriculaScreen } from "../screens/Matricula/Matricula";
@@ -16,7 +13,7 @@ import { WeeklyScheduleScreen } from "../screens/WeeklySchedule/WeeklySchedule";
 import { SearchScreen } from "../screens/SearchScreen";
 import { DisconnectedScreen } from "../screens/Disconnected";
 import { UnknownScreen } from "../screens/Unknown";
-import { ArrowLeft, LogOut, Settings, StepForward } from "lucide-solid";
+import { ArrowLeft, StepForward } from "@lucide/solid";
 import { Header } from '../components/Header';
 
 // Renders whatever's in `data/tui.ts` and dispatches to the right screen
@@ -26,7 +23,9 @@ import { Header } from '../components/Header';
 export function TuiSession() {
   const navigate = useNavigate();
 
-  onMount(() => ensureStarted());
+  onSettled(() => {
+    ensureStarted();
+  });
 
   function goToConnect() {
     navigate("/", { replace: true });
@@ -106,13 +105,15 @@ export function TuiSession() {
               </Match>
             </Switch>
 
-            <div class="flex justify-center py-4" classList={{ invisible: !busy() }}>
-              <Spinner />
-            </div>
+            <Show when={busy()} keyed>
+              <div class={["flex justify-center py-2", { invisible: !busy() }]}>
+                <Spinner />
+              </div>
+            </Show>
 
             <Show when={canContinue() || canExit()}>
-              <div class="flex flex-col items-center gap-2.5 py-16">
-                <div class="flex flex-col justify-center gap-4 ">
+              <div class="flex flex-col items-center gap-2.5 pt-2">
+                <div class="flex flex-col justify-center gap-4">
                   <Show when={canContinue()} keyed>
                     <button class="btn btn-outline btn-primary" disabled={busy()} onClick={continueScreen}>
                       <StepForward />

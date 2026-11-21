@@ -1,5 +1,5 @@
-import { JSX } from "solid-js";
-import { Calendar, Code, Map, PlugZap, Unplug } from "lucide-solid";
+import type { JSX } from "@solidjs/web";
+import { Calendar, Code, Map, PlugZap, Unplug } from "@lucide/solid";
 import { t } from "../i18n";
 import { devMode } from "./devMode";
 

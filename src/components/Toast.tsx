@@ -16,8 +16,7 @@ export function Toast() {
       <For each={toasts()}>
         {(item) => (
           <div
-            class="alert alert-success transition-opacity duration-250"
-            classList={{ "opacity-0": item.closing }}
+            class={["alert alert-success transition-opacity duration-250", { "opacity-0": item.closing }]}
           >
             <span>{item.message}</span>
           </div>

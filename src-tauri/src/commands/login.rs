@@ -6,7 +6,7 @@
 use tauri::AppHandle;
 
 use super::exec::{act, log_invoked};
-use crate::screens::{self, ClassifiedScreen, TuiScreen};
+use crate::screens::{self, TuiScreen};
 
 #[tauri::command]
 pub async fn login(
@@ -15,7 +15,7 @@ pub async fn login(
     access_code: String,
     ssn_last4: String,
     birth_date: String,
-) -> Result<ClassifiedScreen, String> {
+) -> Result<super::exec::ScreenUpdate, String> {
     log_invoked(&format!(
         "login(id_number={id_number:?}, access_code=<redacted>, ssn_last4=<redacted>, birth_date={birth_date:?})"
     ));

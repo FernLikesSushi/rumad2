@@ -10,7 +10,8 @@ mod exec;
 pub mod interact;
 pub mod login;
 
-use exec::{act, finish, log_invoked, log_screen, spawn_screen_watcher, SCREEN_CHANGED_EVENT};
+use exec::{act, finish, log_invoked, log_screen, spawn_screen_watcher, stamp, ScreenUpdate, SCREEN_CHANGED_EVENT};
+pub use exec::ScreenSeq;
 
 use crate::config;
 use crate::screens::{self, ClassifiedScreen, TuiScreen};
@@ -33,7 +34,7 @@ pub async fn connect(
     app: AppHandle,
     username: Option<String>,
     password: Option<String>,
-) -> Result<ClassifiedScreen, String> {
+) -> Result<ScreenUpdate, String> {
     log_invoked(&format!(
         "connect(username={:?}, password={})",
         username,
@@ -63,21 +64,21 @@ pub async fn connect(
     let mut guard = state.0.lock().await;
     *guard = Some(session);
     let result = finish(&mut guard, result);
+    let update = result.as_ref().ok().map(|r| stamp(&app, r.clone()));
     drop(guard);
 
     // Started here rather than above: needs the session already stored in
     // `AppState` (so its own lock attempts find it) and the resolved
     // screen as its baseline to diff against.
-    if let Ok(result) = &result {
-        spawn_screen_watcher(app.clone(), result.clone());
-    }
-    result
+    let result = result?;
+    spawn_screen_watcher(app.clone(), result);
+    Ok(update.expect("stamped above when Ok"))
 }
 
 /// Re-read the current screen without sending any input, e.g. to poll for
 /// a redraw that's still settling.
 #[tauri::command]
-pub async fn get_screen(app: AppHandle) -> Result<ClassifiedScreen, String> {
+pub async fn get_screen(app: AppHandle) -> Result<ScreenUpdate, String> {
     log_invoked("get_screen()");
     act(app, async |session| session.refresh().await).await
 }
@@ -151,16 +152,14 @@ pub async fn disconnect(app: AppHandle) -> Result<(), String> {
     if let Some(session) = guard.take() {
         session.close().await;
     }
+    let update = stamp(&app, ClassifiedScreen {
+        screen: TuiScreen::Disconnected,
+        dialog: None,
+        can_exit: false,
+        can_continue: false,
+    });
     drop(guard);
 
-    let _ = app.emit(
-        SCREEN_CHANGED_EVENT,
-        &ClassifiedScreen {
-            screen: TuiScreen::Disconnected,
-            dialog: None,
-            can_exit: false,
-            can_continue: false,
-        },
-    );
+    let _ = app.emit(SCREEN_CHANGED_EVENT, &update);
     Ok(())
 }

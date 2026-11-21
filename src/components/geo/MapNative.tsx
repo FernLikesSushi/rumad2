@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, onMount } from "solid-js";
+import { createEffect, onSettled } from "solid-js";
 import { invoke } from "@tauri-apps/api/core";
 
 // Android and iOS, via the app-internal `tauri-plugin-native-map` crate
@@ -41,7 +41,7 @@ export function MapViewNative(props: { lat: number; lng: number; zoom?: number; 
     await invoke("plugin:native-map|update_frame", { payload: frame() });
   }
 
-  onMount(() => {
+  onSettled(() => {
     invoke("plugin:native-map|create_map", {
       payload: { ...frame(), lat: props.lat, lng: props.lng, zoom: props.zoom ?? 15 },
     }).then(() => {
@@ -56,30 +56,28 @@ export function MapViewNative(props: { lat: number; lng: number; zoom?: number; 
     const modalObserver = new MutationObserver(() => void updateFrame());
     modalObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
-    onCleanup(() => {
+    return () => {
       resizeObserver.disconnect();
       modalObserver.disconnect();
       window.removeEventListener("scroll", updateFrame, true);
       window.removeEventListener("resize", updateFrame);
       created = false;
       void invoke("plugin:native-map|dispose");
-    });
+    };
   });
 
   // Skips the initial run -- `create_map` above already set the starting
   // camera/marker; this only reacts to later prop changes (e.g.
   // navigating from one room's `Map` route to another without unmounting).
-  createEffect((isFirst: boolean = true) => {
-    const lat = props.lat;
-    const lng = props.lng;
-    const zoom = props.zoom ?? 15;
-    const title = props.title;
-    if (!isFirst && created) {
+  createEffect(
+    () => ({ lat: props.lat, lng: props.lng, zoom: props.zoom ?? 15, title: props.title }),
+    ({ lat, lng, zoom, title }) => {
+      if (!created) return;
       void invoke("plugin:native-map|set_camera", { payload: { lat, lng, zoom } });
       void invoke("plugin:native-map|set_marker", { payload: { lat, lng, title } });
-    }
-    return false;
-  });
+    },
+    { defer: true },
+  );
 
   return <div ref={placeholder} class="w-full h-full" />;
 }

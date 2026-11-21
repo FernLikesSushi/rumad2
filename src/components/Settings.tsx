@@ -1,6 +1,4 @@
-import { PawPrint } from "lucide-solid";
-import { createEffect, createSignal, Show, Signal } from "solid-js";
-import { useNavigate } from "@solidjs/router";
+import { createEffect, createSignal } from "solid-js";
 import { locale, setLocale, t } from "../i18n";
 import { loadUsername, password, saveUsername, setPassword } from "../data/username";
 import { devMode, setDevMode } from "../data/devMode";
@@ -9,13 +7,10 @@ import { ToggleButton } from "./ToggleButton";
 import { TermsOfService } from "./TermsOfService";
 
 export function Settings() {
-    const navigate = useNavigate();
     const [username, setUsername] = createSignal(loadUsername());
 
 
-    createEffect(() => {
-        saveUsername(username());
-    });
+    createEffect(username, saveUsername);
 
     function submit(e: Event) {
         e.preventDefault();

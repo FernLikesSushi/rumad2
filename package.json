@@ -14,23 +14,24 @@
   },
   "license": "LGPL-3.0-or-later",
   "dependencies": {
-    "@solidjs/router": "^1.0.0",
+    "@lucide/solid": "^1.77.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "^2.0.3",
     "@tailwindcss/vite": "^4.3.3",
     "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/plugin-opener": "^2.5.4",
     "@tauri-apps/plugin-os": "^2.3.2",
-    "lucide-solid": "^1.37.0",
-    "solid-js": "^1.9.15",
+    "solid-js": "^2.0.3",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
     "@tauri-apps/cli": "^2.11.4",
     "daisyui": "^5.7.22",
     "postcss": "^8.5.26",
     "postcss-preset-env": "^11.5.0",
     "typescript": "~5.6.3",
-    "vite": "^6.4.3",
-    "vite-plugin-solid": "^2.11.14"
+    "vite": "^8.3.8"
   },
   "volta": {
     "node": "24.20.0"

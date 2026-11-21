@@ -1,4 +1,4 @@
-import { Settings as SettingsIcon, X } from "lucide-solid";
+import { Settings as SettingsIcon, X } from "@lucide/solid";
 import { createSignal } from "solid-js";
 import { t } from "../i18n";
 import { Settings } from "./Settings";
@@ -27,7 +27,7 @@ export function SettingsButton({ }) {
                 has no null-content case to guard the way
                 `NoticeDialog`'s dialog data does, so no memo needed
                 here. */}
-            <div class="modal" classList={{ "modal-open": open() }} onClick={() => setOpen(false)}>
+            <div class={["modal", { "modal-open": open() }]} onClick={() => setOpen(false)}>
                 <div
                     class="modal-box relative max-w-xl px-4 py-16"
                     role="dialog"

@@ -6,7 +6,7 @@ export function GoogleMap(props: { lat: number, lng: number, zoom?: number }) {
             height="100%"
             loading="lazy"
 
-            referrerPolicy="no-referrer-when-downgrade"
+            referrerpolicy="no-referrer-when-downgrade"
             src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&q=${props.lat},${props.lng}&zoom=${zoom}`}
         />
     );

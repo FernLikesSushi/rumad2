@@ -4,7 +4,8 @@ import { t } from "../i18n";
 // UI state for the notice dialog below -- derived from a `Dialog`
 // (specifically `Notice`; `Processing` doesn't open this), not the same
 // thing as one.
-type DialogBox = { title: string; message: string };
+// `title` is a getter so it follows locale changes while open.
+type DialogBox = { title: () => string; message: string };
 
 // Owns the show/dismiss state a `<NoticeDialog>` needs -- `TuiRouter` and
 // `Connect` each open one the same way (an error dialog on a rejected
@@ -36,14 +37,14 @@ export function NoticeDialog(props: { dialog: DialogBox | null; onClose: () => v
   const shown = createMemo<DialogBox | null>((prev) => props.dialog ?? prev ?? null);
 
   return (
-    <div class="modal" classList={{ "modal-open": props.dialog !== null }} onClick={props.onClose}>
+    <div class={["modal", { "modal-open": props.dialog !== null }]} onClick={props.onClose}>
       <div
         class="modal-box"
         role="alertdialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 class="font-bold text-lg">{shown()?.title}</h3>
+        <h3 class="font-bold text-lg">{shown()?.title()}</h3>
         <p class="py-4">{shown()?.message}</p>
         <div class="modal-action">
           <button class="btn" onClick={props.onClose}>

@@ -14,7 +14,7 @@ import { WeeklyScheduleScreen } from "../screens/WeeklySchedule/WeeklySchedule";
 import { SearchScreen } from "../screens/SearchScreen";
 import { DisconnectedScreen } from "../screens/Disconnected";
 import { UnknownScreen } from "../screens/Unknown";
-import { ArrowLeft, LogOut, StepForward } from "lucide-solid";
+import { ArrowLeft, LogOut, StepForward } from "@lucide/solid";
 
 const KINDS: TuiScreen["kind"][] = [
   "Menu",
@@ -94,7 +94,7 @@ export function DevScreens() {
               </Match>
             </Switch>
 
-            <div class="flex flex-col items-center gap-2.5 py-16">
+            <div class="flex flex-col items-center gap-2.5 pt-2">
               <div class="flex flex-col justify-center gap-4">
                 <button class="btn btn-outline btn-primary" onClick={() => console.log("[dev] continue")}>
                   <StepForward />

@@ -17,7 +17,7 @@ use serde::Deserialize;
 use tauri::AppHandle;
 
 use super::exec::{act, log_invoked};
-use crate::screens::{self, ClassifiedScreen};
+use crate::screens;
 
 /// Numbered/lettered menu options read a single keystroke with no Enter;
 /// free-text prompts (course-code search, `Bajas`/`Altas`/`Cambio`'s
@@ -35,7 +35,7 @@ pub enum SendAction {
 }
 
 #[tauri::command]
-pub async fn send(app: AppHandle, action: SendAction) -> Result<ClassifiedScreen, String> {
+pub async fn send(app: AppHandle, action: SendAction) -> Result<super::exec::ScreenUpdate, String> {
     log_invoked(&format!("send({action:?})"));
     act(app, async move |session| {
         let raw = session.screen_text();

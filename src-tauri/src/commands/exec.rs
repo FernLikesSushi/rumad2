@@ -3,6 +3,8 @@
 //! `ClassifiedScreen`, and the stdout logging that mirrors both onto the
 //! terminal.
 
+use serde::Serialize;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -17,6 +19,27 @@ use crate::ssh::session::TuiSession;
 /// constructs `Disconnected` here: one event, whether the session ends
 /// because the backend saw EOF or because the user explicitly logged out.
 pub(super) const SCREEN_CHANGED_EVENT: &str = "screen-changed";
+
+/// What commands return and `screen-changed` carries: a classified screen
+/// plus a sequence number. A command's response and a watcher event travel
+/// on separate channels and can arrive out of order, so the frontend keeps
+/// whichever has the highest `seq`. Always stamp while holding the session
+/// lock, so `seq` order matches the order the screens were read.
+#[derive(Debug, Clone, Serialize)]
+pub struct ScreenUpdate {
+    pub seq: u64,
+    #[serde(flatten)]
+    pub classified: ClassifiedScreen,
+}
+
+/// Managed app state: the counter behind `ScreenUpdate::seq`.
+#[derive(Default)]
+pub struct ScreenSeq(AtomicU64);
+
+pub(super) fn stamp(app: &AppHandle, classified: ClassifiedScreen) -> ScreenUpdate {
+    let seq = app.state::<ScreenSeq>().0.fetch_add(1, Ordering::Relaxed) + 1;
+    ScreenUpdate { seq, classified }
+}
 
 /// If the screen signals a graceful end of session (`Disconnected` --
 /// `handle_scene_change` below has already confirmed the SSH channel
@@ -103,7 +126,7 @@ fn handle_scene_change(guard: &mut Option<TuiSession>) -> Result<ClassifiedScree
 /// lets that borrow's lifetime track the argument correctly; a
 /// manually-split `Fut` generic can't express that dependency without
 /// boxing the future.
-pub(super) async fn act<F>(app: AppHandle, send: F) -> Result<ClassifiedScreen, String>
+pub(super) async fn act<F>(app: AppHandle, send: F) -> Result<ScreenUpdate, String>
 where
     F: AsyncFnOnce(&mut TuiSession) -> anyhow::Result<()>,
 {
@@ -111,7 +134,8 @@ where
     let mut guard = state.0.lock().await;
     let session = guard.as_mut().ok_or("not connected")?;
     send(session).await.map_err(|e| e.to_string())?;
-    handle_scene_change(&mut guard)?.or_err()
+    let classified = handle_scene_change(&mut guard)?.or_err()?;
+    Ok(stamp(&app, classified))
 }
 
 /// Long-lived background reader, one per connected session (started right
@@ -148,12 +172,13 @@ pub(super) fn spawn_screen_watcher(app: AppHandle, mut last: ClassifiedScreen) {
             let Ok(result) = handle_scene_change(&mut guard) else {
                 return;
             };
-            drop(guard);
-
-            if result != last {
-                let _ = app.emit(SCREEN_CHANGED_EVENT, &result);
-                last = result;
+            if result == last {
+                continue;
             }
+            let update = stamp(&app, result.clone());
+            drop(guard);
+            let _ = app.emit(SCREEN_CHANGED_EVENT, &update);
+            last = result;
         }
     });
 }

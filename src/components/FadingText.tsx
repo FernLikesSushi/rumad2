@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 const FADE_MS = 1000;
 const DISPLAY_MS = 8000;
@@ -7,7 +7,7 @@ export function FadingText(props: { texts: string[]; class?: string }) {
   const [index, setIndex] = createSignal(0);
   const [visible, setVisible] = createSignal(true);
 
-  onMount(() => {
+  onSettled(() => {
     if (props.texts.length <= 1) return;
 
     let timeoutId: ReturnType<typeof setTimeout>;
@@ -25,7 +25,7 @@ export function FadingText(props: { texts: string[]; class?: string }) {
     }
 
     scheduleFadeOut();
-    onCleanup(() => clearTimeout(timeoutId));
+    return () => clearTimeout(timeoutId);
   });
 
   return (

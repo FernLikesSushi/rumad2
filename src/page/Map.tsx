@@ -7,7 +7,7 @@ import { MapViewNative } from "../components/geo/MapNative";
 import { isMobile } from "../data/platform";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { t } from "../i18n";
-import { List, Search } from "lucide-solid";
+import { List, Search } from "@lucide/solid";
 
 // Universal links -- each opens the platform's own app if it's installed
 // (that's what `openUrl` hands off to on mobile), falling back to that
@@ -163,11 +163,7 @@ function RoomCodeTableModal(props: {
               {([code, room]) => (
                 <a
                   href={`/map/${code}`}
-                  class="flex gap-2 items-baseline rounded px-2 py-1 hover:bg-base-200"
-                  classList={{
-                    "bg-base-300": code === props.currentCode,
-                    "text-primary": code === props.currentCode,
-                  }}
+                  class={["flex gap-2 items-baseline rounded px-2 py-1 hover:bg-base-200", { "bg-base-300": code === props.currentCode, "text-primary": code === props.currentCode }]}
                   onClick={e => {
                     e.preventDefault();
                     props.onSelect(code);

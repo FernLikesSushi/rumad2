@@ -1,4 +1,4 @@
-import { X } from "lucide-solid";
+import { X } from "@lucide/solid";
 import { createSignal, For } from "solid-js";
 import { t } from "../i18n";
 
@@ -14,7 +14,7 @@ export function TermsOfService() {
                 {t().termsOfService.title}
             </button>
 
-            <div class="modal" classList={{ "modal-open": open() }} onClick={() => setOpen(false)}>
+            <div class={["modal", { "modal-open": open() }]} onClick={() => setOpen(false)}>
                 <div
                     class="modal-box relative max-w-xl"
                     role="dialog"

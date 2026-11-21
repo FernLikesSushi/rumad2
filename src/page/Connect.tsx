@@ -3,7 +3,7 @@ import { useNavigate } from "@solidjs/router";
 import { t } from "../i18n";
 import { Header } from "../components/Header";
 import { loadUsername, password } from "../data/username";
-import { PawPrint } from "lucide-solid";
+import { PawPrint } from "@lucide/solid";
 import { FadingText } from "../components/FadingText";
 import { shuffledQuotes } from "../data/quotes";
 import { createKeyboardListener } from "../components/KeyboardListener";
@@ -33,16 +33,17 @@ export function Connect() {
     typedBuffer = (typedBuffer + key.toLowerCase()).slice(-LOKI_CODE.length);
     if (typedBuffer !== LOKI_CODE) return;
 
-    setLokiMode((lokiMode) => !lokiMode);
-    setShowLokiToast(lokiMode());
+    const next = !lokiMode();
+    setLokiMode(next);
+    setShowLokiToast(next);
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => setShowLokiToast(false), LOKI_TOAST_MS);
   });
 
   onCleanup(() => clearTimeout(toastTimeout));
 
-  createEffect(() => {
-    if (connected()) navigate("/session");
+  createEffect(connected, (isConnected) => {
+    if (isConnected) navigate("/session");
   });
 
   function submit(e: Event) {

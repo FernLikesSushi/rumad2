@@ -16,7 +16,7 @@ pub mod screens;
 pub mod ssh;
 
 #[cfg(feature = "tauri")]
-use commands::AppState;
+use commands::{AppState, ScreenSeq};
 #[cfg(feature = "tauri")]
 use tauri::Manager;
 
@@ -58,6 +58,7 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_native_map::init())
         .manage(AppState::default())
+        .manage(ScreenSeq::default())
         .invoke_handler(tauri::generate_handler![
             commands::connect,
             commands::get_screen,

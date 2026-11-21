@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { A } from "@solidjs/router";
+import { NavLink } from "./NavLink";
 import { connected } from "../data/tui";
 import { navItems } from "../data/navItems";
 
@@ -19,10 +19,10 @@ export function BottomNav() {
         <div class="dock sm:hidden">
             <For each={navItems(connected())}>
                 {(item) => (
-                    <A href={item.path} end={item.end} activeClass="dock-active">
+                    <NavLink href={item.path} end={item.end} activeClass="dock-active">
                         {item.icon}
                         <span class="dock-label">{item.label}</span>
-                    </A>
+                    </NavLink>
                 )}
             </For>
         </div>

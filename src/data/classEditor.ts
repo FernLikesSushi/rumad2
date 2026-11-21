@@ -1,4 +1,4 @@
-import { createMemo, createSignal } from "solid-js";
+import { createEffect, createMemo, createRoot, createSignal } from "solid-js";
 import { CourseSection, Meeting } from "./tui";
 import { t } from "../i18n";
 import { showToast } from "./toast";
@@ -6,10 +6,10 @@ import { showToast } from "./toast";
 export interface Course {
   courseCode: string;
   section: string;
-  room: string; // Some courses may not have a room assigned yet
+  room: string; // may be empty: no room assigned yet
   schedule: string;
   credits: number;
-  professor: string | undefined; // Some courses may not have a professor assigned yet
+  professor: string | undefined; // no professor assigned yet
   meetings: Meeting[];
 }
 
@@ -28,139 +28,94 @@ export interface ValidateScheduleResult {
 }
 
 const STORAGE_KEY = "rumad-class-profiles";
-const emptyState: ClassEditorState = {
-  profiles: {},
-  selectedProfileName: null,
-};
 
-// `STORAGE_KEY`/`emptyState` above must come first: this is called
-// immediately below to seed the signal's initial value, and a `const`
-// referenced before its own declaration line has run throws
-// ("Cannot access before initialization"), not just reads as undefined.
-function loadInitial(): ClassEditorState {
-  if (typeof localStorage === "undefined") {
-    return emptyState;
-  }
+function load(): ClassEditorState {
   try {
-    return (
-      JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") ?? emptyState
-    );
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    if (saved) return saved;
   } catch {
-    return emptyState;
+    // corrupt entry: start fresh
   }
+  return { profiles: {}, selectedProfileName: null };
 }
 
-function persist(value: ClassEditorState) {
-  setStoredState(value);
-  if (typeof localStorage !== "undefined") {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-  }
-}
+// Always write through updaters: Solid 2 stages writes, so reading the
+// signal right after setting it would return the old state.
+const [state, setState] = createSignal<ClassEditorState>(load());
+export const classEditorState = state;
 
-const [storedState, setStoredState] =
-  createSignal<ClassEditorState>(loadInitial());
+export const selectedProfile = createRoot(() =>
+  createMemo(() => {
+    const { profiles, selectedProfileName } = state();
+    return selectedProfileName === null ? null : (profiles[selectedProfileName] ?? null);
+  }),
+);
 
-export const classEditorState = createMemo(() => storedState());
-export const selectedProfile = createMemo<ClassProfile | null>(() => {
-  const { profiles, selectedProfileName } = storedState();
-  if (selectedProfileName === null) {
-    return null;
-  }
-  return profiles[selectedProfileName] ?? null;
-});
+// App-lifetime: persist every committed change.
+createRoot(() => createEffect(state, (value) => localStorage.setItem(STORAGE_KEY, JSON.stringify(value))));
 
 export function saveClassProfile(name: string, profile: ClassProfile) {
-  const current = storedState();
-  persist({ ...current, profiles: { ...current.profiles, [name]: profile } });
+  setState((s) => ({ ...s, profiles: { ...s.profiles, [name]: profile } }));
 }
 
-// Shared by `addCourseToProfile`/`removeCourseFromProfile` below --
-// `updater` returning the same `courses` reference back (no actual
-// change, e.g. adding a course that's already there) skips both the
-// `saveClassProfile` write and the toast, so a no-op click doesn't pop one.
-function updateProfileCourses(name: string | null, updater: (courses: Course[]) => Course[]): boolean {
-  if (!name) return false;
-  const profile = storedState().profiles[name];
-  if (!profile) return false;
-  const courses = updater(profile.courses);
-  if (courses === profile.courses) return false;
-  saveClassProfile(name, { courses });
-  return true;
+export function deleteClassProfile(name: string) {
+  setState(({ profiles: { [name]: _removed, ...profiles }, selectedProfileName }) => ({
+    profiles,
+    selectedProfileName: selectedProfileName === name ? null : selectedProfileName,
+  }));
+}
+
+export function selectClassProfile(name: string | null) {
+  setState((s) => ({ ...s, selectedProfileName: name }));
+}
+
+const isSameCourse = (a: Course, code: string, section: string) => a.courseCode === code && a.section === section;
+
+// Applies `edit` to profile `name`'s courses. Returning the same array means
+// "no change", which skips the write; the result says whether anything changed.
+function editCourses(name: string | null, edit: (courses: Course[]) => Course[]): boolean {
+  let changed = false;
+  setState((s) => {
+    const profile = name ? s.profiles[name] : undefined;
+    if (!name || !profile) return s;
+    const courses = edit(profile.courses);
+    if (courses === profile.courses) return s;
+    changed = true;
+    return { ...s, profiles: { ...s.profiles, [name]: { ...profile, courses } } };
+  });
+  return changed;
 }
 
 export function addCourseToProfile(name: string | null, course: Course) {
-  const added = updateProfileCourses(name, (courses) => {
-    const alreadyAdded = courses.some((c) => c.courseCode === course.courseCode && c.section === course.section);
-    return alreadyAdded ? courses : [...courses, course];
-  });
+  const added = editCourses(name, (courses) =>
+    courses.some((c) => isSameCourse(c, course.courseCode, course.section)) ? courses : [...courses, course],
+  );
   if (added) showToast(t().courseAddedToast);
 }
 
 export function removeCourseFromProfile(name: string | null, courseCode: string, section: string) {
-  const removed = updateProfileCourses(name, (courses) => {
-    const filtered = courses.filter((c) => !(c.courseCode === courseCode && c.section === section));
-    return filtered.length === courses.length ? courses : filtered;
+  const removed = editCourses(name, (courses) => {
+    const kept = courses.filter((c) => !isSameCourse(c, courseCode, section));
+    return kept.length === courses.length ? courses : kept;
   });
   if (removed) showToast(t().courseRemovedToast);
 }
 
-export function deleteClassProfile(name: string) {
-  const current = storedState();
-  const { [name]: _removed, ...rest } = current.profiles;
-  persist({
-    profiles: rest,
-    selectedProfileName:
-      current.selectedProfileName === name ? null : current.selectedProfileName,
-  });
-}
-
-export function selectClassProfile(name: string | null) {
-  persist({ ...storedState(), selectedProfileName: name });
-}
-
-/// Ensure no class has meetings that overlap with another class's meetings. Returns `true` if the schedule is valid, `false` if any two classes overlap.
-function validateSchedule(courses: CourseSection[]): ValidateScheduleResult {
+// Finds every pair of sections whose meetings overlap. Not wired up yet.
+export function validateSchedule(courses: CourseSection[]): ValidateScheduleResult {
   const overlappingCourses: [CourseSection, CourseSection][] = [];
 
   for (let i = 0; i < courses.length; i++) {
     for (let j = i + 1; j < courses.length; j++) {
-      const courseA = courses[i];
-      const courseB = courses[j];
-
-      if (doCoursesOverlap(courseA, courseB)) {
-        overlappingCourses.push([courseA, courseB]);
-      }
+      if (doCoursesOverlap(courses[i], courses[j])) overlappingCourses.push([courses[i], courses[j]]);
     }
   }
-
-  return {
-    isValid: overlappingCourses.length === 0,
-    overlappingCourses,
-  };
+  return { isValid: overlappingCourses.length === 0, overlappingCourses };
 }
 
-function doCoursesOverlap(
-  courseA: CourseSection,
-  courseB: CourseSection,
-): boolean {
-  if (courseA.section === courseB.section) {
-    return false; // Same section, no overlap
-  }
-  if (courseA.meetings.length === 0 || courseB.meetings.length === 0) {
-    return false; // No meetings, no overlap
-  }
-
-  for (const meetingA of courseA.meetings) {
-    for (const meetingB of courseB.meetings) {
-      if (
-        meetingA.day === meetingB.day &&
-        meetingA.startMinutes < meetingB.endMinutes &&
-        meetingB.startMinutes < meetingA.endMinutes
-      ) {
-        return true; // Found an overlap
-      }
-    }
-  }
-
-  return false; // No overlaps found
+function doCoursesOverlap(a: CourseSection, b: CourseSection): boolean {
+  if (a.section === b.section) return false;
+  return a.meetings.some((ma) =>
+    b.meetings.some((mb) => ma.day === mb.day && ma.startMinutes < mb.endMinutes && mb.startMinutes < ma.endMinutes),
+  );
 }

@@ -12,7 +12,7 @@ import {
   type Course,
 } from "../../data/classEditor";
 import { t } from "../../i18n";
-import { Calendar, Plus, Table } from "lucide-solid";
+import { Calendar, Plus, Table } from "@lucide/solid";
 
 type View = "table" | "calendar";
 
@@ -70,16 +70,14 @@ export function ClassPreview() {
               <div class="flex flex-wrap items-center justify-center gap-4">
                 <div class="join">
                   <button
-                    class="btn join-item"
-                    classList={{ "btn-active": view() === "table" }}
+                    class={["btn join-item", { "btn-active": view() === "table" }]}
                     onClick={() => setView("table")}
                   >
                     <Table class="size-4" />
                     {t().classPreviewView.table}
                   </button>
                   <button
-                    class="btn join-item"
-                    classList={{ "btn-active": view() === "calendar" }}
+                    class={["btn join-item", { "btn-active": view() === "calendar" }]}
                     onClick={() => setView("calendar")}
                   >
                     <Calendar class="size-4" />

@@ -1,4 +1,4 @@
-import { Dog, LogOut, Menu } from "lucide-solid";
+import { LogOut, Menu } from "@lucide/solid";
 import { SettingsButton } from "./SettingsButton";
 import { DRAWER_ID } from "./Drawer";
 import { t } from "../i18n";

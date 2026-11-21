@@ -1,5 +1,6 @@
-import { For, JSX } from "solid-js";
-import { A } from "@solidjs/router";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { NavLink } from "./NavLink";
 import { t } from "../i18n";
 import { connected } from "../data/tui";
 import { navItems } from "../data/navItems";
@@ -48,7 +49,7 @@ export function Drawer(props: { children: JSX.Element }) {
                         <For each={navItems(connected())}>
                             {(item) => (
                                 <li>
-                                    <A
+                                    <NavLink
                                         href={item.path}
                                         end={item.end}
                                         class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
@@ -56,7 +57,7 @@ export function Drawer(props: { children: JSX.Element }) {
                                     >
                                         {item.icon}
                                         <span class="is-drawer-close:hidden">{item.label}</span>
-                                    </A>
+                                    </NavLink>
                                 </li>
                             )}
                         </For>

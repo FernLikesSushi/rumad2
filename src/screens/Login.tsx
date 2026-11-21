@@ -1,6 +1,6 @@
 import { createSignal, For } from "solid-js";
 import { t } from "../i18n";
-import { LogIn } from "lucide-solid";
+import { LogIn } from "@lucide/solid";
 
 // Hardcoded rather than read from the backend's `fields` -- the remote's
 // own labels arrive mangled over the wire (see `LoginField`'s Rust-side

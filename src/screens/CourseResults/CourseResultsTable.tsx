@@ -3,7 +3,7 @@ import { t } from "../../i18n";
 import type { CourseSection } from "../../data/tui";
 import { RoomLink } from "../../components/RoomLink";
 import { addCourseToProfile, classEditorState, selectedProfile } from "../../data/classEditor";
-import { Plus } from "lucide-solid";
+import { Plus } from "@lucide/solid";
 
 // `courseCode` is a prop, not part of `CourseSection` -- needed to build
 // the `Course` the "add" button saves into the selected `ClassProfile`.
