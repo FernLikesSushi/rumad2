@@ -398,7 +398,9 @@ jobs:
   # Mobile is best-effort, so only the desktop builds gate publishing.
   publish:
     needs: [release, build, build-mobile]
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.build.result == 'success' }}
+    # Publishes whatever got built even if some platforms failed; only
+    # bails if no build uploaded anything at all.
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -406,6 +408,18 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ needs.release.outputs.tag }}
     steps:
+      - name: Check release has assets
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/releases/${{ needs.release.outputs.id }}" --jq '.assets | length')
+          echo "Release has $n asset(s); build=${{ needs.build.result }}, build-mobile=${{ needs.build-mobile.result }}"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::No build uploaded any assets -- not publishing."
+            exit 1
+          fi
+          if [ "${{ needs.build.result }}" != success ] || [ "${{ needs.build-mobile.result }}" != success ]; then
+            echo "::warning::Publishing a partial release -- some builds failed."
+          fi
+
       - name: Publish GitHub release
         run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.release.outputs.id }}" -F draft=false
 
