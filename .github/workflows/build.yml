@@ -146,6 +146,7 @@ jobs:
           args: ${{ matrix.rust-target && format('--target {0}', matrix.rust-target) || '' }}
           uploadWorkflowArtifacts: ${{ needs.release.outputs.id == '' }}
           releaseId: ${{ needs.release.outputs.id }}
+          releaseAssetNamePattern: "[name]_[platform]_[arch][setup][ext]"
           retryAttempts: 3
 
       # MSIX isn't a Tauri-native bundle target (it only produces .msi via
@@ -222,7 +223,7 @@ jobs:
 
           $bundleDir = "target\release\bundle\msix"
           New-Item -ItemType Directory -Path $bundleDir -Force | Out-Null
-          $msixPath = "$bundleDir\rumad-2_$($tauriConf.version)_x64.msix"
+          $msixPath = "$bundleDir\rumad-2_windows_x64.msix"
 
           & $makeappx pack /d $payload /p $msixPath /overwrite
           if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
