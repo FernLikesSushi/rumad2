@@ -75,25 +75,33 @@ pub struct PendingCourse {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct CurriculumSummary {
-    /// "CURRICULO", "APROBADOS", "LE FALTAN", "MATRICULADOS" credit counts, as labelled.
-    pub credits: Vec<SummaryCount>,
-    /// "ESPECIALIDAD", "GRADUACION", "GENERAL" index rows.
-    pub indices: Vec<SummaryIndex>,
+    pub credits: SummaryCredits,
+    pub indices: SummaryIndices,
 }
 
+/// "CREDITOS:  CURRICULO = .. APROBADOS = .. LE FALTAN = .. MATRICULADOS = ..".
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct SummaryCount {
-    pub label: String,
-    pub value: u16,
+pub struct SummaryCredits {
+    pub curriculum: u16,
+    pub approved: u16,
+    pub remaining: u16,
+    pub enrolled: u16,
+}
+
+/// The "Indice" table's "^ESPECIALIDAD", "GRADUACION" and "GENERAL" rows.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SummaryIndices {
+    pub major: SummaryIndex,
+    pub graduation: SummaryIndex,
+    pub general: SummaryIndex,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SummaryIndex {
-    pub label: String,
     pub credits: u16,
     pub honor_points: u16,
-    pub gpa: f32,
+    pub gpa: f64,
 }
 
 #[async_trait]
@@ -182,29 +190,41 @@ fn not_taken(raw: &str) -> Vec<PendingCourse> {
         .collect()
 }
 
-fn summary(raw: &str) -> CurriculumSummary {
+/// `None` if any expected label is missing, so the page falls back to `Unknown` instead of showing zeros.
+fn summary(raw: &str) -> Option<CurriculumSummary> {
     static COUNT: OnceLock<Regex> = OnceLock::new();
     static INDEX: OnceLock<Regex> = OnceLock::new();
-    let count = regex(&COUNT, r"([A-Z][A-Z ]*?)\s*=\s*(\d+)");
-    let index = regex(&INDEX, r"(?m)^\s*\^?([A-Z]+)\s*:\s+(\d+)\s+(\d+)\s+(\d+\.\d+)\s*$");
-    CurriculumSummary {
-        credits: count
+    let count_pattern = regex(&COUNT, r"([A-Z][A-Z ]*?)\s*=\s*(\d+)");
+    let index_pattern = regex(&INDEX, r"(?m)^\s*\^?([A-Z]+)\s*:\s+(\d+)\s+(\d+)\s+(\d+\.\d+)\s*$");
+
+    let count = |label: &str| {
+        count_pattern
             .captures_iter(raw)
-            .map(|c| SummaryCount {
-                label: c[1].trim().to_string(),
-                value: c[2].parse().unwrap_or(0),
-            })
-            .collect(),
-        indices: index
-            .captures_iter(raw)
-            .map(|c| SummaryIndex {
-                label: c[1].to_string(),
-                credits: c[2].parse().unwrap_or(0),
-                honor_points: c[3].parse().unwrap_or(0),
-                gpa: c[4].parse().unwrap_or(0.0),
-            })
-            .collect(),
-    }
+            .find(|c| c[1].trim() == label)
+            .and_then(|c| c[2].parse().ok())
+    };
+    let index = |label: &str| {
+        let c = index_pattern.captures_iter(raw).find(|c| &c[1] == label)?;
+        Some(SummaryIndex {
+            credits: c[2].parse().ok()?,
+            honor_points: c[3].parse().ok()?,
+            gpa: c[4].parse().ok()?,
+        })
+    };
+
+    Some(CurriculumSummary {
+        credits: SummaryCredits {
+            curriculum: count("CURRICULO")?,
+            approved: count("APROBADOS")?,
+            remaining: count("LE FALTAN")?,
+            enrolled: count("MATRICULADOS")?,
+        },
+        indices: SummaryIndices {
+            major: index("ESPECIALIDAD")?,
+            graduation: index("GRADUACION")?,
+            general: index("GENERAL")?,
+        },
+    })
 }
 
 /// "Proxima (P), Anterior (A), Ultima (U) o Finalizar (F)" -> key/label pairs.
@@ -226,7 +246,7 @@ pub(super) fn scrape(raw: &str) -> Option<CurriculumScreen> {
     } else if raw.contains("NO ha tomado") {
         CurriculumPage::NotTaken { courses: not_taken(raw) }
     } else if raw.contains("CREDITOS:") {
-        CurriculumPage::Summary(summary(raw))
+        CurriculumPage::Summary(summary(raw)?)
     } else {
         let year = year_label(raw)?;
         let (first, second) = two_column_courses(raw);
@@ -337,13 +357,14 @@ mod tests {
         let CurriculumPage::Summary(summary) = page(SUMMARY) else {
             panic!("expected Summary");
         };
-        let labels: Vec<_> = summary.credits.iter().map(|c| c.label.as_str()).collect();
-        assert_eq!(labels, ["CURRICULO", "APROBADOS", "LE FALTAN", "MATRICULADOS"]);
-        assert_eq!(summary.credits[0].value, 153);
-        assert_eq!(summary.indices.len(), 3);
-        assert_eq!(summary.indices[0].label, "ESPECIALIDAD");
-        assert_eq!(summary.indices[0].credits, 53);
-        assert!((summary.indices[1].gpa - 3.99).abs() < 1e-6);
+        assert_eq!(
+            summary.credits,
+            SummaryCredits { curriculum: 153, approved: 99, remaining: 51, enrolled: 26 }
+        );
+        assert_eq!(summary.indices.major.credits, 53);
+        assert_eq!(summary.indices.major.honor_points, 73);
+        assert!((summary.indices.graduation.gpa - 3.99).abs() < 1e-6);
+        assert!((summary.indices.general.gpa - 2.74).abs() < 1e-6);
     }
 
     #[test]

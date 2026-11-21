@@ -5,6 +5,9 @@ import { createKeyboardListener } from "../../components/KeyboardListener";
 import type { TuiScreenComponentProps } from "../api";
 import { CategoryMarker, CourseName, CurriculumCourseTable } from "./CurriculumCourseTable";
 
+const CREDIT_KEYS = ["curriculum", "approved", "remaining", "enrolled"] as const;
+const INDEX_KEYS = ["major", "graduation", "general"] as const;
+
 /** The paged curriculum evaluation: one page per program year, then
  * courses not used / not taken, then the credits and GPA summary. */
 export function CurriculumScreen(props: TuiScreenComponentProps<"Curriculum">) {
@@ -97,11 +100,11 @@ export function CurriculumScreen(props: TuiScreenComponentProps<"Curriculum">) {
             <>
               <h3 class="font-semibold">{t().curriculumPages.summary}</h3>
               <div class="stats stats-vertical sm:stats-horizontal shadow">
-                <For each={p().credits}>
-                  {(c) => (
+                <For each={CREDIT_KEYS}>
+                  {(key) => (
                     <div class="stat">
-                      <div class="stat-title">{c.label}</div>
-                      <div class="stat-value text-2xl">{c.value}</div>
+                      <div class="stat-title">{t().curriculumCredits[key]}</div>
+                      <div class="stat-value text-2xl">{p().credits[key]}</div>
                     </div>
                   )}
                 </For>
@@ -118,13 +121,13 @@ export function CurriculumScreen(props: TuiScreenComponentProps<"Curriculum">) {
                     </tr>
                   </thead>
                   <tbody>
-                    <For each={p().indices}>
-                      {(i) => (
+                    <For each={INDEX_KEYS}>
+                      {(key) => (
                         <tr>
-                          <td class="font-semibold">{i.label}</td>
-                          <td>{i.credits}</td>
-                          <td>{i.honorPoints}</td>
-                          <td>{i.gpa.toFixed(2)}</td>
+                          <td class="font-semibold">{t().curriculumIndices[key]}</td>
+                          <td>{p().indices[key].credits}</td>
+                          <td>{p().indices[key].honorPoints}</td>
+                          <td>{p().indices[key].gpa.toFixed(2)}</td>
                         </tr>
                       )}
                     </For>

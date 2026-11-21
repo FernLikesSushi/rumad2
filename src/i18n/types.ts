@@ -155,6 +155,9 @@ export interface Messages {
     gpa: string;
   };
   curriculumStatus: { enrolled: string; pending: string };
+  // Summary page: parsed into fixed fields on the backend, so labelled here.
+  curriculumCredits: { curriculum: string; approved: string; remaining: string; enrolled: string };
+  curriculumIndices: { major: string; graduation: string; general: string };
   // Legend markers printed before a course code ("^", "+", "@", ...).
   curriculumCategories: Record<string, string>;
   // `ClassPreview`'s "+" button -- prompts for the name a new,

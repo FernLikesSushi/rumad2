@@ -162,6 +162,8 @@ const en: Messages = {
     gpa: "GPA",
   },
   curriculumStatus: { enrolled: "Enrolled", pending: "Pending" },
+  curriculumCredits: { curriculum: "Curriculum", approved: "Approved", remaining: "Remaining", enrolled: "Enrolled" },
+  curriculumIndices: { major: "Major", graduation: "Graduation", general: "Overall" },
   curriculumCategories: {
     "^": "Major course",
     "+": "Free elective",

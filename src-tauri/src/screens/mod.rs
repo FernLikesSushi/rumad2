@@ -94,7 +94,7 @@ pub use confirmed_schedule::{ConfirmedCourse, ConfirmedScheduleScreen};
 pub use course_results::{CourseResultsScreen, CourseSection};
 pub use curriculum::{
     CourseStatus, CurriculumCourse, CurriculumPage, CurriculumScreen, CurriculumSummary, PendingCourse,
-    SummaryCount, SummaryIndex,
+    SummaryCredits, SummaryIndex, SummaryIndices,
 };
 pub use interact::RumadScreen;
 pub use login::{LoginField, LoginScreen};

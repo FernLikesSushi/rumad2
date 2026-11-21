@@ -62,9 +62,10 @@ export type CourseStatus =
   | { kind: "Note"; text: string };
 export type CurriculumCourse = { category: string; course: string; credits: number; status: CourseStatus };
 export type PendingCourse = { category: string; course: string; credits: number };
+export type SummaryIndex = { credits: number; honorPoints: number; gpa: number };
 export type CurriculumSummary = {
-  credits: { label: string; value: number }[];
-  indices: { label: string; credits: number; honorPoints: number; gpa: number }[];
+  credits: { curriculum: number; approved: number; remaining: number; enrolled: number };
+  indices: { major: SummaryIndex; graduation: SummaryIndex; general: SummaryIndex };
 };
 export type CurriculumPage =
   | { page: "Year"; year: string; first: CurriculumCourse[]; second: CurriculumCourse[] }

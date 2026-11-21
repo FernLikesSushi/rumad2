@@ -134,6 +134,8 @@ const es: Messages = {
     gpa: "Promedio",
   },
   curriculumStatus: { enrolled: "Matriculado", pending: "Pendiente" },
+  curriculumCredits: { curriculum: "Currículo", approved: "Aprobados", remaining: "Le faltan", enrolled: "Matriculados" },
+  curriculumIndices: { major: "Especialidad", graduation: "Graduación", general: "General" },
   curriculumCategories: {
     "^": "Curso de Especialidad",
     "+": "Electiva Libre",
