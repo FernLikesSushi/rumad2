@@ -1,24 +1,64 @@
 name: Build
 
-# Push/PR to main: verification build only, installers uploaded as workflow
-# artifacts, nothing published. Publishing a GitHub Release instead attaches
-# those same installers directly to that (already-published, human-created)
-# release -- no workflow artifacts in that case, the release is the
-# deliverable. Native bundles (.msi/.exe/.deb/.AppImage/.dmg/.app) go through
-# the official tauri-apps/tauri-action, which builds via the Tauri CLI and
-# handles both upload paths itself (uploadWorkflowArtifacts / releaseId)
-# without us hand-computing per-platform bundle output paths.
+# Manual runs: verification build, installers uploaded as workflow artifacts.
+# Releases are made on Codeberg; its push-mirror brings the `v*` tag here,
+# which creates a draft GitHub Release (copying the Codeberg release's title
+# and notes), attaches the installers, publishes it, then uploads the same
+# files back to the Codeberg release.
+#
+# Optional repo config: secret CODEBERG_TOKEN (Codeberg access token with
+# repository write scope; without it the Codeberg upload is skipped) and
+# variable CODEBERG_REPO ("owner/name", defaults to FernLikesSushi/rumad2).
+#
+# Native bundles go through tauri-apps/tauri-action, which handles both
+# upload paths itself (uploadWorkflowArtifacts / releaseId).
 on:
-  # push:
-  #   branches: [main]
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    # branches: [main]
   # pull_request:
   #   branches: [main]
-  workflow_dispatch:
-  release:
-    types: [published]
 
 jobs:
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.create.outputs.id }}
+      tag: ${{ github.ref_name }}
+    steps:
+      - id: create
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          CODEBERG_REPO: ${{ vars.CODEBERG_REPO || 'FernLikesSushi/rumad2' }}
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+        run: |
+          # Re-runs reuse the release already created for this tag.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n1)
+          if [ -z "$id" ]; then
+            auth=()
+            [ -n "$CODEBERG_TOKEN" ] && auth=(-H "Authorization: token $CODEBERG_TOKEN")
+            cb=$(curl -fsS "${auth[@]}" \
+              "https://codeberg.org/api/v1/repos/$CODEBERG_REPO/releases/tags/$TAG" || echo '{}')
+            id=$(jq -n --arg tag "$TAG" --argjson cb "$cb" '{
+                tag_name: $tag,
+                name: (if ($cb.name // "") == "" then $tag else $cb.name end),
+                body: ($cb.body // ""),
+                draft: true,
+                prerelease: (if $cb | has("prerelease") then $cb.prerelease else ($tag | test("-")) end),
+                generate_release_notes: (($cb.body // "") == "")
+              }' | gh api -X POST "repos/$GITHUB_REPOSITORY/releases" --input - --jq .id)
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: release
+    if: ${{ !cancelled() && needs.release.result != 'failure' }}
     permissions:
       contents: write # only used by tauri-action/the MSIX release-upload step, release-publish events only
     strategy:
@@ -106,8 +146,8 @@ jobs:
         with:
           args: ${{ matrix.rust-target && format('--target {0}', matrix.rust-target) || '' }}
           uploadUpdaterJson: true
-          uploadWorkflowArtifacts: ${{ github.event_name != 'release' }}
-          releaseId: ${{ github.event_name == 'release' && github.event.release.id || '' }}
+          uploadWorkflowArtifacts: ${{ needs.release.outputs.id == '' }}
+          releaseId: ${{ needs.release.outputs.id }}
           retryAttempts: 3
 
       # MSIX isn't a Tauri-native bundle target (it only produces .msi via
@@ -195,7 +235,7 @@ jobs:
           Copy-Item rumad-2-ci.cer "$bundleDir\rumad-2-ci.cer"
 
       - name: Upload MSIX as workflow artifact
-        if: ${{ matrix.platform == 'windows-latest' && github.event_name != 'release' }}
+        if: ${{ matrix.platform == 'windows-latest' && needs.release.outputs.id == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: rumad-2-windows-msix
@@ -207,7 +247,7 @@ jobs:
       # (via `releaseId`); this just attaches the one bundle type it
       # doesn't know about.
       - name: Upload MSIX to release
-        if: ${{ matrix.platform == 'windows-latest' && github.event_name == 'release' }}
+        if: ${{ matrix.platform == 'windows-latest' && needs.release.outputs.id != '' }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -216,7 +256,7 @@ jobs:
             echo "No MSIX bundle produced (Package MSIX step failed/skipped) -- skipping upload."
             exit 0
           fi
-          gh release upload "${{ github.event.release.tag_name }}" \
+          gh release upload "${{ needs.release.outputs.tag }}" \
             src-tauri/target/release/bundle/msix/*.msix \
             src-tauri/target/release/bundle/msix/*.cer \
             --clobber \
@@ -239,6 +279,8 @@ jobs:
   # this job will fail at the build step with `gen/android`/`gen/apple`
   # missing.
   build-mobile:
+    needs: release
+    if: ${{ !cancelled() && needs.release.result != 'failure' }}
     permissions:
       contents: write # only used by the release-upload steps, release-publish events only
     strategy:
@@ -304,14 +346,14 @@ jobs:
         run: pnpm tauri ios build --no-sign
 
       - name: Upload Android APK as workflow artifact
-        if: ${{ matrix.platform == 'android' && github.event_name != 'release' }}
+        if: ${{ matrix.platform == 'android' && needs.release.outputs.id == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: rumad-2-android-apk
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
 
       - name: Upload Android APK to release
-        if: ${{ matrix.platform == 'android' && github.event_name == 'release' }}
+        if: ${{ matrix.platform == 'android' && needs.release.outputs.id != '' }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -321,10 +363,10 @@ jobs:
             echo "No APK produced -- skipping upload."
             exit 0
           fi
-          gh release upload "${{ github.event.release.tag_name }}" "$apk" --clobber --repo "${{ github.repository }}"
+          gh release upload "${{ needs.release.outputs.tag }}" "$apk" --clobber --repo "${{ github.repository }}"
 
       - name: Upload iOS app as workflow artifact
-        if: ${{ matrix.platform == 'ios' && github.event_name != 'release' }}
+        if: ${{ matrix.platform == 'ios' && needs.release.outputs.id == '' }}
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -334,7 +376,7 @@ jobs:
             src-tauri/gen/apple/build/**/*.app
 
       - name: Upload iOS app to release
-        if: ${{ matrix.platform == 'ios' && github.event_name == 'release' }}
+        if: ${{ matrix.platform == 'ios' && needs.release.outputs.id != '' }}
         continue-on-error: true
         shell: bash
         env:
@@ -345,4 +387,47 @@ jobs:
             echo "No iOS .ipa produced -- skipping upload."
             exit 0
           fi
-          gh release upload "${{ github.event.release.tag_name }}" "$artifact" --clobber --repo "${{ github.repository }}"
+          gh release upload "${{ needs.release.outputs.tag }}" "$artifact" --clobber --repo "${{ github.repository }}"
+
+  # Mobile is best-effort, so only the desktop builds gate publishing.
+  publish:
+    needs: [release, build, build-mobile]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.release.outputs.tag }}
+    steps:
+      - name: Publish GitHub release
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.release.outputs.id }}" -F draft=false
+
+      - name: Upload assets to Codeberg release
+        env:
+          CODEBERG_REPO: ${{ vars.CODEBERG_REPO || 'FernLikesSushi/rumad2' }}
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+        run: |
+          if [ -z "$CODEBERG_TOKEN" ]; then
+            echo "CODEBERG_TOKEN not set -- skipping Codeberg upload."
+            exit 0
+          fi
+          api="https://codeberg.org/api/v1/repos/$CODEBERG_REPO"
+          auth="Authorization: token $CODEBERG_TOKEN"
+          if ! release=$(curl -fsS -H "$auth" "$api/releases/tags/$TAG"); then
+            echo "No Codeberg release for $TAG -- skipping Codeberg upload."
+            exit 0
+          fi
+          rid=$(jq -r .id <<<"$release")
+
+          mkdir assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets
+          for f in assets/*; do
+            name=$(basename "$f")
+            # Replace same-named assets so re-runs don't fail.
+            old=$(jq -r --arg n "$name" '(.assets // [])[] | select(.name == $n) | .id' <<<"$release")
+            [ -n "$old" ] && curl -fsS -X DELETE -H "$auth" "$api/releases/$rid/assets/$old"
+            curl -fsS -X POST -H "$auth" -F "attachment=@$f" \
+              "$api/releases/$rid/assets?name=$(jq -rn --arg n "$name" '$n | @uri')" > /dev/null
+            echo "Uploaded $name"
+          done
