@@ -54,6 +54,24 @@ export type ScheduleRow = { period: string; days: string[] };
 export type MenuKind = "MainMenu" | "MenuDespliegue" | "SelectPeriod" | "HorarioSemester";
 export type SearchKind = "HorarioCurso" | "HorarioSeccion";
 
+// Mirrors Rust's `screens/curriculum.rs` (MENU DESPLIEGUE -> "Curriculo").
+export type CourseStatus =
+  | { kind: "Graded"; section: string; grade: string; honorPoints: number; term: string }
+  | { kind: "Enrolled"; section: string }
+  | { kind: "Pending" }
+  | { kind: "Note"; text: string };
+export type CurriculumCourse = { category: string; course: string; credits: number; status: CourseStatus };
+export type PendingCourse = { category: string; course: string; credits: number };
+export type CurriculumSummary = {
+  credits: { label: string; value: number }[];
+  indices: { label: string; credits: number; honorPoints: number; gpa: number }[];
+};
+export type CurriculumPage =
+  | { page: "Year"; year: string; first: CurriculumCourse[]; second: CurriculumCourse[] }
+  | { page: "NotUsed"; courses: CurriculumCourse[] }
+  | { page: "NotTaken"; courses: PendingCourse[] }
+  | ({ page: "Summary" } & CurriculumSummary);
+
 export type TuiScreen =
   | { kind: "Menu"; menu: MenuKind; options: MenuOption[] }
   | { kind: "Login"; fields: LoginField[] }
@@ -62,6 +80,7 @@ export type TuiScreen =
   | { kind: "ConfirmedSchedule"; courses: ConfirmedCourse[] }
   | { kind: "WeeklySchedule"; days: string[]; rows: ScheduleRow[] }
   | { kind: "Search"; search: SearchKind }
+  | { kind: "Curriculum"; page: CurriculumPage; options: MenuOption[] }
   | { kind: "Disconnected" }
   | { kind: "Unknown"; raw: string; options: MenuOption[] };
 

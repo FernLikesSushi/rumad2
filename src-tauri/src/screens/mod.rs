@@ -71,6 +71,7 @@
 
 mod confirmed_schedule;
 mod course_results;
+mod curriculum;
 mod interact;
 mod login;
 mod matricula;
@@ -91,6 +92,10 @@ use serde::Serialize;
 // anything with e.g. `CourseResultsScreen.sections`.
 pub use confirmed_schedule::{ConfirmedCourse, ConfirmedScheduleScreen};
 pub use course_results::{CourseResultsScreen, CourseSection};
+pub use curriculum::{
+    CourseStatus, CurriculumCourse, CurriculumPage, CurriculumScreen, CurriculumSummary, PendingCourse,
+    SummaryCount, SummaryIndex,
+};
 pub use interact::RumadScreen;
 pub use login::{LoginField, LoginScreen};
 pub use matricula::{MatriculaMode, MatriculaScreen, ScheduleCourse};
@@ -163,6 +168,8 @@ pub enum TuiScreen {
     /// Puede indicar solo MATERIA             [PF4=(9)Fin]" -- see
     /// `SearchKind` for the two real prompts this covers.
     Search(SearchScreen),
+    /// The paged curriculum evaluation (`MENU DESPLIEGUE` -> "Curriculo").
+    Curriculum(CurriculumScreen),
     /// The SSH channel has actually closed (`TuiSession::is_closed()`),
     /// meaning there's nothing left to interact with -- decided by the
     /// command layer from the live channel's EOF state, not by this
@@ -187,6 +194,7 @@ impl TuiScreen {
             TuiScreen::ConfirmedSchedule(s) => Some(s),
             TuiScreen::WeeklySchedule(s) => Some(s),
             TuiScreen::Search(s) => Some(s),
+            TuiScreen::Curriculum(s) => Some(s),
             TuiScreen::Unknown(s) => Some(s),
             TuiScreen::Disconnected => None,
         }
@@ -286,6 +294,12 @@ fn classify_screen(raw: &str) -> TuiScreen {
         });
     }
 
+    if raw.contains(curriculum::DETECT_HINT) {
+        if let Some(screen) = curriculum::scrape(raw) {
+            return TuiScreen::Curriculum(screen);
+        }
+    }
+
     if raw.contains("Indique Semestre") {
         return TuiScreen::Menu(MenuScreen {
             menu: MenuKind::SelectPeriod,
@@ -383,6 +397,12 @@ fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
             message: line.trim().to_string(),
             raw: raw.to_string(),
         });
+    }
+
+    // Curriculum evaluation's own "*** Cotejo de curriculo en proceso.... ***" -- it redraws
+    // on its own, so it's progress, not the "*** message ***" rejection below.
+    if collapsed.contains("Cotejodecurriculoenproceso") {
+        return Some(Dialog::Processing);
     }
 
     if let Some(message) = notice::extract_starred_notice(raw) {

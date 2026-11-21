@@ -180,6 +180,28 @@ export const mockScreens = {
     ],
   },
   Search: { kind: "Search", search: "HorarioCurso" },
+  Curriculum: {
+    kind: "Curriculum",
+    page: {
+      page: "Year",
+      year: "PRIMER ANO",
+      first: [
+        { category: "", course: "MATE 3031", credits: 4, status: { kind: "Graded", section: "030", grade: "B", honorPoints: 12, term: "1er 24" } },
+        { category: "", course: "INGL 3101", credits: 3, status: { kind: "Note", text: "APROB.- NIV.AV." } },
+        { category: "^", course: "CIIC 3015", credits: 4, status: { kind: "Enrolled", section: "080" } },
+      ],
+      second: [
+        { category: "", course: "MATE 3032", credits: 4, status: { kind: "Pending" } },
+        { category: "+", course: "LIBR ****", credits: 3, status: { kind: "Pending" } },
+      ],
+    },
+    options: [
+      { key: "P", label: "Proxima" },
+      { key: "A", label: "Anterior" },
+      { key: "U", label: "Ultima" },
+      { key: "F", label: "Finalizar" },
+    ],
+  },
   Unknown: {
     kind: "Unknown",
     raw: "*** Pantalla no reconocida ***\n\n1) Opcion 1\n2) Opcion 2",

@@ -74,6 +74,8 @@ fn extract_matching_line(raw: &str, pattern: &Regex) -> Option<String> {
 pub(super) fn extract_starred_notice(raw: &str) -> Option<String> {
     extract_matching_line(raw, starred_notice_pattern())
         .filter(|message| message != COURSE_RESULTS_TITLE)
+        // A spaced-out title like "I N G E N I E R I A" (curriculum faculty heading), not a message.
+        .filter(|message| !message.split_whitespace().all(|word| word.chars().count() == 1))
 }
 
 /// See this module's doc comment -- checked at low priority. Deliberately

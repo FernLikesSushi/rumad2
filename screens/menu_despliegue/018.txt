@@ -1,0 +1,23 @@
+
+  (205)79-4855   MORALES MELENDEZ FIGUEROA       BIOLOGIA
+--------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+ CREDITOS:  CURRICULO  =  153
+            APROBADOS  =   99
+            LE FALTAN  =   51
+         MATRICULADOS  =   26
+
+     Indice           Creditos            Puntos de Honor       Promedio
+  ^ESPECIALIDAD:         53                      73               2.27
+   GRADUACION  :         23                     740               3.99
+   GENERAL     :         83                     470               2.74
+
+Indique Pantalla: Proxima (P), Anterior (A), Ultima (U) o Finalizar (F)

@@ -185,7 +185,28 @@ def cmd_record(args) -> None:
 
 WORD = re.compile(r"[A-Za-zÀ-ÿ�]+")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-STUDENT_ID = re.compile(r"\b\d{3}-\d{2}-\d{4}\b|\b\d{9}\b")
+# "(3)year-x" is how the curriculum screens print it.
+STUDENT_ID = re.compile(r"\(\d{3}\)\s?\d{2}-\d{4}|\b\d{3}-\d{2}-\d{4}\b|\b\d{9}\b")
+# The run of single-space-separated uppercase words right after an ID is the student's name.
+NAME_AFTER_ID = re.compile(r"(?:\(\d{3}\)\s?\d{2}-\d{4}|\b\d{3}-\d{2}-\d{4}\b|\b\d{9}\b)\s+((?:[A-ZÀ-Þ\ufffd]+ ?)+)")
+NAME_STOPWORDS = {"DE", "DEL", "LA", "LAS", "LOS", "Y"}
+# ...and whatever follows the name after a wide gap is the student's program (degree).
+PROGRAM_AFTER_NAME = re.compile(
+    r"(?:\(\d{3}\)\s?\d{2}-\d{4}|\b\d{3}-\d{2}-\d{4}\b|\b\d{9}\b)\s+(?:[A-ZÀ-Þ\ufffd]+ ?)+\s{2,}([A-ZÀ-Þ\ufffd][A-ZÀ-Þ\ufffd .,-]*?)\s*$"
+)
+PROGRAMS = ["CIENCIAS DE COMPUTOS", "INGENIERIA CIVIL", "INGENIERIA QUIMICA", "BIOLOGIA", "MATEMATICAS",
+            "ADMINISTRACION DE EMPRESAS", "QUIMICA", "INGENIERIA MECANICA", "PSICOLOGIA", "FISICA"]
+# Faculty/department heading, letters spaced out: "***      I N G E N I E R I A     ***".
+FACULTY = re.compile(r"(\*\*\*)(\s+)((?:[A-ZÀ-Þ] {1,3})+[A-ZÀ-Þ])(\s+)(\*\*\*)")
+FACULTIES = ["CIENCIAS", "AGRICULTURA", "ADMINISTRACION", "HUMANIDADES", "INGENIERIA", "ARTES"]
+# Program code: "[0509]", "[0509 3]", "0509-3" (program + year of study).
+PROGRAM_CODE = re.compile(r"\[\d{4}(?: \d)?\]|\b\d{4}-\d\b")
+# Curriculum rows: "INGL 3823  4  110   A   16  1er 24" (course, credits, section, grade, honor points, term).
+GRADE_ROW = re.compile(r"(\b[A-Z]{4} \d{4}[A-Z]?\s+)(\d{1,2})(\s+)(\w{3})(\s+)(\S{1,2})(\s+)(\d+)(?=\s+\w{3} \d{2})")
+GRADE_POINTS = {"A": 4, "B": 3, "C": 2, "D": 1, "F": 0}
+# GPA / credit summaries (personal academic standing).
+GPA = re.compile(r"\b\d\.\d{2}\b")
+SUMMARY_LINE = re.compile(r"\d\.\d{2}\b|APROBADOS|FALTAN|MATRICULADOS")
 COURSE = re.compile(r"\b([A-Z]{4})( ?)(\d{4})([A-Z]?)\b")
 TIME = re.compile(r"\b(\d{1,2}):(\d{2})\b")
 SECTION_AFTER_COURSE = re.compile(r"(\b[A-Z]{4} ?\d{4}[A-Z]?\s+)(\d{3})([A-Z]?)\b")
@@ -200,15 +221,22 @@ NAME_POOL = ["ANA", "LUIS", "RAMON", "IRIS", "DAVID", "MARIA", "JOSE", "ELENA", 
 
 
 MONTHS = {"ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"}
+# Remote text on data rows that isn't personal: curriculum statuses ("APROB.- NIV.AV.") and
+# elective placeholders ("PROF ****", "LIBR ****", "SOHU ****").
+KNOWN_TEXT = {"APROB", "NIV", "AV", "MATRICULADO", "PROF", "LIBR", "SOHU", "IDIO", "CINA", "RECO"}
 TOKEN = re.compile(r"[A-Za-z0-9]+")
 
 
 def load_vocab() -> set[str]:
     """Words and alphanumeric tokens already known to be remote chrome (or already-fake data):
-    existing transcripts + Rust sources, e.g. the remote's own "Ej. 802999999" / "QUIM3001L" examples."""
-    vocab = set(MONTHS)
-    sources = [p for p in SCREENS.rglob("*.txt") if STAGING not in p.parents]
-    sources += list((REPO / "src-tauri" / "src").rglob("*.rs"))
+    committed transcripts + Rust sources, e.g. the remote's own "Ej. 802999999" / "QUIM3001L" examples.
+    Only git-tracked files count, so freshly promoted (not yet reviewed) screens can't vouch for themselves."""
+    import subprocess
+    vocab = MONTHS | KNOWN_TEXT
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z", "screens", "src-tauri/src"], cwd=REPO, capture_output=True, check=True
+    ).stdout.decode().split("\0")
+    sources = [REPO / f for f in tracked if f.endswith((".txt", ".rs"))]
     for p in sources:
         text = p.read_text(encoding="utf-8", errors="replace")
         vocab.update(w.upper() for w in WORD.findall(text))
@@ -233,6 +261,18 @@ class Redactor:
         self.manual = self._load_manual(session / "redactions.txt")
         self.minute_shift = int(self.map.get("__minute_shift__", self.rng.choice([5, 10, 15, 20, 25])))
         self.map["__minute_shift__"] = str(self.minute_shift)
+        self.personal: set[str] = set()
+        self.programs: set[str] = set()
+
+    def collect_personal(self, raws: list[str]) -> None:
+        """First pass over the whole session: the student's name (the words right after their ID),
+        so it's replaced on every screen it appears on, in any order."""
+        for raw in raws:
+            for line in raw.split("\n"):
+                for m in PROGRAM_AFTER_NAME.finditer(line):
+                    self.programs.add(m.group(1).strip())
+                for m in NAME_AFTER_ID.finditer(line):
+                    self.personal.update(w for w in m.group(1).split() if len(w) >= 2 and w not in NAME_STOPWORDS)
 
     @staticmethod
     def _load_manual(path: Path) -> list[tuple[str, str]]:
@@ -261,7 +301,9 @@ class Redactor:
 
     def fake_word(self, real: str) -> str:
         def make():
-            same = [w for w in NAME_POOL if len(w) == len(real)]
+            # Never reuse a fake, and never "replace" a name word with another real one.
+            used = set(self.map.values()) | self.personal | {real.upper()}
+            same = [w for w in NAME_POOL if len(w) == len(real) and w not in used]
             if same:
                 return self.rng.choice(same)
             return "".join(self.rng.choice("BCDFGLMNPRSTV" if i % 2 == 0 else "AEIOU") for i in range(len(real)))
@@ -274,13 +316,57 @@ class Redactor:
         number = self.fake("course", m.group(1) + m.group(3), lambda: m.group(3)[0] + self.digits(3))
         return f"{subject}{m.group(2)}{number}{m.group(4)}"
 
+    def email(self, m: re.Match) -> str:
+        if all(t.upper() in self.vocab for t in TOKEN.findall(m.group(0))):
+            return m.group(0)  # the shared, public estudiante@rumad.uprm.edu login
+        return self.fake("email", m.group(0), lambda: "estudiante@example.edu")
+
     def student_id(self, m: re.Match) -> str:
-        if m.group(0).replace("-", "") in self.vocab:
+        if re.sub(r"\D", "", m.group(0)) in self.vocab:
             return m.group(0)  # remote's own example, e.g. "Ej. 802999999"
         return self.fake("id", m.group(0), lambda: re.sub(r"\d", lambda _: self.rng.choice(string.digits), m.group(0)))
 
     def section(self, num: str) -> str:
         return self.fake("section", num, lambda: self.digits(3))
+
+    def program(self, real: str) -> str:
+        def make():
+            options = [p for p in PROGRAMS if p != real and len(p) <= len(real)] or [p for p in PROGRAMS if p != real]
+            return self.rng.choice(options)
+        return self.fake("program", real, make)
+
+    def faculty(self, m: re.Match) -> str:
+        real = m.group(3).replace(" ", "")
+        width = len(m.group(2)) + len(m.group(3)) + len(m.group(4))
+
+        def make():
+            fits = [f for f in FACULTIES if f != real and len(" ".join(f)) + 2 <= width]
+            return self.rng.choice(fits or ["ARTES"])
+
+        spaced = " ".join(self.fake("faculty", real, make))
+        left = (width - len(spaced)) // 2
+        return f"{m.group(1)}{' ' * left}{spaced}{' ' * (width - left - len(spaced))}{m.group(5)}"
+
+    def scramble_digits(self, kind: str, real: str) -> str:
+        return self.fake(kind, real, lambda: re.sub(r"\d", lambda _: self.rng.choice(string.digits), real))
+
+    def grade_row(self, m: re.Match) -> str:
+        credits, section, grade, points = m.group(2), m.group(4), m.group(6), m.group(8)
+        section = self.scramble_digits("section", section)
+        gap = m.group(7)
+        if grade in GRADE_POINTS:
+            # Keyed on the whole row, so the same course shows the same grade on every page.
+            grade = self.fake("grade", m.group(0), lambda: self.rng.choice("AABBCCD"))
+            new_points = str(int(credits) * GRADE_POINTS[grade])
+            # Keep the row's width: a longer number eats into the padding before it.
+            extra = len(new_points) - len(points)
+            gap = gap[: max(1, len(gap) - extra)] if extra > 0 else gap + " " * -extra
+            points = new_points
+        return f"{m.group(1)}{credits}{m.group(3)}{section}{m.group(5)}{grade}{gap}{points}"
+
+    def summary(self, line: str) -> str:
+        line = GPA.sub(lambda _: f"{self.rng.choice('23')}.{self.digits(2)}", line)
+        return re.sub(r"(?<![.\d])\d+(?![.\d])", lambda m: self.digits(len(m.group(0))), line)
 
     def shift_time(self, m: re.Match) -> str:
         minute = int(m.group(2))
@@ -299,12 +385,18 @@ class Redactor:
         for lineno, line in enumerate(raw.split("\n"), 1):
             original = line
             data_line = bool(
-                any(m.group(0).replace("-", "") not in self.vocab for m in STUDENT_ID.finditer(line))
-                or any((m.group(1) + m.group(3) + m.group(4)) not in self.vocab for m in COURSE.finditer(line))
+                any((m.group(1) + m.group(3) + m.group(4)) not in self.vocab for m in COURSE.finditer(line))
                 or TIME.search(line)
             )
-            line = EMAIL.sub(lambda m: self.fake("email", m.group(0), lambda: "estudiante@example.edu"), line)
+            line = EMAIL.sub(self.email, line)
+            for real in sorted(self.programs, key=len, reverse=True):
+                line = line.replace(real, self.program(real))
+            line = FACULTY.sub(self.faculty, line)
+            line = PROGRAM_CODE.sub(lambda m: self.scramble_digits("program-code", m.group(0)), line)
             line = STUDENT_ID.sub(self.student_id, line)
+            line = GRADE_ROW.sub(self.grade_row, line)
+            if SUMMARY_LINE.search(line):
+                line = self.summary(line)
             if data_line:
                 line = SECTION_AFTER_COURSE.sub(lambda m: m.group(1) + self.section(m.group(2)) + m.group(3), line)
                 line = SECTION_LINE_START.sub(lambda m: m.group(1) + self.section(m.group(2)) + m.group(3), line)
@@ -314,6 +406,8 @@ class Redactor:
 
             def word(m: re.Match) -> str:
                 w = m.group(0)
+                if w.upper() in self.personal:
+                    return self.fake_word(w)
                 if len(w) < 2 or w.upper() in self.vocab or w.upper() in self.map.values():
                     return w
                 if data_line:
@@ -350,10 +444,14 @@ def cmd_redact(args) -> None:
     redactor = Redactor(session, load_vocab())
     out = session / "redacted"
     out.mkdir(exist_ok=True)
+    redactor.collect_personal([(session / "raw" / e["file"]).read_text(encoding="utf-8") for e in flow])
 
     review = [f"# Review for {session.name}", "",
               "Check every redacted/ file by eye before promoting. Leaked data -> add a line to "
-              "redactions.txt and re-run redact. This file contains real values: never commit it.", ""]
+              "redactions.txt and re-run redact. This file contains real values: never commit it.", "",
+              "Personal words found next to an ID and replaced on every screen: "
+              + (", ".join(sorted(redactor.personal)) or "(none)"),
+              "Programs replaced on every screen: " + (", ".join(sorted(redactor.programs)) or "(none)"), ""]
     for entry in flow:
         raw = (session / "raw" / entry["file"]).read_text(encoding="utf-8")
         text, changes, unknown = redactor.text(raw)
@@ -412,12 +510,18 @@ def cmd_promote(args) -> None:
         keys = (entry["keys"] or "(redrew on its own)").replace("|", r"\|")
         rows.append(f"| {entry['step']} | `{placed[entry['step']]}` | {parent_cell} | `{keys}` |")
     flow_md = dest / "flow.md"
-    header = "" if flow_md.exists() else (
+    existing = flow_md.read_text(encoding="utf-8") if flow_md.exists() else (
         "# Screen flow\n\nRecorded with `scripts/record_screens.py`. Parent = the screen the keys were "
         "typed on; Keys are what was sent (login input is never recorded).\n"
     )
-    with flow_md.open("a", encoding="utf-8") as f:
-        f.write(f"{header}\n## Recording {session.name}\n\n" + "\n".join(rows) + "\n")
+    section = f"## Recording {session.name}\n\n" + "\n".join(rows) + "\n"
+    # Re-promoting a session replaces its section rather than appending a duplicate.
+    pattern = re.compile(rf"^## Recording {re.escape(session.name)}\n.*?(?=^## |\Z)", re.S | re.M)
+    if pattern.search(existing):
+        updated = pattern.sub(lambda _: section + "\n", existing).rstrip("\n") + "\n"
+    else:
+        updated = existing.rstrip("\n") + "\n\n" + section
+    flow_md.write_text(updated, encoding="utf-8")
     print(f"Promoted {len(placed)} screens to {dest.relative_to(REPO)}/ and updated flow.md.")
 
 

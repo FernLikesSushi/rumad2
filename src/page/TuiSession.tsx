@@ -11,6 +11,7 @@ import { CourseResultsScreen } from "../screens/CourseResults/CourseResults";
 import { ConfirmedScheduleScreen } from "../screens/ConfirmedSchedule/ConfirmedSchedule";
 import { WeeklyScheduleScreen } from "../screens/WeeklySchedule/WeeklySchedule";
 import { SearchScreen } from "../screens/SearchScreen";
+import { CurriculumScreen } from "../screens/Curriculum/Curriculum";
 import { DisconnectedScreen } from "../screens/Disconnected";
 import { UnknownScreen } from "../screens/Unknown";
 import { ArrowLeft, StepForward } from "@lucide/solid";
@@ -90,6 +91,10 @@ export function TuiSession() {
 
               <Match when={screen().kind === "Search"}>
                 <SearchScreen screen={screen() as Extract<TuiScreen, { kind: "Search" }>} busy={busy()} send={send} />
+              </Match>
+
+              <Match when={screen().kind === "Curriculum"}>
+                <CurriculumScreen screen={screen() as Extract<TuiScreen, { kind: "Curriculum" }>} busy={busy()} send={send} />
               </Match>
 
               <Match when={screen().kind === "Disconnected"}>

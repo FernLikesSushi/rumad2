@@ -1,0 +1,23 @@
+                           Universidad de Puerto Rico               21/nov/2026
+                        Recinto Universitario de Mayaguez            12:22 am
+                               HOJA DE EVALUACION
+                      *** A D M I N I S T R A C I O N  ***
+                                                              [9091]
+  (205)79-4855   MORALES MELENDEZ FIGUEROA       BIOLOGIA
+--------------------------------------------------------------------------------
+                                  PRIMER  ANO
+            Primer Semestre                          Segundo Semestre
+    Curso   Crs Sec Nota H.P. Sesion   ||    Curso   Crs Sec Nota H.P. Sesion
+  QUIM 3814  4  328   B   12  1er 24   ||  QUIM 3440  4  827   B   12  2do 24
+  INCI 3262  3  101   A   12  1er 24   ||  INCI 3012  3  095   C    6  2do 24
+  INCI 3878  1  09R   B    3  1er 24   ||  INCI 3811  1  315   B    3  2do 24
+  SOCI 3715  3       APROB.- NIV.AV.   ||  SOCI 3900  3       APROB.- NIV.AV.
+ ^CIIC 3247  4  559   B   12  1er 24   ||  CIIC 3967  3  962   A   12  2do 24
+                                       || ^CIIC 4656  4  988   A   16  2do 24
+
+
+--------------------------------------------------------------------------------
+  ^ = Curso de Especialidad    + = Electiva Libre     ! = Ciencias Naturales
+  @ = Electiva Profesional     % = Educacion Fisica   & = Socio-Humanisticas
+  ? = Electiva Recomendada     / = Electiva Idiomas
+Indique Pantalla: Proxima (P), Anterior (A), Ultima (U) o Finalizar (F)

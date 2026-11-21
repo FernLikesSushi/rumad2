@@ -140,6 +140,23 @@ export interface Messages {
     room: string;
     professor: string;
   };
+  // `Curriculum` (MENU DESPLIEGUE -> "Curriculo"): app-authored headings and
+  // column labels. Year names and summary labels are the remote's own text.
+  curriculumTitle: string;
+  curriculumSemesters: { first: string; second: string };
+  curriculumPages: { notUsed: string; notTaken: string; summary: string; indices: string };
+  curriculumColumns: {
+    course: string;
+    credits: string;
+    section: string;
+    grade: string;
+    honorPoints: string;
+    term: string;
+    gpa: string;
+  };
+  curriculumStatus: { enrolled: string; pending: string };
+  // Legend markers printed before a course code ("^", "+", "@", ...).
+  curriculumCategories: Record<string, string>;
   // `ClassPreview`'s "+" button -- prompts for the name a new,
   // empty `ClassProfile` is saved under in `data/classEditor.ts`'s
   // persistent store.

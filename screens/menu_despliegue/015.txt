@@ -1,0 +1,23 @@
+
+  (205)79-4855   MORALES MELENDEZ FIGUEROA       BIOLOGIA
+--------------------------------------------------------------------------------
+                                  QUINTO  ANO
+            Primer Semestre                          Segundo Semestre
+    Curso   Crs Sec Nota H.P. Sesion   ||    Curso   Crs Sec Nota H.P. Sesion
+ ^ADMI 4826  3  ---  --   --  --- --   ||@^PROF ****  3  ---  --   --  --- --
+  FISI 3493  3  ---  --   --  --- --   ||  CIIC 4060  3  ---  --   --  --- --
++ LIBR ****  3  ---  --   --  --- --   ||+ LIBR ****  3  ---  --   --  --- --
++ LIBR ****  3  ---  --   --  --- --   ||+ LIBR ****  3  ---  --   --  --- --
+& SOHU ****  3  ---  --   --  --- --   ||& SOHU ****  3  ---  --   --  --- --
+% EDFI 3645  2  066  MATRICULADO       ||
+
+
+
+
+
+
+--------------------------------------------------------------------------------
+  ^ = Curso de Especialidad    + = Electiva Libre     ! = Ciencias Naturales
+  @ = Electiva Profesional     % = Educacion Fisica   & = Socio-Humanisticas
+  ? = Electiva Recomendada     / = Electiva Idiomas
+Indique Pantalla: Proxima (P), Anterior (A), Ultima (U) o Finalizar (F)

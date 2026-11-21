@@ -12,6 +12,7 @@ import { CourseResultsScreen } from "../screens/CourseResults/CourseResults";
 import { ConfirmedScheduleScreen } from "../screens/ConfirmedSchedule/ConfirmedSchedule";
 import { WeeklyScheduleScreen } from "../screens/WeeklySchedule/WeeklySchedule";
 import { SearchScreen } from "../screens/SearchScreen";
+import { CurriculumScreen } from "../screens/Curriculum/Curriculum";
 import { DisconnectedScreen } from "../screens/Disconnected";
 import { UnknownScreen } from "../screens/Unknown";
 import { ArrowLeft, LogOut, StepForward } from "@lucide/solid";
@@ -24,6 +25,7 @@ const KINDS: TuiScreen["kind"][] = [
   "ConfirmedSchedule",
   "WeeklySchedule",
   "Search",
+  "Curriculum",
   "Disconnected",
   "Unknown",
 ];
@@ -85,6 +87,9 @@ export function DevScreens() {
               </Match>
               <Match when={kind() === "Search"}>
                 <SearchScreen screen={mockScreens.Search} busy={false} send={send} />
+              </Match>
+              <Match when={kind() === "Curriculum"}>
+                <CurriculumScreen screen={mockScreens.Curriculum} busy={false} send={send} />
               </Match>
               <Match when={kind() === "Disconnected"}>
                 <DisconnectedScreen busy={false} onReconnect={() => console.log("[dev] reconnect")} />

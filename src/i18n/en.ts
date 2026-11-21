@@ -69,6 +69,9 @@ const en: Messages = {
   // `classifies_menu_despliegue`/`classifies_select_period` tests check
   // against.
   menuLabels: {
+    Proxima: "Next",
+    Anterior: "Previous",
+    Ultima: "Last",
     "***>>>  LEE tu Correo Electronico en ->  outlook.com":
       "***>>>  CHECK your Email at ->  outlook.com",
     "Seleccion de Secciones  (Matricula)": "Section Selection (Registration)",
@@ -140,6 +143,34 @@ const en: Messages = {
     credits: "Cr.",
     room: "Room",
     professor: "Professor",
+  },
+  curriculumTitle: "Curriculum Evaluation",
+  curriculumSemesters: { first: "First Semester", second: "Second Semester" },
+  curriculumPages: {
+    notUsed: "Courses not used in the curriculum",
+    notTaken: "Curriculum courses not yet taken",
+    summary: "Credits",
+    indices: "Indices",
+  },
+  curriculumColumns: {
+    course: "Course",
+    credits: "Cr.",
+    section: "Sec.",
+    grade: "Grade",
+    honorPoints: "H.P.",
+    term: "Term",
+    gpa: "GPA",
+  },
+  curriculumStatus: { enrolled: "Enrolled", pending: "Pending" },
+  curriculumCategories: {
+    "^": "Major course",
+    "+": "Free elective",
+    "!": "Natural sciences",
+    "@": "Professional elective",
+    "%": "Physical education",
+    "&": "Social sciences & humanities",
+    "?": "Recommended elective",
+    "/": "Language elective",
   },
   newProfileDialog: {
     title: "New class profile",

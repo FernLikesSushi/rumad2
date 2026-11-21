@@ -1,0 +1,22 @@
+                          UNIVERSIDAD DE PUERTO RICO
+                      Recinto Universitario de Mayaguez
+21/nov/2026                                                            12:23 am
+                         SISTEMA ESTUDIANTIL COLEGIAL
+
+
+    MENU PRINCIPAL:
+
+       1.  ***>>>  LEE tu Correo Electronico en ->  outlook.com
+       2.  Seleccion de Secciones  (Matricula)
+       3.  Modificar Codigo de Acceso Permanente
+       4.  Informacion Correo Electronico
+       5.  Ver otra informacion
+       6.  Seleccion de Modalidad P/D/F
+
+
+
+
+       0.  SALIR DEL SISTEMA
+
+
+Opcion deseada:
