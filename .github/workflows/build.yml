@@ -115,11 +115,10 @@ jobs:
       # strings and the corresponding signing step is just skipped, same
       # as before either was wired up.
       #
-      # Updater signing (`bundle.createUpdaterArtifacts` in tauri.conf.json
-      # makes the CLI sign every bundle when these are set): generate with
-      # `pnpm updater:generate-key` (scripts/generate-updater-key.sh), then
-      # set TAURI_SIGNING_PRIVATE_KEY to updater.key's contents and
-      # TAURI_SIGNING_PRIVATE_KEY_PASSWORD to its password.
+      # Updater signing: unused until tauri-plugin-updater is wired up. Then
+      # set `bundle.createUpdaterArtifacts` + `plugins.updater` in
+      # tauri.conf.json, add `uploadUpdaterJson: true` below, and set
+      # TAURI_SIGNING_PRIVATE_KEY / _PASSWORD from `pnpm updater:generate-key`.
       #
       # Needs a paid Apple Developer account, from which:
       #   APPLE_CERTIFICATE          = base64-encoded .p12 export of a
@@ -145,7 +144,6 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           args: ${{ matrix.rust-target && format('--target {0}', matrix.rust-target) || '' }}
-          uploadUpdaterJson: true
           uploadWorkflowArtifacts: ${{ needs.release.outputs.id == '' }}
           releaseId: ${{ needs.release.outputs.id }}
           retryAttempts: 3
@@ -295,6 +293,14 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+
+      # Debug builds for 4 Android ABIs overflow the runner's disk otherwise.
+      - name: Free disk space
+        if: matrix.platform == 'android'
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/powershell /usr/share/swift
+          df -h /
 
       - uses: pnpm/action-setup@v4
 
