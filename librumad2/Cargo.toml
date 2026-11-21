@@ -9,9 +9,9 @@ license = "LGPL-3.0-or-later"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 anyhow = "1"
-vt100 = "0.16"
+vt100 = "0.18"
 regex = "1"
-russh = "0.63.1"
+russh = "0.65.3"
 # russh is async-only, so the library needs a runtime and `async fn` in the
 # `RumadScreen` trait object.
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "time", "net", "macros", "sync"] }

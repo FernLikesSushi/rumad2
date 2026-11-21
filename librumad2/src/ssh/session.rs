@@ -4,6 +4,7 @@ use russh::keys::PublicKeyOrCertificate;
 use russh::{mac, Channel, ChannelMsg, Disconnect, Preferred};
 use std::borrow::Cow;
 use std::net::ToSocketAddrs;
+use std::num::NonZeroU16;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::time::sleep;
@@ -76,6 +77,9 @@ impl TuiSession {
         cols: u16,
         rows: u16,
     ) -> Result<Self> {
+        let (Some(nz_rows), Some(nz_cols)) = (NonZeroU16::new(rows), NonZeroU16::new(cols)) else {
+            bail!("terminal size must be nonzero, got {cols}x{rows}");
+        };
         let addr = addr
             .to_socket_addrs()
             .context("failed to resolve host")?
@@ -114,7 +118,7 @@ impl TuiSession {
         let mut tui = Self {
             handle,
             channel,
-            parser: vt100::Parser::new(rows, cols, 0),
+            parser: vt100::Parser::new(nz_rows, nz_cols, 0),
             closed: false,
         };
         // Let the login banner and initial menu finish rendering before
