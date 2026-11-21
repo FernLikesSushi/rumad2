@@ -1,17 +1,43 @@
 {
   "name": "rumad-2",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "features": {
-    "ghcr.io/devcontainers/features/rust:1": {},
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "22"
-    }
+  "build": {
+    "dockerfile": "Dockerfile"
   },
-  // Invoked via `bash` explicitly rather than relying on the script's own
-  // exec bit, which isn't reliably preserved when this repo is cloned on
-  // a Windows host filesystem.
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {
+      "version": "latest",
+      "profile": "minimal"
+    },
+    // Matches package.json's "volta" pin.
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24.20.0"
+    },
+    // Virtual desktop for viewing the Tauri window: browse to
+    // http://localhost:6080 (password: vscode). Works on any host,
+    // unlike mounting the host's X11/Wayland socket.
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+  "containerEnv": {
+    "DISPLAY": ":1",
+    "WEBKIT_DISABLE_DMABUF_RENDERER": "1",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+    "CARGO_TARGET_DIR": "/workspaces/target"
+  },
+  // Keep build output and node_modules in volumes: avoids clashing with
+  // the host's own copies and keeps big build dirs off the host disk.
+  "mounts": [
+    "source=rumad-2-target,target=/workspaces/target,type=volume",
+    "source=rumad-2-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  "runArgs": ["--shm-size=1g"],
+  // Invoked via `bash` explicitly since the exec bit isn't reliably
+  // preserved on a Windows host filesystem.
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "forwardPorts": [1420],
+  "forwardPorts": [1420, 6080],
+  "portsAttributes": {
+    "1420": { "label": "Vite dev server" },
+    "6080": { "label": "Desktop (noVNC)", "onAutoForward": "notify" }
+  },
   "customizations": {
     "vscode": {
       "extensions": [

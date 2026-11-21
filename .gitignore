@@ -10,3 +10,4 @@ dist
 /screens/_staging/
 
 __pycache__/
+.pnpm-store/
