@@ -248,7 +248,11 @@ private extension SetMarkerArgs {
 // Rust macro has to match this symbol name exactly (`init_plugin_native_map`
 // in both places), that's the entire connection between the two. This is
 // the only place this plugin class actually gets constructed.
+//
+// Must be `public`: an internal `@_cdecl` func is emitted as a *local*
+// symbol in release builds (`nm` shows `t`, not `T`), so the Rust side's
+// link fails with "Undefined symbols: _init_plugin_native_map".
 @_cdecl("init_plugin_native_map")
-func initPlugin() -> Plugin {
+public func initPlugin() -> Plugin {
     return NativeMapPlugin()
 }
