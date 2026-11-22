@@ -1,0 +1,965 @@
+{
+  "ANTR 3005": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/03/ANTR-3005-INTRODUCCIÓN-A-LA-ANTROPOLOGÍA.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/05/ANTR-3005-INTRODUCCIÓN-ANTROPOLOGÍA.pdf"
+  ],
+  "ANTR 3015": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/04/Solicitud-para-Modificacion-de-Curso-ANTR-3015-Intro-Antropologia-Fisica.pdf"
+  ],
+  "ARTE 3151": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/03/Modificacion-Curso-ARTE-3151-TEORIA-DEL-ARTE-I.pdf"
+  ],
+  "ARTE 3152": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/03/Modificacion-Curso-ARTE-3152-FUNDAMENTOS-TEORICOS-DEL-ARTE-MODERNO.pdf"
+  ],
+  "ARTE 3210": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-ARTE-3210-ESTUDIO-DEL-RETRATO.pdf"
+  ],
+  "ARTE 3226": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/03/Modificacion-Curso-ARTE-3226-ARTE-EN-PUERTO-RICO.pdf"
+  ],
+  "ARTE 3276": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/03/Modificacion-Curso-ARTE-3276-APRECIACION-DEL-ARTE.pdf"
+  ],
+  "ARTE 3536": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/02/ARTE-3536-INTRODUCCION-AL-DISENO-POR-COMPUTADORAS.pdf"
+  ],
+  "ARTE 4251": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/05/Solicitud-para-Modificaciones-ARTE-4251-may2.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/Solicitud-para-Modificaciones-ARTE-4251-1.pdf"
+  ],
+  "ARTE 4252": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/05/Solicitud-para-Modificaciones-ARTE-4252-may2.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/Solicitud-para-Modificaciones-ARTE-4252-1.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-ARTE-4252-GRABADO-AL-HUECO.pdf"
+  ],
+  "ARTE 4281": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/02/ARTE-4281.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/03/ARTE-4281.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/05/ARTE-4281.pdf"
+  ],
+  "ARTE 4282": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/02/ARTE-4282.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/03/ARTE-4282.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/05/ARTE-4282.pdf"
+  ],
+  "ARTE 4311": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-ARTE-4311-CRITICA-DEL-ARTE.pdf"
+  ],
+  "ARTE 4321": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/02/Solicitud_Modificaciones_Curso_ARTE-4321.pdf"
+  ],
+  "ARTE 4322": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/02/Solicitud_Modificaciones_Curso_-ARTE-4322.pdf"
+  ],
+  "ARTE 4335": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/05/Solicitud-para-Modificaciones-ARTE-4335-COMITÉ-may2.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/Solicitud-para-Modificaciones-ARTE-4335-COMITÉ-1.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/02/ARTE-4535-PINTURA-AVANZADA.pdf"
+  ],
+  "BIOL 3061": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/04/BIOL-3061-BIOL-GEN-I-2019-5.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/BIOL-3061-BIOL-GEN-I-2019-5-1.pdf"
+  ],
+  "BIOL 3062": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/04/BIOL-3062-BIOL-GEN-II-2019-3.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/BIOL-3062-BIOL-GEN-II-2019-3-1.pdf"
+  ],
+  "BIOL 3063": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/04/BIOL-3063-LABORATORIO-DE-BIOLOGÍA-GENERAL-I-COMITÉ.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/BIOL-3063-LABORATORIO-DE-BIOLOGÍA-GENERAL-I-COMITÉ-1.pdf"
+  ],
+  "BIOL 3064": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/04/BIOL-3064-LABORATORIO-DE-BIOLOGÍA-GENERAL-II-COMITÉ-1.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/BIOL-3064-LABORATORIO-DE-BIOLOGÍA-GENERAL-II-COMITÉ-1-1.pdf"
+  ],
+  "BIOL 4761": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/04/Modificacion-de-curso-BIOL-4761-ANATOMIA-HUMANA-I.pdf"
+  ],
+  "BIOL 4762": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/04/Modificacion-de-curso-BIOL-4762-ANATOMIIA-HUMANA-II.pdf"
+  ],
+  "BIOL 5399": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-BIOL-5399-ANOTACION-GENOMICA-EUCARIOTA.pdf"
+  ],
+  "BIOL 6705": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/11/Modificacion-de-curso-BIOL-6705.pdf"
+  ],
+  "CHIN 3051": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_CHIN_3051-Chino-Mandarin-I.pdf"
+  ],
+  "CHIN 3052": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_CHIN_3052-Chino-Mandarin-II.pdf"
+  ],
+  "CIIC 3015": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2020/03/CIIC-3015-Introduction-to-Computer-Programming-I.pdf"
+  ],
+  "CIIC 3075": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2023/10/CIIC-3075-Foundations-of-Computing.pdf"
+  ],
+  "CIIC 3081": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2023/10/CIIC-3081-Computer-Architecture-I.pdf"
+  ],
+  "CIIC 4010": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2023/10/CIIC-4010-Advanced-Programming.pdf"
+  ],
+  "CIIC 4020": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2023/11/CIIC-4020-Data-Structures.pdf"
+  ],
+  "CIIC 4025": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4025-Analysis-and-Design-of-Algorithms.pdf"
+  ],
+  "CIIC 4030": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4030-Programming-Languages.pdf"
+  ],
+  "CIIC 4050": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4050-Operating-Systems.pdf"
+  ],
+  "CIIC 4060": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4060-Database-Systems.pdf"
+  ],
+  "CIIC 4070": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4070-Computer-Networks.pdf"
+  ],
+  "CIIC 4082": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4082-Computer-Architecture-II.pdf"
+  ],
+  "CIIC 4151": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4151-Senior-Design-Project.pdf"
+  ],
+  "CIIC 4995": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4995-COOP-1.pdf"
+  ],
+  "CIIC 4998": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2018/09/CIIC-4998.pdf",
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-4998-Undergraduate-Research.pdf"
+  ],
+  "CIIC 5018": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-5018-Cryptography-and-Network-Security.pdf"
+  ],
+  "CIIC 5019": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-5019-High-Performance-Computing.pdf"
+  ],
+  "CIIC 5045": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-5045-Automata-and-Formal-Languages.pdf"
+  ],
+  "CIIC 5150": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2022/06/Syllabus-CIIC-5150-MLA.pdf"
+  ],
+  "CIIC 5995": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2018/09/CIIC-5995.pdf",
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/CIIC-5995-Selected-Topics.pdf",
+    "https://www.uprm.edu/cse/2018/11/26/ciic-5995-icom-5995-human-perspective-in-artificial-intelligence/"
+  ],
+  "CIIC 6005": [
+    "http://cise.uprm.edu/courses/CIIC6005.pdf"
+  ],
+  "CIIC 8996": [
+    "http://cise.uprm.edu/courses/CIIC8996.pdf"
+  ],
+  "CIIC 8997": [
+    "http://cise.uprm.edu/courses/CIIC8997.pdf"
+  ],
+  "CIIC 9995": [
+    "http://cise.uprm.edu/courses/CIIC9995.pdf"
+  ],
+  "CINE 4001": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2024/04/CINE-4001-Solicitud-para-Modificaciones-a-Cursos-Registrados.pdf"
+  ],
+  "CINE 4002": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2024/04/CINE-4002-Solicitud-para-Modificaciones-a-Cursos-Registrados.pdf"
+  ],
+  "CINE 4025": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/09/CINE-4025-Modificacion-Curso-Registrado.pdf"
+  ],
+  "CIPO 4085": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-CIPO-4085-POLITICA-EXTERIOR-DE-EU.pdf"
+  ],
+  "CISO 4116": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-CISO4116-NECESIDADES-HUMANAS-Y-BIENESTAR.pdf"
+  ],
+  "CISO 4117": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-CISO-4117-TECNICAS-DE-TRABAJO-DE-CAMPO.pdf"
+  ],
+  "CISO 4118": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/01/Modificacion-de-curso-CISO-4118.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-CISO-4118-ESTRATEGIAS-DE-INTERVENCION-CON-FAMILIA.pdf"
+  ],
+  "CISO 4119": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-CISO-4119-INTRODUCCION-A-LA-MEDIACION-Y-AL-MANEJO-NO-VIOLENTO-DE-CONFLICTOS.pdf"
+  ],
+  "CISO 4120": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-CISO-4120-SEMINARIO-DE-BIENESTAR-HUMANO.pdf"
+  ],
+  "CMOB 8635": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/03/Modificacion-Curso-CMOB-8635-MICROBIOLOGIA-MARINA_mod-revisado.pdf"
+  ],
+  "CMOQ 6008": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/11/CMOQ-6008-CIENCIA-DE-DATOS-PUBLICOS-EN-OCEANOGRAFIA-QUIMICA.pdf"
+  ],
+  "COMP 3010": [
+    "https://math.uprm.edu/academic/general-syllabus/comp/Comp3010.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Comp3010.pdf"
+  ],
+  "COMP 3057": [
+    "https://math.uprm.edu/academic/general-syllabus/comp/Comp3057.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Comp3057.pdf"
+  ],
+  "COMP 3075": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/09/COMP-3075-INTRODUCCIÓN-A-LA-ESTRUCTURA-DE-DATOS-.pdf"
+  ],
+  "COMP 3110": [
+    "https://math.uprm.edu/academic/general-syllabus/comp/Comp3110.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Comp3110.pdf"
+  ],
+  "COMP 4006": [
+    "https://math.uprm.edu/academic/general-syllabus/comp/Comp4006.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Comp4006.pdf"
+  ],
+  "COMP 4009": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/11/Modificacion-de-curso-COMP-4009.pdf"
+  ],
+  "COMP 4018": [
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/04/COMP4018withOutSol.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/04/COMP4018withSol.pdf"
+  ],
+  "COMP 4036": [
+    "https://math.uprm.edu/academic/general-syllabus/comp/Comp4036.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Comp4036.pdf"
+  ],
+  "COMP 6785": [
+    "http://cise.uprm.edu/courses/COMP6785.pdf"
+  ],
+  "COMP 6786": [
+    "https://math.uprm.edu/academic/general-syllabus/comp/Comp6786.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Comp6786.pdf"
+  ],
+  "COMP 6838": [
+    "http://cise.uprm.edu/courses/COMP6838.pdf"
+  ],
+  "ECON 3085": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/03/Solicitud-Modificacion-ECON-3085.pdf"
+  ],
+  "ECON 3086": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-ECON-3086-PROBLEMAS-CONTEMPORANEOS-DE-LA-ECONOMIA-DE-PUERTO-RICO.pdf"
+  ],
+  "ECON 4055": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/09/Solicitud-Modificacion-Curso-ECON-4055-Historia-del-Pensamiento-Economico.pdf"
+  ],
+  "ECON 4056": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-ECON-4056-ECONOMIA-DEL-AMBIENTE.pdf"
+  ],
+  "ECON 4068": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-ECON-4068-ECONOMIA-DEL-TURISMO.pdf"
+  ],
+  "ECON 4185": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/09/Solicitud-Modificacion-Curso-ECON-4185-Problemas-y-Tendencias-Economicas-de-America-Latina.pdf"
+  ],
+  "EDES 4006": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/10/Prontuario2023-2024-S1-EDES-4006-A-Distancia.pdf",
+    "http://www.uprm.edu/uprmcaep/wp-content/uploads/sites/88/2017/08/EDES-4006-Service-Learning-Instrument-Reliability-Report.pdf"
+  ],
+  "EDES 4055": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/09/EDES-4055-Prontuario-revisado-por-Grisel-Rivera-1.pdf"
+  ],
+  "EDFU 3007": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/10/Prontuario-nuevo-del-curso-EDFU-3007-Fundamentos-Sociales-de-la-Educacion-Dr.-Santiago-Mendez-2.pdf"
+  ],
+  "EDFU 3012": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/10/Prontuario-EDFU3012-Fundamentos-de-Psicologia-Educativa.pdf"
+  ],
+  "EDFU 4019": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/09/Temario-del-Curso-EDFU-4019-2023.doc.pdf"
+  ],
+  "EDPE 3077": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/10/Prontuario-EDPE-3077-Cert-33-2023-2024-.pdf"
+  ],
+  "EDPE 4059": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/10/Prontuario-EDPE-4059-Teoria-y-Metodologia-de-Asignaturas-Comerciales-y-Ocupacionales.pdf"
+  ],
+  "EDPE 4060": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/10/Prontuario-EDPE-4060-Cert-33-2023-2024-.pdf"
+  ],
+  "EDPE 4136": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4136-Practica-Docente-de-la-Ensenanza-en-Ciencias-Generales.pdf"
+  ],
+  "EDPE 4137": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/EDPE-4137.pdf",
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4137-Practica-de-la-Ensenanza-de-Biologia.pdf"
+  ],
+  "EDPE 4138": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/EDPE-4138-1.pdf",
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4138-Practica-de-la-Ensenanza-de-Fisica.pdf"
+  ],
+  "EDPE 4139": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4139-Practica-Docente-Ensenanza-de-Quimica-Escuelas-Secundarias.pdf"
+  ],
+  "EDPE 4145": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/edpe_4145_syllabus3649.pdf"
+  ],
+  "EDPE 4146": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4146-Practica-Docente-Ensenanza-de-Matematicas-Escuelas-Secundarias.pdf"
+  ],
+  "EDPE 4166": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4166-Practica-Docente-de-la-Ensenanza-de-las-Bellas-Artes.pdf"
+  ],
+  "EDPE 4187": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4187-Practica-Docente-de-la-Ensenanza-en-Asignaturas-Comerciales-y-Ocupacioneles-1.pdf"
+  ],
+  "EDPE 4215": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/09/Prontuario-EDPE-4215-2023.pdf"
+  ],
+  "EDPE 4235": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/edpe_4235_syllabus-jose.pdf"
+  ],
+  "EDPE 4245": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/edpe_4245_syllabus62-1.pdf"
+  ],
+  "EDPE 4246": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2026/10/EDPE-4246-Practica-Docente-de-la-Ensenanza-en-Ingles.pdf"
+  ],
+  "ENFE 3005": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-3005-Introduction-to-Nursing-1.pdf"
+  ],
+  "ENFE 3015": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-3015-Interpersonal-Relationships-in-Nursing.pdf"
+  ],
+  "ENFE 3021": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-3021-Introduction-to-Clinical-Nursing-I.pdf"
+  ],
+  "ENFE 3022": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-3022-Introduction-to-Clinical-Nursing.pdf"
+  ],
+  "ENFE 3035": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-3035-Fundamental-of-Nutrition-Syllabus.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/03/Solicitud_Modificaciones-Cursos_Registrados_ENFE3035.pdf"
+  ],
+  "ENFE 3045": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-3045-Psychiatric-Nursing.pdf"
+  ],
+  "ENFE 3127": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/09/Solicitud-Modificacion-Curso-ENFE-3127-Estimado-de-Salud.pdf"
+  ],
+  "ENFE 4001": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4001-Maternal-and-Neonatal-Nursing.pdf"
+  ],
+  "ENFE 4002": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4002-Pediatric-Nursing.pdf"
+  ],
+  "ENFE 4015": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4015-Management-of-Nursing-Services-Syllabus-4015-Primer-Semestre-2017-2018.pdf"
+  ],
+  "ENFE 4025": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4025-Community-Health-Nursing.pdf"
+  ],
+  "ENFE 4031": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4031-Medical-and-Surgical-Nursing-I-2018-2019-.pdf"
+  ],
+  "ENFE 4032": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4032-Medical-and-Surgical-Nursing-II.pdf"
+  ],
+  "ENFE 4041": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4041-Seminar-in-Nursing.pdf"
+  ],
+  "ENFE 4042": [
+    "https://www.uprm.edu/enfermeria/wp-content/uploads/sites/48/2022/03/ENFE-4042-Seminar-in-Nursing-II.pdf"
+  ],
+  "ESHI 6020": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/ESHI-6020-REDACCIÓN-ACADÉMICA.pdf"
+  ],
+  "ESMA 3015": [
+    "https://math.uprm.edu/academic/general-syllabus/esma/Esma3015.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Esma3015.pdf"
+  ],
+  "ESMA 3101": [
+    "https://math.uprm.edu/academic/general-syllabus/esma/Esma3101-2da%20Edicion.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Esma3101.pdf"
+  ],
+  "ESMA 3102": [
+    "https://math.uprm.edu/academic/general-syllabus/esma/Esma3102.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Esma3102.pdf"
+  ],
+  "ESMA 4001": [
+    "https://math.uprm.edu/academic/general-syllabus/esma/Esma4001.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Esma4001.pdf"
+  ],
+  "ESMA 6205": [
+    "http://cise.uprm.edu/courses/ESMA6205.pdf"
+  ],
+  "ESMA 6305": [
+    "http://cise.uprm.edu/courses/ESMA6305.pdf"
+  ],
+  "ESMA 6600": [
+    "http://cise.uprm.edu/courses/ESMA6600.pdf"
+  ],
+  "ESMA 6661": [
+    "http://cise.uprm.edu/courses/ESMA6661.pdf"
+  ],
+  "ESMA 6787": [
+    "https://math.uprm.edu/academic/general-syllabus/esma/Esma6787.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Esma6787.pdf"
+  ],
+  "ESPA 3101": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/10/ESPA-3101-Comprensión-y-producción-oral-y-escrita.pdf"
+  ],
+  "ESPA 3102": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/10/ESPA-3102-Comprensión-y-producción-oral-y-escrita.pdf"
+  ],
+  "ESPA 4105": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/02/Modificacion-de-curso-ESPA-4105.pdf"
+  ],
+  "FILO 4041": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/05/modificacion_-FILO-4041_Metafisica.pdf"
+  ],
+  "FILO 4146": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/05/modificacion_FILO-4146_Epistemologia-contemporanea.pdf"
+  ],
+  "FILO 4147": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/05/modificacion_FILO-4147-Filosofia-de-la-psicologia.pdf"
+  ],
+  "FISI 3171": [
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/FISI-3171.png"
+  ],
+  "FISI 3172": [
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/FISI-3172.png"
+  ],
+  "FISI 3173": [
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/FISI-3173.png"
+  ],
+  "FISI 3174": [
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/FISI-3174.png"
+  ],
+  "FISI 4001": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/11/Modificacion-de-curso-FISI-4001.pdf"
+  ],
+  "FISI 4020": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/FISI-4020-Modificacion-Curso-Registrado.pdf"
+  ],
+  "FISI 4064": [
+    "http://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/03/FISI-4064-MECANICA-CUANTICA.pdf"
+  ],
+  "FISI 4078": [
+    "http://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/03/FISI-4078-INTRODUCCION-A-LA-ELECTROMECANICA-CLASICA.pdf"
+  ],
+  "FISI 4105": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/03/Solicitud-Modificaciones-FISI4105.pdf"
+  ],
+  "FISI 4125": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/03/Modificacion-de-curso-FISI-4125.pdf"
+  ],
+  "FISI 5037": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/11/Solicitud-para-Modificaciones-FISI-5037-Introduccion-a-la-Fisica-del-Estado-Solido.pdf"
+  ],
+  "FRAN 3141": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/05/modificacion_FRAN_3141-Frances-I.pdf"
+  ],
+  "FRAN 3142": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/05/modificacion_FRAN_3142-Frances-II.pdf"
+  ],
+  "FRAN 3143": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/05/modificacion_FRAN_3143-Frances-III.pdf"
+  ],
+  "FRAN 3144": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/05/modificacion_FRAN_3144-Frances-IV.pdf"
+  ],
+  "GEOG 3155": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/GEOG-3155-Modificacion-Curso-Registrado.pdf"
+  ],
+  "GEOL 3028": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/09/GEOL3028-Introducción-a-los-Terremotos.pdf"
+  ],
+  "GEOL 4006": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/12/GEOL-4006-GEOLOGIA-ESTRUCTURAL-ELEMENTAL.pdf"
+  ],
+  "GEOL 4049": [
+    "http://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/03/GEOL-4049-INVESTIGACION-SUBGRADUADA-I.pdf"
+  ],
+  "GEOL 4055": [
+    "http://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/03/GEOL-4055-INVESTIGACION-SUBGRADUADA-II.pdf"
+  ],
+  "GEOL 4060": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-GEOL-4060-APLICACION-GEOLOGICA-DE-LA-CARTOGRAFIA-Y-GPS.pdf"
+  ],
+  "GEOL 4105": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-GEOL-4105-INTRODUCCION-A-LA-HIDROGEOLOGIA.pdf"
+  ],
+  "GEOL 5996": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/02/Modificacion-de-Curso-GEOL-5996-GEOLOGIA-APLICADA-I.pdf"
+  ],
+  "HIST 4221": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/09/Solicitud-de-modificacion-de-curso-HIST-4221-HISTORIOGRAFIeA-Y-ENFOQUES-DE-LA-HISTORIA-I.pdf"
+  ],
+  "HIST 4222": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/09/Solicitud-de-modificacion-de-curso-HIST-4222-HISTORIOGRAFIeA-Y-ENFOQUES-DE-LA-HISTORIA-II.pdf"
+  ],
+  "HIST 4226": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/09/Solicitud-de-modificacion-de-curso-HIST-4226-INVESTIGACIOiN-HISTOiRICA-I.pdf"
+  ],
+  "HIST 4228": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/09/Solicitud-de-modificacion-de-curso-HIST-4228-INVESTIGACIOiN-HISTOiRICA-II.pdf"
+  ],
+  "INEL 6009": [
+    "http://cise.uprm.edu/courses/INEL6009.pdf"
+  ],
+  "INGL 3211": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/02/Solicitud_Modificaciones_Cursos_Registrados_-_INGL3211.pdf"
+  ],
+  "INGL 3212": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/02/Solicitud_Modificaciones_Cursos_Registrados_-_INGL3212.pdf"
+  ],
+  "INGL 3279": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/INGL-3279-Modificacion-Curso-Registrado.pdf"
+  ],
+  "INGL 3285": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/02/INGL-3285-LITERATURA-PUERTORRIQUENA-ESCRITA-EN-LOS-ESTADOS-UNIDOS.pdf"
+  ],
+  "INGL 3295": [
+    "http://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/05/INGL-3295-Principios-de-la-comunicacion-oral.pdf"
+  ],
+  "INGL 3305": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/11/INGL-3305-Solicitud-de-Modificacion-de-Cursos.pdf"
+  ],
+  "INGL 3318": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/11/INGL-3318-Solicitud-de-Modificacion-de-Cursos.pdf"
+  ],
+  "INGL 3321": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/02/Solicitud_Modificaciones_Cursos_Registrados_-_INGL3321.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/11/INGL-3321-Solicitud-de-Modificacion-de-Cursos.pdf"
+  ],
+  "INGL 3322": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/02/Solicitud_Modificaciones_Cursos_Registrados_-_INGL3322.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/11/INGL-3322-Solicitud-de-Modificacion-de-Cursos.pdf"
+  ],
+  "INGL 3326": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/11/INGL-3326-Solicitud-de-Modificacion-de-Cursos-1.pdf"
+  ],
+  "INGL 3351": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/10/Modificacion-de-curso-INGL-3351.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/11/INGL-3351-Solicitud-de-Modificacion-de-Cursos-1.pdf"
+  ],
+  "INGL 3352": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/10/Modificacion-de-curso-INGL-3352.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/11/INGL-3352-Solicitud-de-Modificacion-de-Cursos-1.pdf"
+  ],
+  "INGL 4030": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/12/INGL-4030-RESEARCH-WRITING-IN-LITERATURE.pdf"
+  ],
+  "INGL 6518": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2024/04/INGL-6518-Solicitud-para-Modificaciones-a-Cursos-Registrados.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2024/05/Mocion-Reconsideracion-Curso-INGL-6518-Dr.-Angel-Cruz.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2024/05/Mocion-Reconsideracion-Curso-INGL6518-Dr.-Rafael-Boglio.pdf"
+  ],
+  "INME 4001": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4001-Thermodynamics-I.pdf"
+  ],
+  "INME 4002": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4002-Thermodynamics-II.pdf"
+  ],
+  "INME 4003": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4003-Design-of-Thermal-and-Fluid-Systems.pdf"
+  ],
+  "INME 4005": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4005-Mechanism-Design.pdf"
+  ],
+  "INME 4011": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4011-Design-of-Machine-Elements-I.pdf"
+  ],
+  "INME 4012": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4012-Design-of-Machine-Elements-II.pdf"
+  ],
+  "INME 4015": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4015-Heat-Transfer.pdf"
+  ],
+  "INME 4045": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4045-General-Thermodynamics-for-Engineers.pdf"
+  ],
+  "INME 4055": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4055-Manufacturing-Processes.pdf"
+  ],
+  "INME 4056": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4056-Manufacturing-Processes-Laboratory.pdf"
+  ],
+  "INME 4057": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4057-Engineering-Design.pdf",
+    "https://www.uprm.edu/inme/inme-4057-capstone-evaluation/"
+  ],
+  "INME 4210": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4210-System-Dynamics.pdf"
+  ],
+  "INME 4235": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4235-Mechatronics-Laboratory.pdf"
+  ],
+  "INME 4236": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4236-Thermal-Science-Laboratory.pdf"
+  ],
+  "INME 4705": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4705-Applied-Aerodynamics.pdf"
+  ],
+  "INME 4707": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4707-Gas-Turbine-Thermodynamics-and-Propulsion.pdf"
+  ],
+  "INME 4709": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4709-Aircraft-Performance.pdf"
+  ],
+  "INME 4717": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4717-Introduction-to-Aircraft-Structural-Analysis.pdf"
+  ],
+  "INME 4995": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4995-Engineering-Practice-for-Coop-Students.pdf"
+  ],
+  "INME 4998": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-4998-Undergraduate-Research.pdf"
+  ],
+  "INME 5707": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-5707-Gas-Turbine-System-Operation.pdf"
+  ],
+  "INME 5717": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-5717-Aircraft-Structural-Analysis-and-Design.pdf"
+  ],
+  "INME 5995": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-5995-Special-Problems.pdf"
+  ],
+  "INME 5996": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-5996-Special-Problems-II.pdf"
+  ],
+  "INME 6010": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6010-Advanced-Concepts-in-Fluid-Mechanics-and-Convective-Heat-Transfer.pdf"
+  ],
+  "INME 6017": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6017-Seminar.pdf"
+  ],
+  "INME 6024": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6024-Numerical-Analysis-of-Transport-Phenomena.pdf"
+  ],
+  "INME 6030": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6030-Mechanics-of-Composite-Materials.pdf"
+  ],
+  "INME 6048": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6048-Continuum-Mechanics.pdf"
+  ],
+  "INME 6055": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6055-Radiation-and-Conduction-Heat-Transfer.pdf"
+  ],
+  "INME 6065": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6065-Principles-of-Biomedical-Engineering.pdf"
+  ],
+  "INME 6099": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6099-Research.pdf"
+  ],
+  "INME 6107": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6107-Smart-Materials-and-Devices.pdf"
+  ],
+  "INME 6810": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-6810-Mechanical-Fundamentals-of-Electronic-Packaging.pdf"
+  ],
+  "INME 8000": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-8000-Doctoral-Dissertation.pdf"
+  ],
+  "INME 8017": [
+    "https://www.uprm.edu/inme/wp-content/uploads/sites/96/2019/03/INME-8017-Doctoral-Seminar.pdf"
+  ],
+  "INSO 4101": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/INSO-4101-Introduction-to-Software-Engineering.pdf"
+  ],
+  "INSO 4115": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/INSO-4115-Software-Engineering-Requirements.pdf"
+  ],
+  "INSO 4116": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/INSO-4116-Software-Design.pdf"
+  ],
+  "INSO 4117": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/INSO-4117-Software-Reliability-Testing.pdf"
+  ],
+  "INSO 4151": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2020/03/INSO-4151-Software-Engineering-Project-I.pdf"
+  ],
+  "INSO 4995": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/INSO-4995-COOP.pdf"
+  ],
+  "INSO 4998": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2018/09/INSO4998.pdf",
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/INSO-4998-Undergraduate-Research-in-Software-Engineering.pdf"
+  ],
+  "INSO 5118": [
+    "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2019/11/INSO-5118-Software-Engineering-Project-Management.pdf"
+  ],
+  "ITAL 3071": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_ITAL_3071-Italiano-I.pdf"
+  ],
+  "ITAL 3072": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_ITAL_3072-Italiano-II.pdf"
+  ],
+  "ITAL 3073": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_ITAL_3073-Italiano-III.pdf"
+  ],
+  "ITAL 3074": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_ITAL_3074-Italiano-IV.pdf"
+  ],
+  "LATI 3011": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_LATI_3011-Latin-I.pdf"
+  ],
+  "LATI 3012": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/11/sol_mod_LATI_3012-Latin-II.pdf"
+  ],
+  "LING 4010": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/LING-4010-Modificacion-Curso-Registrado.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/12/LING-4010-EL-LENGUAJE-EN-LA-MENTE-HUMANA-.pdf"
+  ],
+  "LING 4080": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/LING-4080-CCG4080-Creacion-de-curso.pdf"
+  ],
+  "LING 5030": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/LING-5030-Modificacion-Curso-Registrado.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/12/LING-5030-INTRODUCCION-A-LA-SINTAXIS-GENERATIVA.pdf"
+  ],
+  "LING 5040": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/LING-5040-Modificacion-Curso-Registrado.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/12/LING-5040-INTRODUCCION-A-LA-FONOLOGIA-GENERATIVA-.pdf"
+  ],
+  "LING 5060": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/LING-5060-Modificacion-Curso-Registrado.pdf"
+  ],
+  "LING 5080": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/09/LING-5080-Modificacion-Curso-Registrado.pdf"
+  ],
+  "MATE 0066": [
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/10/MATE0066-Final_2006-2007.pdf",
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/10/MATE0066-Parcial-1-1Sem-2003-2004.pdf",
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/10/MATE0066-Parcial-1-1Sem-2006-2007.pdf"
+  ],
+  "MATE 3005": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3005.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3005.pdf"
+  ],
+  "MATE 3020": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3020.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3020.pdf"
+  ],
+  "MATE 3021": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3021.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3021.pdf"
+  ],
+  "MATE 3022": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3022.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3022.pdf"
+  ],
+  "MATE 3031": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3031.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3031.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/03/MATE3031-1_1Sem-01-02.pdf"
+  ],
+  "MATE 3032": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3032.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/03/MATE3032-1_1Sem-01-02.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/03/MATE3032-1_1Sem-03-04.pdf"
+  ],
+  "MATE 3048": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3048.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3048.pdf"
+  ],
+  "MATE 3049": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3049.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3049.pdf"
+  ],
+  "MATE 3063": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3063.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3063.pdf",
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/MATE-3063.png"
+  ],
+  "MATE 3086": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate3086.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3086.pdf"
+  ],
+  "MATE 3171": [
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/11/MATE3171-1_1Sem-2001-2002.pdf",
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/11/MATE3171-1_1Sem-2002-2003.pdf",
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/11/MATE3171-1_1Sem-2003-2004.pdf"
+  ],
+  "MATE 3172": [
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/10/MATE3172-INGE-1_2Sem-2004-2005-calculator.pdf",
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/10/MATE3172-INGE-1_2Sem-2004-2005.pdf",
+    "http://www.uprm.edu/math/wp-content/uploads/sites/170/2022/10/MATE3172-INGE-2_2Sem-2006-2007-calculator.pdf"
+  ],
+  "MATE 3181": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/09/MATE-3181-MATEMÁTICA-DISCRETA-.pdf"
+  ],
+  "MATE 4008": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate4008.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate4008.pdf"
+  ],
+  "MATE 4009": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate4009.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate4009.pdf",
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/MATE-4009.png"
+  ],
+  "MATE 4010": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate4010.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate4010.pdf"
+  ],
+  "MATE 4031": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate4031.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate4031.pdf"
+  ],
+  "MATE 4039": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/04/Solicitud-para-Modificacion-de-Curso-MATE-4039-El-uso-de-tecnologia-en-la-ensenanza-de-las-matematicas.pdf"
+  ],
+  "MATE 4061": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate4061.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate4061.pdf"
+  ],
+  "MATE 4072": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate4072.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate4072.pdf"
+  ],
+  "MATE 4145": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate4145.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/11/Modificacion-de-curso-MATE-4145.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate4145.pdf"
+  ],
+  "MATE 6025": [
+    "http://cise.uprm.edu/courses/MATE6025.pdf"
+  ],
+  "MATE 6026": [
+    "http://cise.uprm.edu/courses/MATE6026.pdf"
+  ],
+  "MATE 6261": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate6261.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate6261.pdf"
+  ],
+  "MATE 6540": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate6540.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate6540.pdf"
+  ],
+  "MATE 6627": [
+    "https://math.uprm.edu/academic/general-syllabus/mate/Mate6627.pdf",
+    "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate6627.pdf"
+  ],
+  "MATE 6672": [
+    "http://cise.uprm.edu/courses/MATE6672.pdf"
+  ],
+  "MATE 6705": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/MATE-6705-PROYECTO.pdf"
+  ],
+  "METE 3006": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/11/METE-3006-Fenómenos-Extremos.pdf"
+  ],
+  "MUSI 3172": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/08/Solicitud-para-Modificaciones-MUSI-3172.pdf"
+  ],
+  "PSIC 3018": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/10/PSIC-3018-PSICOLOGÍA-FISIOLÓGICA.pdf"
+  ],
+  "PSIC 3025": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/10/PSIC-3025-DESARROLLO-HUMANO.pdf"
+  ],
+  "PSIC 4050": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/11/Modificacion-de-curso-PSIC-4050.pdf"
+  ],
+  "PSIC 4065": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/01/Modificacion-de-curso-PSIC-4065.pdf"
+  ],
+  "PSIC 4088": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2018/10/PSIC-4088-TEMAS-ESPECIALES-EN-PSICOLOGÍA.pdf"
+  ],
+  "PSIC 4096": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/11/Modificacion-de-curso-PSIC-4096.pdf"
+  ],
+  "PSIC 5017": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2019/08/PSIC-5017.pdf"
+  ],
+  "PSIC 6017": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/11/PSIC-6017-Bases-biologicas-de-la-conducta-en-ninos-y-adolescentes.pdf"
+  ],
+  "PSIC 6035": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/11/PSIC602.pdf"
+  ],
+  "PSIC 6037": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/11/PSIC-6037-Evaluacion-y-Medicion.pdf"
+  ],
+  "PSIC 6320": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/10/PSIC-6320-COGNITIVE-ASSESSMENT.pdf"
+  ],
+  "PSIC 6340": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/10/PSIC-6340-PSYCHOEDUCATIONAL-ASSESSMENT.pdf"
+  ],
+  "PSIC 6350": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/10/PSIC-6350-SOCIALEMOTIONAL-ASSESSMENT-OF-CHILDREN-AND-ADOLESCENTS.pdf"
+  ],
+  "PSIC 6360": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/11/PSIC-6360-MODELOS-DE-INTERVENCION-PARA-TRASTORNOS-CONDUCTUALES-EMOCIONALES-Y-DEL-NEURODES.pdf"
+  ],
+  "PSIC 8217": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/02/PSIC-8217-TECNICAS-DE-MODIFICACION-DE-CONDUCTA-PARA-TRASTORNO-DE-TDAH-Y-OTROS-DESORDENES-DE-CONDUCTA.pdf"
+  ],
+  "PSIC 8235": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/02/Solicitud_Modificaciones_Curso-PSIC8235-School-Neuropsychology.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/05/Solicitud-para-Modificaciones-–-PSIC-8235-PRINCIPLES-OF-NEUROPSYCHOLOGY-1.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/05/Solicitud-para-Modificaciones-–-PSIC-8235-PRINCIPLES-OF-NEUROPSYCHOLOGY.pdf"
+  ],
+  "PSIC 8521": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/11/PSIC-8521-Practica-Avanzada-en-Psicologia-Escolar-I.pdf"
+  ],
+  "PSIC 8522": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2026/11/PSIC-8522-Practica-Avanzada-en-Psicologia-Escolar-II.pdf"
+  ],
+  "PSIC 8950": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/04/Modificacion-de-curso-PSIC-8950-INTERNSHIP-IN-SCHOOL-PSYCHOLOGY_March-2025.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2025/05/Solicitud-para-Modificacion-de-curso-PSIC-8950-INTERNSHIP-IN-SCHOOL-PSYCHOLOGY.pdf"
+  ],
+  "QUIM 3131": [
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/QUIM-3131.png"
+  ],
+  "QUIM 3132": [
+    "http://engineering.uprm.edu/inme/wp-content/uploads/2013/12/QUIM-3132.png"
+  ],
+  "SOCI 3007": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/09/Solicitud-Modificacion-Curso-SOCI-3007-Sociologia-Ambiental.pdf"
+  ],
+  "SOCI 3265": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/SOCI-3265-Modificacion-Curso-Registrado-COMITE.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/09/Solicitud-Modificacion-Curso-SOCI-3265-Met.-Inv.-Social.-Cuanti.pdf"
+  ],
+  "SOCI 3276": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/08/Solicitud-de-modificacion-SOCI-3276.pdf"
+  ],
+  "SOCI 3305": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2023/09/Solicitud-Modificacion-Curso-SOCI-3305-Prin.-Poblacion.pdf"
+  ],
+  "SOCI 3337": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-SOCI-3337-DELINCUENCIA-JUVENIL.pdf"
+  ],
+  "SOCI 4145": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2022/08/Modificaciones-a-Cursos-Registrados-SOCI-4145-PLANIFICACION-SOCIAL.pdf"
+  ],
+  "SOCI 4157": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/10/SOCI-4157-Modificacion-Curso-Registrado.pdf"
+  ],
+  "SOCI 4231": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/03/SOCI-4231-INVETIGACIÓN-EN-SOCIOLOGÍA-I.pdf",
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2020/05/SOCI-4231-INVESTIGACIÓN-EN-SOCIOLOGÍA-I.pdf"
+  ],
+  "SOCI 4991": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/01/Modificacion-de-curso-CIPO-PSIC-SOCI-4991.pdf"
+  ],
+  "SOCI 4992": [
+    "https://www.uprm.edu/arci/wp-content/uploads/sites/95/2021/01/Modificacion-de-curso-CIPO-PSIC-SOCI-4992.pdf"
+  ],
+  "TEED 4045": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/09/TEED-4045-T01-SYLLABUS-VRR.pdf"
+  ],
+  "TEED 5007": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/Prontuario-TEED-5007.pdf"
+  ],
+  "TEED 5008": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/TEED-5008-3.pdf"
+  ],
+  "TEED 5015": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/09/TEED-5015-prontuario.pdf"
+  ],
+  "TEED 5016": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/09/prontuario-TEED-5016.pdf"
+  ],
+  "TEED 5017": [
+    "https://www.uprm.edu/ppm/wp-content/uploads/sites/47/2023/11/TEED-5017.pdf"
+  ]
+}

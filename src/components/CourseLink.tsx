@@ -1,17 +1,26 @@
-import { createMemo } from "solid-js";
+import { createMemo, Show } from "solid-js";
+import syllabi from "../../librumad2/data/syllabi.json";
 
-const COURSE_TO_SYLLABUS: Record<string, string> = {
-    "MATE3005": "https://www.uprm.edu/math/wp-content/uploads/sites/170/2023/02/Mate3005.pdf",
-    "CIIC3015": "https://www.uprm.edu/cse/wp-content/uploads/sites/153/2020/03/CIIC-3015-Introduction-to-Computer-Programming-I.pdf",
-};
+// syllabi.json is keyed "HIST 3455"; callers pass codes with or without the space.
+const normalize = (code: string) => code.replace(/\s+/g, "").toUpperCase();
+
+const COURSE_TO_SYLLABUS: Record<string, string> = Object.fromEntries(
+    Object.entries(syllabi as Record<string, string[]>)
+        .filter(([, urls]) => urls.length > 0)
+        .map(([code, urls]) => [normalize(code), urls[0]]),
+);
 
 export function CourseLink(props: { course: string; text?: string; class?: string }) {
-    const link = createMemo(() => COURSE_TO_SYLLABUS[props.course] ?? "#");
+    const link = createMemo(() => COURSE_TO_SYLLABUS[normalize(props.course)]);
     const classes = createMemo(() => props.class ?? "link link-primary");
 
     return (
-        <a href={link()} class={classes()}>
-            {props.text ?? props.course}
-        </a>
+        <Show when={link()} fallback={<span class={props.class}>{props.text ?? props.course}</span>}>
+            {(href) => (
+                <a href={href()} target="_blank" rel="noopener noreferrer" class={classes()}>
+                    {props.text ?? props.course}
+                </a>
+            )}
+        </Show>
     );
 }
