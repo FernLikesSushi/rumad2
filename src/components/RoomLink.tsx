@@ -1,4 +1,5 @@
 import { createMemo } from "solid-js";
+import { useHref } from "@solidjs/router";
 
 export function RoomLink(props: { room: string; text?: string; class?: string }) {
     // TODO: Handle roomless courses (e.g. online courses)
@@ -8,7 +9,8 @@ export function RoomLink(props: { room: string; text?: string; class?: string })
         return room.replace(/\s+/g, "").toUpperCase();
     }
 
-    const link = createMemo(() => `/map/${sanitizeRoomCode(props.room)}`);
+    // `useHref` -> "#/map/..." -- see `NavLink` for why a raw "/map/..." breaks on macOS/iOS.
+    const link = useHref(() => `/map/${sanitizeRoomCode(props.room)}`);
     const classes = createMemo(() => props.class ?? "link link-secondary");
 
     return (
