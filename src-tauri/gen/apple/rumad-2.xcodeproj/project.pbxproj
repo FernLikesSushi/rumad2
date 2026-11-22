@@ -15,6 +15,7 @@
 		98A29280D43BA5893E888D69 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E8CB15082405C108B7879C6A /* QuartzCore.framework */; };
 		98C4797FF01CE690DDD16142 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D5D4EE24E6D815EAF43B787 /* UIKit.framework */; };
 		9DAA0D72AE8C5E11ED097526 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B1696DED41AB66B8EECD4B3 /* CoreGraphics.framework */; };
+		B2C3D4E5F60718293A4B5C6D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */; };
 		B659F88920C24ABAC868EB5B /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = BD3BB47D9C9CC07F56DAD8B8 /* LaunchScreen.storyboard */; };
 		BA7A38D3048E4F7C203E7049 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EB99751959ECE2377D02CF4B /* libapp.a */; };
 		C9D9E7571191AAA128ED83AC /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 1C7338ED2A0B8E6EF604E535 /* assets */; };
@@ -34,6 +35,7 @@
 		511A87D8D4BEDAEFFB22270C /* login.rs */ = {isa = PBXFileReference; path = login.rs; sourceTree = "<group>"; };
 		6D81ADFA2BDCD162D20E53FB /* confirmed_schedule.rs */ = {isa = PBXFileReference; path = confirmed_schedule.rs; sourceTree = "<group>"; };
 		74EE8917B01ACDB7156F7C5D /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7E6E9A3CFA8A39AE8D16F737 /* rumad-2_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "rumad-2_iOS.entitlements"; sourceTree = "<group>"; };
 		7EC20BC94E7B28FE90BDE3C6 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		80AF0C2C9551FCD7D7972164 /* session.rs */ = {isa = PBXFileReference; path = session.rs; sourceTree = "<group>"; };
@@ -175,6 +177,7 @@
 			isa = PBXGroup;
 			children = (
 				21BF88A32A9F2E098C9D2A3E /* Info.plist */,
+				A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */,
 				7E6E9A3CFA8A39AE8D16F737 /* rumad-2_iOS.entitlements */,
 			);
 			path = "rumad-2_iOS";
@@ -287,6 +290,7 @@
 			files = (
 				80BFC3804ED80A052FBE4957 /* Assets.xcassets in Resources */,
 				B659F88920C24ABAC868EB5B /* LaunchScreen.storyboard in Resources */,
+				B2C3D4E5F60718293A4B5C6D /* PrivacyInfo.xcprivacy in Resources */,
 				C9D9E7571191AAA128ED83AC /* assets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

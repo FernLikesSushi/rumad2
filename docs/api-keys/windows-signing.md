@@ -42,8 +42,8 @@ Two options, in order of how this project is likely to actually use them:
 base64 -w0 CodeSigningCert.pfx
 ```
 
--- and store two Codeberg Actions secrets (**Settings -> Actions ->
-Secrets -> Add Secret**):
+-- and store two GitHub Actions secrets (**Settings -> Secrets and variables ->
+Actions**):
 
 - `WINDOWS_CERTIFICATE_BASE64` -- that base64 output.
 - `WINDOWS_CERTIFICATE_PASSWORD` -- the `.pfx` export password.

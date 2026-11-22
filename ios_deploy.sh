@@ -6,7 +6,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-pnpm tauri ios build
+pnpm tauri ios build --export-method debugging
 
 ipa=$(find src-tauri/gen/apple/build -name '*.ipa' -print -quit)
 if [[ -z "$ipa" ]]; then

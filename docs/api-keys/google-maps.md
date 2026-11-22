@@ -35,7 +35,7 @@ comment for why it's one key, not two):
 Locally: put it in the repo-root `.env` (gitignored, see `.env.example`) as
 `VITE_GOOGLE_MAPS_API_KEY`.
 
-For CI: add it as a Codeberg Actions secret named `VITE_GOOGLE_MAPS_API_KEY`
+For CI: add it as a GitHub Actions secret named `VITE_GOOGLE_MAPS_API_KEY`
 (**Settings -> Actions -> Secrets -> Add Secret**), value the key itself.
 The workflow doesn't currently read this secret at all (there's no `.env`
 in CI, so the embed/native map just render with a blank key).

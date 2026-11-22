@@ -15,6 +15,9 @@ functional.
 | Apple Developer certificate + team | Signing `tauri ios build` so a device/TestFlight/App Store accepts the artifact | [apple-signing.md](apple-signing.md) |
 | Windows code signing certificate | Replacing the workflow's throwaway self-signed MSIX cert so Windows installs it without a manual "trust this publisher" step | [windows-signing.md](windows-signing.md) |
 
-Each guide ends with how to store that credential as a Codeberg Actions
-secret: repo -> **Settings -> Actions -> Secrets** -> **Add Secret**, pasting
+For the order of operations when cutting a store release (TestFlight, App
+Store, Google Play) see [../release-preflight.md](../release-preflight.md).
+
+Each guide ends with how to store that credential as a GitHub Actions
+secret: repo -> **Settings -> Secrets and variables -> Actions** -> **New repository secret**, pasting
 the value in directly.
