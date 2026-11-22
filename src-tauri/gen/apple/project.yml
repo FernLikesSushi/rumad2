@@ -53,9 +53,6 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         CFBundleShortVersionString: 0.1.0
         CFBundleVersion: "0.1.0"
-        # russh bundles its own standard crypto (AES-GCM, ChaCha20, Curve25519,
-        # ML-KEM) instead of Apple's -- non-exempt for export compliance.
-        ITSAppUsesNonExemptEncryption: true
     entitlements:
       path: rumad-2_iOS/rumad-2_iOS.entitlements
     scheme:
