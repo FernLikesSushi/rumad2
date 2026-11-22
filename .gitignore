@@ -12,3 +12,6 @@ dist
 __pycache__/
 .pnpm-store/
 /target/
+
+librumad2/data/courses.json
+librumad2/data/courses.json.bak

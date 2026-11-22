@@ -4,7 +4,7 @@
 UPRM department sites are WordPress subsites (www.uprm.edu/<dept>/) with
 Yoast/core sitemaps. This walks every subsite's page sitemaps, collects
 links whose filename or text names a registry course code, ranks them,
-and writes librumad2/data/syllabi.json ({code: [url, ...]}, best first).
+and writes librumad2/data/syllabi.json ({code: [url, ...]}, best first, every link that loads).
 
     python3 scripts/find_syllabi.py
 """
@@ -15,7 +15,9 @@ import json
 import re
 import sys
 import urllib.parse
+import urllib.error
 import urllib.request
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,21 +48,37 @@ def fetch(url, limit=3_000_000):
         return ""
 
 
-MATH_SUBJECTS = {"MATE", "ESMA", "COMP"}
-MATH_SYLLABUS = "https://math.uprm.edu/academic/general-syllabus"
+EXAM = re.compile(r"exam|final|parcial|modificaci|[-_]\d_\d?(sem|ver)", re.I)
+
+
+def quote(url):
+    """Percent-encode non-ASCII characters (accented filenames), and use
+    https: plain http to www.uprm.edu times out."""
+    if url.startswith("http://") and "uprm.edu" in url:
+        url = "https://" + url[len("http://"):]
+    return urllib.parse.quote(url, safe=":/%?=&#+~@!$,;'()*[]")
 
 
 def resolves(url):
-    """Final URL if it loads (documents must not come back as an HTML error page)."""
-    try:
-        req = urllib.request.Request(url, headers=HEADERS, method="HEAD")
-        with urllib.request.urlopen(req, timeout=20) as r:
-            final, ctype = r.geturl(), r.headers.get("Content-Type", "")
-    except Exception:
-        return None
-    if final.lower().endswith(DOC_EXT) or url.lower().endswith(DOC_EXT):
-        return final if "html" not in ctype else None
-    return final if "html" in ctype else None
+    """The URL to keep, or None only if it is verified gone (404/410, or an
+    HTML page where a document should be). Timeouts and other errors keep
+    the link: unreachable is not the same as non-existent."""
+    for attempt in range(3):
+        for method in ("HEAD", "GET"):
+            try:
+                req = urllib.request.Request(quote(url), headers=HEADERS, method=method)
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    final, ctype = r.geturl(), r.headers.get("Content-Type", "")
+                if url.lower().endswith(DOC_EXT) and "html" in ctype:
+                    return None  # an error page, not the document
+                return final
+            except urllib.error.HTTPError as e:
+                if e.code in (404, 410):
+                    return None
+            except Exception:
+                pass
+        time.sleep(2 * (attempt + 1))
+    return url  # never answered: keep, unverified
 
 
 def pool_map(fn, items, workers=6):
@@ -129,7 +147,7 @@ def collect(known):
         if not codes or len(codes) > 2:  # curricula etc. list many codes
             return
         hay = name + " " + label
-        score = (2 if is_doc else 0) + (3 if GOOD.search(hay) else 0) - (5 if BAD.search(hay) else 0)
+        score = (2 if is_doc else 0) + (3 if GOOD.search(hay) else 0) - (5 if BAD.search(hay) else 0) - (2 if EXAM.search(name) else 0)
         prev = candidates.get(url)
         if prev is None or score > prev[0]:
             candidates[url] = (score, codes)
@@ -154,13 +172,6 @@ def collect(known):
         for code in codes:
             by_code.setdefault(code, []).append((score, url))
 
-    # The math department names its syllabi predictably.
-    for code in known:
-        subj, num = code.split(" ")
-        if subj in MATH_SUBJECTS:
-            url = f"{MATH_SYLLABUS}/{subj.lower()}/{subj.capitalize()}{num}.pdf"
-            by_code.setdefault(code, []).append((4, url))
-
     return {
         code: [u for _, u in sorted(set(entries), key=lambda e: (-e[0], e[1]))]
         for code, entries in by_code.items()
@@ -170,20 +181,27 @@ def collect(known):
 def main():
     known = {c["code"] for c in json.loads(COURSES.read_text())["courses"]}
     cache = Path(sys.argv[sys.argv.index("--cache") + 1]) if "--cache" in sys.argv else None
-    if cache and cache.exists():
+    if "--recheck" in sys.argv:
+        ranked = {}  # only re-verify what is already in syllabi.json
+    elif cache and cache.exists():
         ranked = json.loads(cache.read_text())
     else:
         ranked = collect(known)
         if cache:
             cache.write_text(json.dumps(ranked, indent=1))
+    if OUT.exists():  # never lose a link we already had
+        for code, old in json.loads(OUT.read_text()).items():
+            ranked[code] = list(dict.fromkeys(ranked.get(code, []) + old))
     urls = sorted({u for us in ranked.values() for u in us})
-    alive = dict(zip(urls, pool_map(resolves, urls, workers=8)))
+    alive = dict(zip(urls, pool_map(resolves, urls, workers=3)))
     result = {}
     for code in sorted(ranked):
         live = [alive[u] for u in ranked[code] if alive[u]]
+        live.sort(key=lambda u: bool(EXAM.search(u.rstrip("/").rsplit("/", 1)[-1])))
         if live:
-            result[code] = list(dict.fromkeys(live))[:3]
-    print(f"{sum(map(bool, alive.values()))}/{len(urls)} candidate urls resolve", file=sys.stderr)
+            result[code] = list(dict.fromkeys(live))
+    dead = [u for u in urls if not alive[u]]
+    print(f"{len(urls) - len(dead)}/{len(urls)} links kept; {len(dead)} verified gone", file=sys.stderr)
     OUT.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     print(f"syllabi found for {len(result)}/{len(known)} courses -> {OUT}", file=sys.stderr)
 
