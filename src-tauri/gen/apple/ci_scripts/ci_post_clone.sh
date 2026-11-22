@@ -29,3 +29,7 @@ corepack prepare "pnpm@${PNPM_VERSION}" --activate
 cd "$REPO_ROOT"
 pnpm install --frozen-lockfile
 pnpm build
+
+# The team ID isn't committed anywhere; set DEVELOPMENT_TEAM as a secret
+# environment variable on the Xcode Cloud workflow instead.
+bash scripts/inject-apple-team.sh

@@ -1,6 +1,6 @@
 name: rumad-2
 options:
-  bundleIdPrefix: me.fern.rumad-2
+  bundleIdPrefix: me.fern.rumad2
   deploymentTarget:
     iOS: 14.0
 fileGroups: [../../src]
@@ -11,7 +11,7 @@ settingGroups:
   app:
     base:
       PRODUCT_NAME: rumad-2
-      PRODUCT_BUNDLE_IDENTIFIER: me.fern.rumad-2
+      PRODUCT_BUNDLE_IDENTIFIER: me.fern.rumad2
 targetTemplates:
   app:
     type: application

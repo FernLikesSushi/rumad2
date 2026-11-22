@@ -1,128 +1,76 @@
-# Apple Developer certificate & team
+# Apple signing (macOS + iOS/TestFlight)
 
-Signs `pnpm tauri ios build` for a real device, TestFlight, or App Store
-target. `build.yml`'s `build-mobile` job currently runs
-`tauri ios build --no-sign` instead (`continue-on-error: true`, since it's
-unverified against a real macOS/Xcode run) -- good enough to prove the app
-still builds, not something installable outside the simulator.
+Two separate certificates, not interchangeable:
 
-## Obtaining it
-
-1. Enroll in the [Apple Developer Program](https://developer.apple.com/programs/)
-   (paid, individual or organization account).
-2. **Find your Team ID**: [developer.apple.com/account](https://developer.apple.com/account) ->
-   Membership details -> Team ID (a 10-character alphanumeric string). This
-   is what `TAURI_APPLE_DEVELOPMENT_TEAM` needs.
-3. **Create a signing certificate**: Xcode -> Settings -> Accounts -> your
-   team -> Manage Certificates -> + -> "Apple Distribution" (App
-   Store/TestFlight) or "Apple Development" (device testing only). Xcode
-   generates the private key and certificate together.
-4. **Export it as a `.p12`**: Keychain Access -> My Certificates -> find
-   the certificate Xcode just created -> right-click -> Export -> save as
-   `.p12` with a password. This bundles the private key, which is why it
-   needs a password and must never be committed.
-5. **Provisioning profile**: usually not needed as a separate secret --
-   Xcode's "Automatically manage signing" (which `tauri ios build` relies
-   on by default) fetches/creates one from the account the certificate
-   came from, as long as the CI keychain has that certificate installed.
-
-## Which certificate for which target
-
-| Target | Certificate | Export method |
+| Platform | Certificate | Consumed by |
 | --- | --- | --- |
-| Device testing | Apple Development | `debugging` |
-| TestFlight / App Store | Apple Distribution | `app-store-connect` |
-| macOS direct download | Developer ID Application (used by `tauri-action`) | n/a |
+| macOS direct download (.dmg, notarized) | **Developer ID Application** | `build` job, `tauri-action` |
+| iOS TestFlight / App Store | **Apple Distribution** + App Store Connect provisioning profile | `build-mobile` job, `tauri ios build --export-method app-store-connect` |
 
-`gen/apple/ExportOptions.plist` currently says `debugging`; for store
-builds pass `--export-method app-store-connect` to `pnpm tauri ios build`.
+All secrets go in the **GitHub** repo the workflow runs on: Settings ->
+Secrets and variables -> Actions. Every one is optional -- unset, the
+corresponding job falls back to an unsigned build.
 
-## App Store Connect API key (for uploads)
+The team ID is deliberately not committed anywhere. `scripts/inject-apple-team.sh`
+writes it into `gen/apple/rumad-2.xcodeproj` at build time from
+`APPLE_DEVELOPMENT_TEAM` (GitHub: the `APPLE_TEAM_ID` secret; Xcode Cloud: a
+secret `DEVELOPMENT_TEAM` workflow environment variable; locally: export
+`APPLE_DEVELOPMENT_TEAM` in your shell). It must be the same team the
+certificates below belong to. If you set the team in Xcode's Signing &
+Capabilities UI, don't commit the resulting `project.pbxproj` change.
 
-Uploading a build needs an API key, separate from the certificate: App
-Store Connect -> Users and Access -> Integrations -> App Store Connect API
--> generate a key (role *App Manager*). Download the `.p8` (only possible
-once) and note the Key ID and Issuer ID.
+## One-time Apple setup
 
-## Storing it
+1. Enroll in the [Apple Developer Program](https://developer.apple.com/programs/).
+   Team ID: developer.apple.com/account -> Membership details.
+2. developer.apple.com -> Certificates, IDs & Profiles -> Identifiers -> +
+   -> App ID `me.fern.rumad2`.
+3. App Store Connect -> Apps -> + -> new iOS app with that bundle ID
+   (TestFlight uploads fail without an app record).
+4. App Store Connect -> Users and Access -> Integrations -> App Store
+   Connect API -> + (role: App Manager). Download the `.p8` (only
+   downloadable once); note the Key ID and Issuer ID.
 
-These are **GitHub** Actions secrets (CI runs on GitHub; Codeberg only
-mirrors, see `.forgejo/workflows/README.md`): repo -> **Settings ->
-Secrets and variables -> Actions -> New repository secret**.
+## macOS (Developer ID, notarized)
 
-Base64-encode the `.p12` --
+1. Xcode -> Settings -> Accounts -> team -> Manage Certificates -> + ->
+   **Developer ID Application** (Account Holder only).
+2. Export it with its private key as a `.p12`:
+   `security export -k login.keychain-db -t identities -f pkcs12 -P '<p12 password>' -o DeveloperID.p12`
+   (exports every identity in the keychain -- or use Keychain Access ->
+   right-click the one cert -> Export).
+3. Secrets:
+   - `APPLE_CERTIFICATE` -- `base64 -i DeveloperID.p12`
+   - `APPLE_CERTIFICATE_PASSWORD` -- the `.p12` password
+   - `APPLE_SIGNING_IDENTITY` -- exact string from
+     `security find-identity -v -p codesigning`, e.g.
+     `Developer ID Application: Name (TEAMID)`
+   - `APPLE_ID` / `APPLE_PASSWORD` -- Apple ID email + an app-specific
+     password (account.apple.com -> Sign-In and Security)
+   - `APPLE_TEAM_ID` -- the 10-character Team ID
 
-```sh
-base64 -w0 DistributionCert.p12
-```
+## iOS -> TestFlight (GitHub Actions)
 
--- and store, using the names `build.yml` already reads:
+1. Xcode -> Manage Certificates -> + -> **Apple Distribution**, export as
+   `.p12`.
+2. developer.apple.com -> Profiles -> + -> **App Store Connect** ->
+   `me.fern.rumad2` -> that certificate -> download `.mobileprovision`.
+3. Secrets:
+   - `IOS_CERTIFICATE` -- `base64 -i Distribution.p12`
+   - `IOS_CERTIFICATE_PASSWORD` -- the `.p12` password
+   - `IOS_MOBILE_PROVISION` -- `base64 -i profile.mobileprovision`
+   - `APPLE_TEAM_ID` -- shared with macOS above
+   - `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` -- from setup step 4
+   - `APPLE_API_KEY_P8` -- the `.p8` file's contents
+4. Publish a release: the job builds with `--build-number <run number>`
+   (App Store Connect rejects reused build numbers) and uploads the `.ipa`
+   with `xcrun altool`.
 
-- `APPLE_CERTIFICATE` -- that base64 output.
-- `APPLE_CERTIFICATE_PASSWORD` -- the `.p12` export password.
-- `APPLE_SIGNING_IDENTITY` -- the certificate's common name, e.g.
-  `Apple Distribution: Name (TEAMID)`.
-- `APPLE_TEAM_ID` -- the 10-character Team ID.
-- `APPLE_ID` / `APPLE_PASSWORD` -- Apple ID email and an app-specific
-  password (macOS notarization only).
+## iOS -> TestFlight (Xcode Cloud, alternative)
 
-For store uploads (no workflow job consumes these yet; names are the
-proposal in `docs/release-preflight.md`):
-
-- `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`
-- `APP_STORE_CONNECT_KEY_P8` -- contents of the `.p8` file.
-
-The Tauri CLI reads the team as `APPLE_DEVELOPMENT_TEAM`; map it from
-`APPLE_TEAM_ID` in the workflow `env`.
-
-## Making the distribution key and adding it to CI (checklist)
-
-1. On a Mac: Xcode -> Settings -> Accounts -> Manage Certificates -> + ->
-   **Apple Distribution**; export the `.p12` from Keychain Access.
-2. Add the secrets above. With `gh`:
-
-   ```sh
-   base64 -i DistributionCert.p12 | gh secret set APPLE_CERTIFICATE
-   gh secret set APPLE_CERTIFICATE_PASSWORD
-   gh secret set APPLE_TEAM_ID --body <TEAMID>
-   base64 -i AuthKey_<KEY_ID>.p8 | gh secret set APP_STORE_CONNECT_KEY_P8
-   gh secret set APP_STORE_CONNECT_KEY_ID --body <KEY_ID>
-   gh secret set APP_STORE_CONNECT_ISSUER_ID --body <ISSUER_ID>
-   ```
-
-3. In `build.yml`'s iOS leg, import the certificate into a temporary keychain,
-   then run `./ios_release.sh` instead of `tauri ios build --no-sign`:
-
-   ```yaml
-   - name: Import Apple certificate
-     if: matrix.platform == 'ios'
-     env:
-       CERT_B64: ${{ secrets.APPLE_CERTIFICATE }}
-       CERT_PW: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-     run: |
-       kc="$RUNNER_TEMP/ci.keychain-db"; pw=$(uuidgen)
-       security create-keychain -p "$pw" "$kc"
-       security set-keychain-settings -lut 21600 "$kc"
-       security unlock-keychain -p "$pw" "$kc"
-       echo "$CERT_B64" | base64 -d > "$RUNNER_TEMP/cert.p12"
-       security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PW" -A -t cert -f pkcs12 -k "$kc"
-       security set-key-partition-list -S apple-tool:,apple: -k "$pw" "$kc"
-       security list-keychains -d user -s "$kc" login.keychain-db
-
-   - name: Build and upload to TestFlight
-     if: matrix.platform == 'ios'
-     env:
-       APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
-       APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-       KEY_P8_B64: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
-     run: |
-       mkdir -p ~/.private_keys
-       echo "$KEY_P8_B64" | base64 -d > ~/.private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8
-       ./ios_release.sh
-   ```
-
-   The `.p8` secret here is the base64 of the file (step 2), so the proposal
-   above in "Storing it" ("contents of the `.p8`") means the base64 form.
-   Bump the build number (`bundle.iOS.bundleVersion`) before each run;
-   App Store Connect rejects a repeated one.
+`gen/apple/ci_scripts/ci_post_clone.sh` installs Rust/Node and builds
+`dist/` (it must stay executable -- Xcode Cloud silently skips it
+otherwise). In Xcode: Integrate -> Create Workflow -> Archive
+(`rumad-2_iOS`, iOS) -> distribution App Store Connect -> post-action
+TestFlight. Under the workflow's Environment, add `DEVELOPMENT_TEAM` (mark
+it Secret) with the team ID. Signing is otherwise cloud-managed.

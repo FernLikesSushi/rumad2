@@ -122,14 +122,14 @@ jobs:
       #
       # Needs a paid Apple Developer account, from which:
       #   APPLE_CERTIFICATE          = base64-encoded .p12 export of a
-      #                                 "Developer ID Application" cert
+      #                                "Developer ID Application" cert
       #   APPLE_CERTIFICATE_PASSWORD = that .p12's export password
       #   APPLE_SIGNING_IDENTITY     = the cert's "Developer ID
-      #                                 Application: Name (TEAMID)" string
+      #                                Application: Name (TEAMID)" string
       #   APPLE_ID                   = your Apple ID email
-      #   APPLE_PASSWORD              = an app-specific password for it
-      #                                 (not your account password)
-      #   APPLE_TEAM_ID               = your Apple Developer team ID
+      #   APPLE_PASSWORD             = an app-specific password for it
+      #                                (not your account password)
+      #   APPLE_TEAM_ID              = your Apple Developer team ID
       - name: Build app
         uses: tauri-apps/tauri-action@v1
         env:
@@ -261,13 +261,11 @@ jobs:
             --clobber \
             --repo "${{ github.repository }}"
 
-  # No Android keystore or Apple Developer signing cert exists as a repo
-  # secret yet, so these are debug/unsigned verification builds only --
-  # good enough to prove the app still builds for each platform, not
-  # something installable on a real device or store-ready. Swap in real
-  # credentials (an Android keystore + signingConfig, an Apple cert +
-  # `TAURI_APPLE_DEVELOPMENT_TEAM`/`--export-method`) once those exist,
-  # and drop `--debug`/`--no-sign` accordingly.
+  # Android is still a debug/unsigned verification build only (no keystore
+  # secret yet). iOS is signed for App Store Connect and uploaded to
+  # TestFlight on release-publish events once the IOS_* / APPLE_API_*
+  # secrets exist (see docs/api-keys/apple-signing.md); without them it
+  # falls back to the old `--no-sign` verification build.
   #
   # This assumes `gen/android` and `gen/apple` are committed to the repo
   # (run `pnpm tauri android init` / `pnpm tauri ios init` locally once
@@ -311,6 +309,8 @@ jobs:
           cache: pnpm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'ios' && 'aarch64-apple-ios' || '' }}
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -341,16 +341,47 @@ jobs:
         if: matrix.platform == 'android'
         run: pnpm tauri android build --debug --apk
 
-      # Best-effort: unlike the Android leg, this hasn't been verified
-      # against a real run (no macOS/Xcode available to test against
-      # locally) -- `--no-sign` should skip needing an Apple Developer
-      # certificate/team, but a device-target archive/export step may
-      # still need one regardless. `continue-on-error` so a signing-
-      # related failure here doesn't fail the whole workflow.
-      - name: Build iOS app (unsigned)
+      # With signing secrets: the Tauri CLI imports IOS_CERTIFICATE into a
+      # temporary keychain and installs IOS_MOBILE_PROVISION itself, then
+      # exports an App Store Connect .ipa. `--build-number` uses the run
+      # number because App Store Connect rejects any reused CFBundleVersion.
+      # Without them: unsigned verification build, allowed to fail (it was
+      # never verified that `--no-sign` gets all the way through export).
+      - name: Build iOS app
         if: matrix.platform == 'ios'
-        continue-on-error: true
-        run: pnpm tauri ios build --no-sign
+        shell: bash
+        env:
+          APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_MOBILE_PROVISION: ${{ secrets.IOS_MOBILE_PROVISION }}
+        run: |
+          # Team ID lives only in the APPLE_TEAM_ID secret, never in git.
+          bash scripts/inject-apple-team.sh
+          if [ -n "$IOS_CERTIFICATE" ] && [ -n "$IOS_MOBILE_PROVISION" ]; then
+            pnpm tauri ios build --export-method app-store-connect --build-number "${{ github.run_number }}"
+          else
+            echo "::warning::iOS signing secrets not set -- building unsigned."
+            pnpm tauri ios build --no-sign || echo "::warning::unsigned iOS build failed"
+          fi
+
+      - name: Upload to TestFlight
+        if: ${{ matrix.platform == 'ios' && github.event_name == 'release' }}
+        shell: bash
+        env:
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          ipa=$(find src-tauri/gen/apple/build -name '*.ipa' | head -n1)
+          if [ -z "$ipa" ] || [ -z "$APPLE_API_KEY_ID" ]; then
+            echo "No signed .ipa or no App Store Connect API key -- skipping TestFlight upload."
+            exit 0
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$APPLE_API_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8
+          xcrun altool --upload-app --type ios --file "$ipa" \
+            --apiKey "$APPLE_API_KEY_ID" --apiIssuer "$APPLE_API_ISSUER"
 
       - name: Upload Android APK as workflow artifact
         if: ${{ matrix.platform == 'android' && needs.release.outputs.id == '' }}
