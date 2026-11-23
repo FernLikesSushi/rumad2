@@ -97,23 +97,33 @@
    anti-aliases the rounded corners (`--radius-field` above) properly --
    without this they render visibly jagged in the Tauri webview. Same
    underlying WebKitGTK rendering quirk as the Wayland compositing issue
-   this app has hit before. Scoped to WebKit engines only (Chromium
-   doesn't implement `-webkit-touch-callout`) */
-@supports (-webkit-touch-callout: none) {
-  .btn {
-    transform: translateZ(0);
-    backface-visibility: hidden;
-  }
+   this app has hit before. Linux only (`data-platform`, set in
+   `index.tsx`): on iOS a layer per button just makes scrolling heavier. */
+:root[data-platform="linux"] .btn {
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
-/* Without these, `.btn` taps read as tapping a web page instead of an
-   app: the default gray flash on tap (`-webkit-tap-highlight-color`'s
-   own default, not something this app ever set), plus the ~300ms tap
-   delay + double-tap-to-zoom gesture browsers arm on any element by
-   default (`touch-action: manipulation` tells the engine this element
-   only ever wants tap/pan gestures, so it drops both immediately
-   instead of waiting to see if a second tap follows). */
-.btn {
+/* App-like taps everywhere, not just `.btn`: no gray tap flash, no
+   double-tap-zoom delay (`manipulation` still allows pinch-zoom). */
+html {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* Wide content scrolls in its own `overflow-x-auto` wrapper; anything else
+   must not widen the page, or iOS lets you zoom out past 1x / pan sideways. */
+body {
+  overflow-x: clip;
+}
+
+/* No text selection on UI chrome (long-press link preview stays enabled). */
+a,
+button,
+label,
+.btn,
+.dock,
+.menu {
+  -webkit-user-select: none;
+  user-select: none;
 }
