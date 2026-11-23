@@ -19,8 +19,17 @@ export function NavLink(props: {
 }) {
   const link = useLinkState(() => props.href, { end: props.end });
   const href = useHref(() => props.href);
+  // `aria-current` set explicitly: the router's own anchor claim resolves a
+  // "#/..." href to pathname "/", so on home it marks every link current
+  // (daisyUI's dock styles `[aria-current]` as active). It never overwrites
+  // an authored `aria-current`.
   return (
-    <a href={href()} class={[props.class, { [props.activeClass ?? "active"]: link.active() }]} data-tip={props["data-tip"]}>
+    <a
+      href={href()}
+      class={[props.class, { [props.activeClass ?? "active"]: link.active() }]}
+      aria-current={link.current() ? "page" : "false"}
+      data-tip={props["data-tip"]}
+    >
       {props.children}
     </a>
   );
