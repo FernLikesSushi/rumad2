@@ -11,6 +11,8 @@ export function CourseResultsTable(props: {
   courseCode: string;
   sections: CourseSection[];
 }) {
+  // TODO: modal showing previewing table with the course added to the profile, and a confirm button to add it.
+  // This is needed because some courses have multiple sections, and the user may want to see how it fits in their schedule before adding it.\
   function addToProfile(section: CourseSection) {
     addCourseToProfile(classEditorState().selectedProfileName, {
       courseCode: props.courseCode,
@@ -61,7 +63,7 @@ export function CourseResultsTable(props: {
                   >
                     <button
                       class="btn btn-square btn-sm"
-                      aria-label={t().addToClassProfile}
+                      aria-label={t().addToClassProfile(classEditorState().selectedProfileName ?? "")}
                       disabled={!selectedProfile()}
                       onClick={() => addToProfile(s)}
                     >
