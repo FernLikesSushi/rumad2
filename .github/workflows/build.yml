@@ -430,7 +430,7 @@ jobs:
             exit 0
           fi
           # A stable, readable name for people sideloading from the release page.
-          named="rumad-2_${{ needs.release.outputs.tag }}_android.apk"
+          named="rumad-2_android.apk"
           cp "$apk" "$named"
           gh release upload "${{ needs.release.outputs.tag }}" "$named" --clobber --repo "${{ github.repository }}"
 
