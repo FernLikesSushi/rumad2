@@ -168,6 +168,22 @@ export interface Messages {
   // device's version was kept under a new name instead of being overwritten.
   syncQuotaExceeded: string;
   syncConflictCopy: (name: string, copy: string) => string;
+  // `ClassPreview`'s "add custom section" button and `CustomSectionDialog`:
+  // a section entered by hand. Course/section/room/professor/schedule labels
+  // reuse `classProfileColumns` (its `credits` is abbreviated, hence its own).
+  customSectionDialog: {
+    title: string;
+    credits: string;
+    optional: string;
+    start: string;
+    end: string;
+    addTime: string;
+    removeTime: string;
+    add: string;
+    cancel: string;
+    duplicateError: string;
+    timeError: string;
+  };
   newProfileDialog: {
     title: string;
     namePlaceholder: string;

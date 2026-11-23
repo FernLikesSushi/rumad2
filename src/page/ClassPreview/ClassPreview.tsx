@@ -1,9 +1,11 @@
 import { createSignal, For, Match, Show, Switch } from "solid-js";
 import { Header } from "../../components/Header";
 import { NewProfileDialog } from "./NewProfileDialog";
+import { CustomSectionDialog } from "./CustomSectionDialog";
 import { ClassProfileTable } from "./ClassProfileTable";
 import { WeekCalendar } from "../../components/WeekCalendar";
 import {
+  addCourseToProfile,
   classEditorState,
   removeCourseFromProfile,
   saveClassProfile,
@@ -12,18 +14,24 @@ import {
   type Course,
 } from "../../data/classEditor";
 import { t } from "../../i18n";
-import { Calendar, Plus, Table } from "@lucide/solid";
+import { Calendar, ListPlus, Plus, Table } from "@lucide/solid";
 
 type View = "table" | "calendar";
 
 export function ClassPreview() {
   const [isCreating, setIsCreating] = createSignal(false);
   const [view, setView] = createSignal<View>("table");
+  const [isAddingSection, setIsAddingSection] = createSignal(false);
 
   function createProfile(name: string) {
     saveClassProfile(name, { courses: [] });
     selectClassProfile(name);
     setIsCreating(false);
+  }
+
+  function addCustomSection(course: Course) {
+    addCourseToProfile(classEditorState().selectedProfileName, course);
+    setIsAddingSection(false);
   }
 
   function removeCourse(course: Course) {
@@ -87,6 +95,10 @@ export function ClassPreview() {
                 <div class="badge badge-lg badge-soft">
                   {t().totalCredits}: {profile().courses.reduce((sum, c) => sum + c.credits, 0)}
                 </div>
+                <button class="btn" onClick={() => setIsAddingSection(true)}>
+                  <ListPlus class="size-4" />
+                  {t().customSectionDialog.title}
+                </button>
               </div>
 
               {/* Table or calendar */}
@@ -119,6 +131,12 @@ export function ClassPreview() {
         existingNames={Object.keys(classEditorState().profiles)}
         onCreate={createProfile}
         onClose={() => setIsCreating(false)}
+      />
+      <CustomSectionDialog
+        open={isAddingSection() && selectedProfile() !== null}
+        existing={selectedProfile()?.courses ?? []}
+        onAdd={addCustomSection}
+        onClose={() => setIsAddingSection(false)}
       />
     </>
   );
