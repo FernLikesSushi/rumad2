@@ -26,6 +26,20 @@ on:
 env:
   VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
 
+# A newer run for the same tag/branch makes an older one pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Rust caches (Swatinem/rust-cache below): a run can only restore caches saved
+# on its own ref or on the default branch. Every release is a new tag, so a
+# cache saved by a tag run is never read again; saving it only costs upload
+# time and repo cache quota. So only runs on `main` save one, and tag runs
+# restore it. To warm the cache (e.g. after a Cargo.lock change), run this
+# workflow manually on main: Actions -> Build -> Run workflow. GitHub evicts
+# a cache after 7 days without use, so the cache will usually be cold for
+# releases more than a week apart.
+
 jobs:
   release:
     if: github.ref_type == 'tag'
@@ -114,6 +128,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: . -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - run: pnpm install --frozen-lockfile
 
@@ -322,7 +337,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Debug builds for 4 Android ABIs overflow the runner's disk otherwise.
+      # Builds for several Android ABIs can overflow the runner's disk otherwise.
       - name: Free disk space
         if: matrix.platform == 'android'
         run: |
@@ -344,6 +359,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: . -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - run: pnpm install --frozen-lockfile
 
@@ -362,10 +378,15 @@ jobs:
         if: matrix.platform == 'android'
         run: echo "NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
 
+      # Preinstalled on GitHub's macOS images; brew only as a fallback.
       - name: Install CocoaPods
         if: matrix.platform == 'ios'
-        run: brew install cocoapods
+        run: command -v pod || brew install cocoapods
 
+      # Only the ARM ABIs: every Android phone is aarch64 or (older/low-end)
+      # armv7. x86/x86_64 are only for emulators, and each ABI is its own
+      # ~4 min Rust release build.
+      #
       # Release APK signed with the permanent sideloading key (Android only
       # accepts an update signed with the same key as the installed app, so
       # this key must never change). gen/android/app/build.gradle.kts picks
@@ -385,7 +406,7 @@ jobs:
             printf '%s' "$KEYSTORE_B64" | base64 -d > "$d/app/release-keystore.jks"
             printf 'storeFile=app/release-keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
               "$STORE_PW" "$KEY_ALIAS" "$KEY_PW" > "$d/keystore.properties"
-            pnpm tauri android build --apk
+            pnpm tauri android build --apk --target aarch64 armv7
             apk=$(find "$d/app/build/outputs/apk" -name '*-release.apk' | head -n1)
             [ -n "$apk" ] || { echo "::error::no release APK produced"; exit 1; }
             bt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)
@@ -393,7 +414,7 @@ jobs:
             rm -f "$d/app/release-keystore.jks" "$d/keystore.properties"
           else
             echo "::warning::Android signing secrets not set -- building debug APK."
-            pnpm tauri android build --debug --apk
+            pnpm tauri android build --debug --apk --target aarch64 armv7
           fi
 
       # With signing secrets: the Tauri CLI imports IOS_CERTIFICATE into a
