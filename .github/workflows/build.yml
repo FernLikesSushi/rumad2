@@ -366,7 +366,7 @@ jobs:
           fi
 
       - name: Upload to TestFlight
-        if: ${{ matrix.platform == 'ios' && github.event_name == 'release' }}
+        if: ${{ matrix.platform == 'ios' && needs.release.outputs.id != '' }}
         shell: bash
         env:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}

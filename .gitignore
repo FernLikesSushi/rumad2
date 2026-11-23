@@ -15,3 +15,8 @@ __pycache__/
 
 librumad2/data/courses.json
 librumad2/data/courses.json.bak
+# Apple signing keys/certs made by scripts/apple-ci-secrets.sh
+/.signing/
+*.p12
+*.p8
+*.mobileprovision
