@@ -503,14 +503,44 @@ jobs:
           fi
           rid=$(jq -r .id <<<"$release")
 
+          # Codeberg storage quota is small, so only the newest release keeps
+          # its files there (GitHub keeps every release's assets). Prune
+          # first so the new upload has room. Only releases created *before*
+          # this one, so re-running an old tag can't wipe a newer release.
+          created=$(jq -r .created_at <<<"$release")
+          page=1
+          while :; do
+            batch=$(curl -fsS -H "$auth" "$api/releases?limit=50&page=$page")
+            [ "$(jq length <<<"$batch")" -gt 0 ] || break
+            jq -r --arg c "$created" --argjson rid "$rid" \
+              '.[] | select(.id != $rid and .created_at < $c) | .id as $r | .tag_name as $t
+               | (.assets // [])[] | "\($r) \(.id) \($t) \(.name)"' <<<"$batch" |
+            while read -r r a t n; do
+              curl -fsS -X DELETE -H "$auth" "$api/releases/$r/assets/$a" \
+                && echo "Pruned $t/$n" || echo "::warning::couldn't prune $t/$n"
+            done
+            page=$((page + 1))
+          done
+
           mkdir assets
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets
+          failed=0
           for f in assets/*; do
             name=$(basename "$f")
-            # Replace same-named assets so re-runs don't fail.
+            size=$(( $(stat -c %s "$f") / 1048576 ))
             old=$(jq -r --arg n "$name" '(.assets // [])[] | select(.name == $n) | .id' <<<"$release")
-            [ -n "$old" ] && curl -fsS -X DELETE -H "$auth" "$api/releases/$rid/assets/$old"
-            curl -fsS -X POST -H "$auth" -F "attachment=@$f" \
-              "$api/releases/$rid/assets?name=$(jq -rn --arg n "$name" '$n | @uri')" > /dev/null
-            echo "Uploaded $name"
+            # Upload first, delete the old copy only once the new one is in --
+            # otherwise a rejected upload (413 = over size or storage quota)
+            # leaves the Codeberg release missing that file entirely.
+            # --fail-with-body: keep Codeberg's error message in the log.
+            if out=$(curl -sS --fail-with-body -X POST -H "$auth" -F "attachment=@$f" \
+                "$api/releases/$rid/assets?name=$(jq -rn --arg n "$name" '$n | @uri')"); then
+              [ -n "$old" ] && curl -fsS -X DELETE -H "$auth" "$api/releases/$rid/assets/$old"
+              echo "Uploaded $name (${size} MB)"
+            else
+              echo "::error::Codeberg rejected $name (${size} MB): $out"
+              failed=1
+            fi
           done
+          # Every file was attempted; fail once at the end so a partial mirror is visible.
+          [ "$failed" -eq 0 ] || { echo "::error::Some assets didn't reach Codeberg -- if it's a 413, check your storage quota at codeberg.org/user/settings/storage_overview"; exit 1; }
