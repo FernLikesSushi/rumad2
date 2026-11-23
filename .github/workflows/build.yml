@@ -337,9 +337,35 @@ jobs:
         if: matrix.platform == 'ios'
         run: brew install cocoapods
 
-      - name: Build Android APK (debug, unsigned)
+      # Release APK signed with the permanent sideloading key (Android only
+      # accepts an update signed with the same key as the installed app, so
+      # this key must never change). gen/android/app/build.gradle.kts picks
+      # up keystore.properties; both files are recreated from secrets here
+      # and are gitignored. Without the secrets: debug build, as before.
+      - name: Build Android APK
         if: matrix.platform == 'android'
-        run: pnpm tauri android build --debug --apk
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          d=src-tauri/gen/android
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$d/app/release-keystore.jks"
+            printf 'storeFile=app/release-keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$STORE_PW" "$KEY_ALIAS" "$KEY_PW" > "$d/keystore.properties"
+            pnpm tauri android build --apk
+            apk=$(find "$d/app/build/outputs/apk" -name '*-release.apk' | head -n1)
+            [ -n "$apk" ] || { echo "::error::no release APK produced"; exit 1; }
+            bt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)
+            "${bt}apksigner" verify --print-certs "$apk" | grep -m1 'certificate DN'
+            rm -f "$d/app/release-keystore.jks" "$d/keystore.properties"
+          else
+            echo "::warning::Android signing secrets not set -- building debug APK."
+            pnpm tauri android build --debug --apk
+          fi
 
       # With signing secrets: the Tauri CLI imports IOS_CERTIFICATE into a
       # temporary keychain and installs IOS_MOBILE_PROVISION itself, then
@@ -396,12 +422,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n1)
+          out=src-tauri/gen/android/app/build/outputs/apk
+          apk=$(find "$out" -name '*-release.apk' | head -n1)
+          [ -n "$apk" ] || apk=$(find "$out" -name '*.apk' | head -n1)
           if [ -z "$apk" ]; then
             echo "No APK produced -- skipping upload."
             exit 0
           fi
-          gh release upload "${{ needs.release.outputs.tag }}" "$apk" --clobber --repo "${{ github.repository }}"
+          # A stable, readable name for people sideloading from the release page.
+          named="rumad-2_${{ needs.release.outputs.tag }}_android.apk"
+          cp "$apk" "$named"
+          gh release upload "${{ needs.release.outputs.tag }}" "$named" --clobber --repo "${{ github.repository }}"
 
       - name: Upload iOS app as workflow artifact
         if: ${{ matrix.platform == 'ios' && needs.release.outputs.id == '' }}
