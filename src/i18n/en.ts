@@ -193,7 +193,7 @@ const en: Messages = {
     credits: "Cr.",
     professor: "Professor",
   },
-  addToClassProfile: "Add to class profile",
+  addToClassProfile: (profileName) => `Add to ${profileName}`,
   addToClassProfileDisabledHint: "Select a class profile first",
   removeFromClassProfile: "Remove from class profile",
   courseAddedToast: "Course added to class profile.",

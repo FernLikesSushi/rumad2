@@ -90,21 +90,21 @@ export function ClassPreview() {
               </div>
 
               {/* Table or calendar */}
-              <div class="w-full min-w-0 px-2 sm:px-6 md:px-12">
-                <Switch>
-                  <Match when={view() === "table"}>
-                    <ClassProfileTable courses={profile().courses} onRemove={removeCourse} />
-                  </Match>
-                  <Match when={view() === "calendar"}>
-                    <WeekCalendar
-                      events={profile().courses.map((c) => ({
-                        label: `${c.courseCode} ${c.section}`,
-                        meetings: c.meetings,
-                        onRemove: () => removeCourse(c),
-                      }))}
-                    />
-                  </Match>
-                </Switch>
+              <div class="w-full min-w-0 flex flex-col gap-4 px-2 sm:px-6 md:px-12">
+                <section>
+                  <ClassProfileTable courses={profile().courses} onRemove={removeCourse} />
+                </section>
+                {/* Divider */}
+                <div class="divider" />
+                <section>
+                  <WeekCalendar
+                    events={profile().courses.map((c) => ({
+                      label: `${c.courseCode} ${c.section}`,
+                      meetings: c.meetings,
+                      onRemove: () => removeCourse(c),
+                    }))}
+                  />
+                </section>
               </div>
             </>
           )}

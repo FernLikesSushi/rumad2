@@ -165,7 +165,7 @@ const es: Messages = {
     credits: "Cr.",
     professor: "Profesor",
   },
-  addToClassProfile: "Añadir al perfil de clases",
+  addToClassProfile: (profileName) => `Añadir al perfil de clases (${profileName})`,
   addToClassProfileDisabledHint: "Selecciona un perfil de clases primero",
   removeFromClassProfile: "Quitar del perfil de clases",
   courseAddedToast: "Curso añadido al perfil de clases.",

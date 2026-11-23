@@ -195,7 +195,7 @@ export interface Messages {
   // `addToClassProfile` is the button's own aria-label, shown as the
   // tooltip too when enabled; `addToClassProfileDisabledHint` replaces it
   // while no profile is selected in `data/classEditor.ts`'s store.
-  addToClassProfile: string;
+  addToClassProfile: (profile: string) => string;
   addToClassProfileDisabledHint: string;
   // `ClassProfileTable`'s remove-row button and `WeekCalendar`'s
   // per-event remove control (only rendered when a `CalendarEvent`
