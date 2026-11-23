@@ -1,7 +1,7 @@
 import { action, affects, createEffect, createMemo, createRoot, createSignal, isPending } from "solid-js";
 import { listen } from "@tauri-apps/api/event";
 import { runAction } from "../screens/api";
-import { haptic } from "../haptics";
+import { haptic, hapticNotify } from "../haptics";
 
 // Wire-format types below: these mirror the Rust backend's serialized
 // shapes one-to-one (`src-tauri/src/screens/`, `src-tauri/src/commands/`).
@@ -169,6 +169,8 @@ const run = action(function* (cmd: Action) {
     (ok): Result => (ok ? { ok } : { ended: true }),
     (err): Result => ({ err }),
   );
+  if ("err" in result) hapticNotify("error");
+  else if (cmd.cmd === "login" && "ok" in result && result.ok.screen.kind !== "Login") hapticNotify("success");
   setResponse(result);
 });
 

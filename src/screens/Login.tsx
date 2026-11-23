@@ -86,6 +86,8 @@ export function LoginScreen(props: {
               class="input md:w-full"
               type="text"
               inputmode="numeric"
+              autocomplete="off"
+              enterkeyhint="next"
               placeholder={t().loginFields.idNumber.hint}
               value={idNumber()}
               onInput={(e) => setIdNumber(formatIdNumber(e.currentTarget.value))}
@@ -101,6 +103,10 @@ export function LoginScreen(props: {
                   id={field.key}
                   class="input md:w-full"
                   type={field.masked ? "password" : "text"}
+                  // both are 4-digit codes: number pad on mobile
+                  inputmode="numeric"
+                  autocomplete="off"
+                  enterkeyhint="next"
                   placeholder={field.hint}
                   value={values()[field.key] ?? ""}
                   onInput={(e) => change(field.key, e.currentTarget.value)}

@@ -2,6 +2,7 @@ import { createEffect, createMemo, createRoot, createSignal } from "solid-js";
 import { CourseSection, Meeting } from "./tui";
 import { t } from "../i18n";
 import { showToast } from "./toast";
+import { hapticNotify } from "../haptics";
 
 export interface Course {
   courseCode: string;
@@ -90,7 +91,10 @@ export function addCourseToProfile(name: string | null, course: Course) {
   const added = editCourses(name, (courses) =>
     courses.some((c) => isSameCourse(c, course.courseCode, course.section)) ? courses : [...courses, course],
   );
-  if (added) showToast(t().courseAddedToast);
+  if (added) {
+    showToast(t().courseAddedToast);
+    hapticNotify("success");
+  }
 }
 
 export function removeCourseFromProfile(name: string | null, courseCode: string, section: string) {

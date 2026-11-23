@@ -19,6 +19,10 @@ export function SearchScreen(props: TuiScreenComponentProps<"Search">) {
       <div class="flex flex-col justify-center gap-4">
         <input
           class="input w-full"
+          autocapitalize="characters"
+          autocorrect="off"
+          spellcheck={false}
+          enterkeyhint="search"
           placeholder={t().sendPlaceholder}
           value={text()}
           onInput={(e) => setText(e.currentTarget.value)}

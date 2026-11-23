@@ -35,6 +35,10 @@ export function UnknownScreen(props: TuiScreenComponentProps<"Unknown">) {
       <div class="flex justify-center">
         <input
           class="input"
+          autocapitalize="characters"
+          autocorrect="off"
+          spellcheck={false}
+          enterkeyhint="send"
           placeholder={t().sendPlaceholder}
           value={freeText()}
           onInput={(e) => setFreeText(e.currentTarget.value)}

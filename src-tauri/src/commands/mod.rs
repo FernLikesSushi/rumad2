@@ -138,6 +138,43 @@ pub fn haptic_light(_app: AppHandle) {
     }
 }
 
+/// `UINotificationFeedbackType`'s raw values, in order.
+#[derive(serde::Deserialize, Clone, Copy)]
+#[serde(rename_all = "lowercase")]
+pub enum NotifyHaptic {
+    Success = 0,
+    Warning = 1,
+    Error = 2,
+}
+
+/// Success/warning/error haptic for an action's outcome. iOS only, same
+/// rationale as `haptic_light`.
+#[tauri::command]
+pub fn haptic_notify(_app: AppHandle, kind: NotifyHaptic) {
+    #[cfg(target_os = "ios")]
+    {
+        let _ = _app.run_on_main_thread(move || {
+            use objc2::rc::Retained;
+            use objc2::runtime::AnyObject;
+            use objc2::{class, msg_send};
+
+            // SAFETY: same +1-reference `alloc]/init` pattern as `haptic_light`.
+            unsafe {
+                let cls = class!(UINotificationFeedbackGenerator);
+                let generator: *mut AnyObject = msg_send![cls, alloc];
+                let generator: *mut AnyObject = msg_send![generator, init];
+                let Some(generator) = Retained::from_raw(generator) else {
+                    return;
+                };
+                let _: () = msg_send![&*generator, prepare];
+                let _: () = msg_send![&*generator, notificationOccurred: kind as isize];
+            }
+        });
+    }
+    #[cfg(not(target_os = "ios"))]
+    let _ = kind;
+}
+
 /// Log out of the remote menu and drop the session. Emits
 /// `SCREEN_CHANGED_EVENT` itself (`spawn_screen_watcher` only sees the
 /// channel it's polling go away, not this) so the frontend's one

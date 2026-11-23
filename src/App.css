@@ -4,7 +4,8 @@
    for why nothing here duplicates what daisyUI's theme/base layer already
    provides (colors, `:root` background/text, dark-mode switching). */
 
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&display=swap");
+/* Bundled, not Google Fonts: no fallback flash on cold start, works offline. */
+@import "@fontsource/poppins/700.css";
 @import "tailwindcss";
 @plugin "daisyui" {
   themes: emerald --default, forest --prefersdark;
@@ -29,14 +30,15 @@
    -- and is separate from the body's `Inter, Avenir, ...` stack. Used by
    h1 (Header's "RUMAD") and h2 (every screen's own title) below. */
 @theme {
-  --font-heading: "Poppins", Inter, Avenir, Helvetica, Arial, sans-serif;
+  --font-heading: "Poppins", system-ui, -apple-system, sans-serif;
 }
 
 :root {
   /* square buttons */
   --radius-field: 0.75rem;
 
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  /* Platform UI font: San Francisco on iOS/macOS, Roboto on Android. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
@@ -115,6 +117,28 @@ html {
    must not widen the page, or iOS lets you zoom out past 1x / pan sideways. */
 body {
   overflow-x: clip;
+}
+
+/* Physical press feedback. `scale` is added to daisyUI's own `.btn`
+   transition list rather than replacing it. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition-property: color, background-color, border-color, box-shadow, transform, scale;
+  }
+  .btn:not(:disabled):active {
+    scale: 0.97;
+  }
+  .dock > * {
+    transition: scale 0.1s ease-out, opacity 0.2s ease-out;
+  }
+  .dock > :active {
+    scale: 0.92;
+  }
+}
+
+/* Sideways swipes inside a table scroller stay in the table. */
+.overflow-x-auto {
+  overscroll-behavior-x: contain;
 }
 
 /* No text selection on UI chrome (long-press link preview stays enabled). */

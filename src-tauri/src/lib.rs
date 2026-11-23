@@ -53,6 +53,7 @@ pub fn run() {
             commands::is_connected,
             commands::disconnect,
             commands::haptic_light,
+            commands::haptic_notify,
         ])
         .setup(|_app| {
             #[cfg(target_os = "ios")]

@@ -8,5 +8,11 @@ import { invoke } from "@tauri-apps/api/core";
 // tap. `haptic_light` (`commands/mod.rs`) is a no-op on every platform
 // but iOS.
 export function haptic() {
-  void invoke("haptic_light");
+  void invoke("haptic_light").catch(() => {});
+}
+
+// Outcome haptic (iOS only): success after login / adding a course, error
+// when the remote rejects an action.
+export function hapticNotify(kind: "success" | "warning" | "error") {
+  void invoke("haptic_notify", { kind }).catch(() => {});
 }

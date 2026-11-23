@@ -17,6 +17,9 @@ import { UnknownScreen } from "../screens/Unknown";
 import { ArrowLeft, StepForward } from "@lucide/solid";
 import { Header } from '../components/Header';
 
+// Fast replies never flash the spinner.
+const SPINNER_DELAY_MS = 150;
+
 // Renders whatever's in `data/tui.ts` and dispatches to the right screen
 // component -- the session state itself lives there now (module-level, not
 // owned by this component) so it survives navigating away from "/session"
@@ -110,11 +113,10 @@ export function TuiSession() {
               </Match>
             </Switch>
 
-            <Show when={busy()} keyed>
-              <div class={["flex justify-center py-2", { invisible: !busy() }]}>
-                <Spinner />
-              </div>
-            </Show>
+            {/* Always mounted so its space is reserved (nothing below jumps). */}
+            <div class="flex justify-center py-2">
+              <Spinner show={busy()} delay={SPINNER_DELAY_MS} />
+            </div>
 
             <Show when={canContinue() || canExit()}>
               <div class="flex flex-col items-center gap-2.5 pt-2">

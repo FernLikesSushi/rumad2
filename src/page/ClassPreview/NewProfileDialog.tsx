@@ -38,6 +38,7 @@ export function NewProfileDialog(props: {
             <input
               class="input input-bordered w-full mt-4"
               type="text"
+              enterkeyhint="done"
               placeholder={t().newProfileDialog.namePlaceholder}
               value={name()}
               onInput={(e) => setName(e.currentTarget.value)}

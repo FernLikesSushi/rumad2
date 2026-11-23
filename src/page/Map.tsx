@@ -59,6 +59,10 @@ export function Map() {
             ref={roomCodeInput}
             type="text"
             class="input input-bordered input-sm"
+            autocapitalize="characters"
+            autocorrect="off"
+            spellcheck={false}
+            enterkeyhint="search"
             placeholder={t().roomCodePlaceholder}
             value={params.roomCode ?? ""}
           />
