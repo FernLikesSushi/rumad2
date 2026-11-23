@@ -20,6 +20,12 @@ on:
   # pull_request:
   #   branches: [main]
 
+# `.env` is gitignored, so CI has no copy of it. Vite inlines this key into
+# the web Maps embed (`GoogleMapWeb.tsx`), and the Android Gradle build reads
+# it for the native Maps SDK. Without it the app ships `key=undefined`.
+env:
+  VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+
 jobs:
   release:
     if: github.ref_type == 'tag'
