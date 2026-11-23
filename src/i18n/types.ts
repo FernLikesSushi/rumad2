@@ -163,6 +163,11 @@ export interface Messages {
   // `ClassPreview`'s "+" button -- prompts for the name a new,
   // empty `ClassProfile` is saved under in `data/classEditor.ts`'s
   // persistent store.
+  // Toasts from `data/sync/`. Quota: the sync service's storage allowance is
+  // full. Conflict: the same profile was edited on two devices, so this
+  // device's version was kept under a new name instead of being overwritten.
+  syncQuotaExceeded: string;
+  syncConflictCopy: (name: string, copy: string) => string;
   newProfileDialog: {
     title: string;
     namePlaceholder: string;

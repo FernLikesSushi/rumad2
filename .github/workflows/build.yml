@@ -136,6 +136,29 @@ jobs:
       #   APPLE_PASSWORD             = an app-specific password for it
       #                                (not your account password)
       #   APPLE_TEAM_ID              = your Apple Developer team ID
+      # iCloud profile sync on macOS
+      # (src-tauri/src/icloud.rs). It needs a "Developer ID" provisioning
+      # profile for App ID me.fern.rumad2 with iCloud enabled, stored
+      # base64-encoded as MACOS_PROVISION_PROFILE. scripts/macos-icloud.sh
+      # checks it and writes a --config overlay that adds the entitlements and
+      # embeds the profile. Without it (or without the Developer ID cert,
+      # since an entitlement on an unsigned app stops it launching), the
+      # macOS build is unchanged and just doesn't sync.
+      - name: Prepare macOS iCloud signing
+        id: icloud
+        if: matrix.platform == 'macos-latest'
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MACOS_PROVISION_PROFILE: ${{ secrets.MACOS_PROVISION_PROFILE }}
+          HAS_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+        run: |
+          if [ -n "$MACOS_PROVISION_PROFILE" ] && [ -n "$APPLE_TEAM_ID" ] && [ "$HAS_CERT" = "true" ]; then
+            echo "config=$(bash scripts/macos-icloud.sh)" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::MACOS_PROVISION_PROFILE / APPLE_TEAM_ID / APPLE_CERTIFICATE not all set -- macOS build has no iCloud profile sync."
+          fi
+
       - name: Build app
         uses: tauri-apps/tauri-action@v1
         env:
@@ -149,7 +172,7 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
-          args: ${{ matrix.rust-target && format('--target {0}', matrix.rust-target) || '' }}
+          args: ${{ matrix.rust-target && format('--target {0}', matrix.rust-target) || '' }} ${{ steps.icloud.outputs.config && format('--config {0}', steps.icloud.outputs.config) || '' }}
           uploadWorkflowArtifacts: ${{ needs.release.outputs.id == '' }}
           releaseId: ${{ needs.release.outputs.id }}
           releaseAssetNamePattern: "[name]_[platform]_[arch][setup][ext]"

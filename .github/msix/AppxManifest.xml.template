@@ -21,7 +21,7 @@
   IgnorableNamespaces="uap rescap">
 
   <Identity
-    Name="me.fern.rumad-2"
+    Name="me.fern.rumad2"
     Publisher="__PUBLISHER__"
     Version="__VERSION__"
     ProcessorArchitecture="x64" />

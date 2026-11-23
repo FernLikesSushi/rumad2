@@ -23,9 +23,10 @@ Fix or consciously accept each before the first store submission.
 | Updater not wired | `build.yml` comments | Skip for the first release, or finish `plugins.updater` and set the `TAURI_SIGNING_*` secrets. |
 
 Also confirm: the three platform identifiers are intentional and match what
-you register in each console: Tauri/iOS `me.fern.rumad-2`, Android
-`me.fern.rumad2` (`tauri.android.conf.json`). Store IDs cannot be changed
-after the first upload.
+you register in each console: every platform uses `me.fern.rumad2`
+(`tauri.conf.json`; the MSIX manifest's `Identity Name` matches). iOS and
+macOS sharing it is also what makes iCloud profile sync use one store.
+Store IDs cannot be changed after the first upload.
 
 ## 1. All platforms
 
@@ -62,8 +63,8 @@ after the first upload.
 One-time (needs a Mac with Xcode, a paid Apple Developer account):
 
 1. Enroll in the Apple Developer Program; note the Team ID.
-2. Register the App ID (`me.fern.rumad-2`) at developer.apple.com ->
-   Identifiers.
+2. Register the App ID (`me.fern.rumad2`) at developer.apple.com ->
+   Identifiers, with the iCloud capability enabled (profile sync).
 3. Create the app in [App Store Connect](https://appstoreconnect.apple.com)
    -> Apps -> + (same bundle ID, SKU of your choice).
 4. Create an **Apple Distribution** certificate and export it as `.p12`

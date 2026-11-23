@@ -66,6 +66,15 @@ export function deleteClassProfile(name: string) {
   }));
 }
 
+// The one way `data/sync/` writes profiles merged from a sync service.
+// Clears the selection if the selected profile was deleted on another device.
+export function replaceProfiles(profiles: Record<string, ClassProfile>) {
+  setState(({ selectedProfileName: selected }) => ({
+    profiles,
+    selectedProfileName: selected !== null && !(selected in profiles) ? null : selected,
+  }));
+}
+
 export function selectClassProfile(name: string | null) {
   setState((s) => ({ ...s, selectedProfileName: name }));
 }

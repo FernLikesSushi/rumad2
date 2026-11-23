@@ -146,6 +146,8 @@ const es: Messages = {
     "?": "Electiva Recomendada",
     "/": "Electiva Idiomas",
   },
+  syncQuotaExceeded: "Se alcanzó el límite de sincronización: los cambios a los perfiles solo se guardarán en este dispositivo.",
+  syncConflictCopy: (name, copy) => `«${name}» se editó en otro dispositivo; tu versión se guardó como «${copy}».`,
   newProfileDialog: {
     title: "Nuevo perfil de clases",
     namePlaceholder: "Nombre del perfil",

@@ -2,6 +2,8 @@
 //! `librumad2`, which does all the SSH/scraping work.
 
 mod commands;
+// AI-generated (Claude): iCloud profile sync, see the module's docs.
+mod icloud;
 
 use commands::{AppState, ScreenSeq};
 #[cfg(target_os = "ios")]
@@ -54,8 +56,13 @@ pub fn run() {
             commands::disconnect,
             commands::haptic_light,
             commands::haptic_notify,
+            icloud::icloud_available,
+            icloud::icloud_list_profiles,
+            icloud::icloud_put_profile,
+            icloud::icloud_remove_profile,
         ])
         .setup(|_app| {
+            icloud::init(_app.handle());
             #[cfg(target_os = "ios")]
             if let Some(window) = _app.get_webview_window("main") {
                 enable_native_bounce(&window);

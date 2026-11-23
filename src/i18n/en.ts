@@ -174,6 +174,8 @@ const en: Messages = {
     "?": "Recommended elective",
     "/": "Language elective",
   },
+  syncQuotaExceeded: "Sync limit reached: profile changes will only be saved on this device.",
+  syncConflictCopy: (name, copy) => `"${name}" was edited on another device; your version was saved as "${copy}".`,
   newProfileDialog: {
     title: "New class profile",
     namePlaceholder: "Profile name",

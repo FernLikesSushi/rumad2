@@ -20,3 +20,6 @@ librumad2/data/courses.json.bak
 *.p12
 *.p8
 *.mobileprovision
+
+/src-tauri/macos-icloud/
+*.provisionprofile
