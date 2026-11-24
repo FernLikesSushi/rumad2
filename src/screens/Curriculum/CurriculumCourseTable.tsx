@@ -144,7 +144,11 @@ function EnrolledChip() {
 
 // "^", "@^", "+" ... -> the legend's meaning for each marker, as a tooltip.
 export function CategoryMarker(props: { category: string }) {
-  const meaning = () => [...props.category].map((c) => t().curriculumCategories[c] ?? c).join(", ");
+  // Markers come off the remote screen as plain text: show any unknown one as-is.
+  const meaning = () => {
+    const names = t().curriculumCategories;
+    return [...props.category].map((c) => (c in names ? names[c as keyof typeof names] : c)).join(", ");
+  };
   return (
     <Show when={props.category}>
       {/* Opens to the right: the table's overflow-x-auto wrapper clips anything above the row. */}

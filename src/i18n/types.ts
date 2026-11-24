@@ -159,7 +159,16 @@ export interface Messages {
   curriculumCredits: { curriculum: string; approved: string; remaining: string; enrolled: string };
   curriculumIndices: { major: string; graduation: string; general: string };
   // Legend markers printed before a course code ("^", "+", "@", ...).
-  curriculumCategories: Record<string, string>;
+  curriculumCategories: {
+    "^": string; // Major course
+    "+": string; // Free elective
+    "!": string; // Natural sciences
+    "@": string; // Professional elective
+    "%": string; // Physical education
+    "&": string; // Social sciences & humanities
+    "?": string; // Recommended elective
+    "/": string; // Language elective
+  };
   // `ClassPreview`'s "+" button -- prompts for the name a new,
   // empty `ClassProfile` is saved under in `data/classEditor.ts`'s
   // persistent store.
