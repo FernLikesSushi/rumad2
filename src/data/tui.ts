@@ -88,7 +88,8 @@ export type TuiScreen =
 // Mirrors Rust's `Dialog` -- a message shown *alongside* whatever
 // `TuiScreen` is currently rendering, never a screen replacement itself.
 // See `ClassifiedScreen`.
-export type Dialog = { kind: "Notice"; message: string; raw: string } | { kind: "Processing" };
+// `inputRequired`: the remote waits for Enter rather than clearing the notice itself.
+export type Dialog = { kind: "Notice"; message: string; raw: string; inputRequired: boolean } | { kind: "Processing" };
 
 // Mirrors Rust's `ClassifiedScreen`: every command/event resolves to one
 // of these, always a fresh `TuiScreen` plus an optional `Dialog` overlaid
@@ -195,8 +196,15 @@ export function connect(username?: string, password?: string) {
 export const screen = () => current()?.screen;
 export const canExit = () => current()?.canExit ?? false;
 export const canContinue = () => current()?.canContinue ?? false;
-// `Dialog::Processing` counts as busy too.
-export const busy = () => isPending(() => response()) || current()?.dialog?.kind === "Processing";
+// A `Dialog` on the current screen blocks input: the remote discards keystrokes
+// until it redraws (`screen-changed` clears it). Notices waiting on Enter don't,
+// so the user can answer them (the backend sets `canContinue` for that).
+export const dialogBlocking = () => {
+  const d = current()?.dialog;
+  
+  return d != null && !(d.kind === "Notice" && d.inputRequired);
+};
+export const busy = () => isPending(() => response()) || dialogBlocking();
 // Derived from `screen`, which `screen-changed` keeps in sync with the
 // backend's real channel state (see `handle_scene_change` in commands/exec.rs).
 export const connected = () => {

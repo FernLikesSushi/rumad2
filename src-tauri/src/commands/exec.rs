@@ -131,7 +131,7 @@ where
     F: AsyncFnOnce(&mut TuiSession) -> anyhow::Result<()>,
 {
     let state = app.state::<AppState>();
-    let mut guard = state.0.lock().await;
+    let mut guard = state.session.lock().await;
     let session = guard.as_mut().ok_or("not connected")?;
     send(session).await.map_err(|e| e.to_string())?;
     let classified = handle_scene_change(&mut guard)?.or_err()?;
@@ -140,25 +140,31 @@ where
 
 /// Long-lived background reader, one per connected session (started right
 /// after `connect` stores it): ticks continuously, draining whatever's
-/// arrived on the channel and emitting `SCREEN_CHANGED_EVENT` whenever the
-/// classified result actually changes (screen, dialog, or both). Exists
+/// arrived on the channel and emitting `SCREEN_CHANGED_EVENT` whenever new
+/// output arrived. Exists
 /// because the remote isn't always driven by a request -- some screens
 /// redraw a second time on their own after computing a result
 /// server-side (see `Dialog::Processing`), and nothing else is watching
 /// for that once the command that triggered it has already returned.
-/// Exits once the session is gone (`disconnect`, or the SSH channel
-/// actually closing -- see `handle_scene_change`). Runs independently of
+/// Exits once the session is gone (the SSH channel actually closing -- see
+/// `handle_scene_change`), or is aborted via the returned handle, which
+/// `AppState` owns (`connect` replacing the session, `disconnect`). Runs independently of
 /// `act`'s own foreground reads -- both just take turns through the same
 /// `AppState` lock. A `tokio::spawn`ed task, not a plain OS thread --
 /// `TuiSession::drain_available` is async, and `tokio::time::sleep`
 /// yields the runtime between ticks instead of blocking a whole thread.
-pub(super) fn spawn_screen_watcher(app: AppHandle, mut last: ClassifiedScreen) {
+///
+/// No dedup against earlier screens: commands return screens the watcher
+/// never sees, so any baseline it kept could be stale (e.g. a notice the
+/// remote then clears back to the prompt it showed before). The frontend
+/// already orders updates by `seq`, so an identical repeat is harmless.
+pub(super) fn spawn_screen_watcher(app: AppHandle) -> tauri::async_runtime::JoinHandle<()> {
     tauri::async_runtime::spawn(async move {
         loop {
             tokio::time::sleep(Duration::from_millis(200)).await;
 
             let state = app.state::<AppState>();
-            let mut guard = state.0.lock().await;
+            let mut guard = state.session.lock().await;
             let Some(session) = guard.as_mut() else {
                 return;
             };
@@ -166,19 +172,16 @@ pub(super) fn spawn_screen_watcher(app: AppHandle, mut last: ClassifiedScreen) {
                 Ok(changed) => changed,
                 Err(_) => return,
             };
-            if !changed {
+            // A channel can close without sending more data; still report it.
+            if !changed && !session.is_closed() {
                 continue;
             }
             let Ok(result) = handle_scene_change(&mut guard) else {
                 return;
             };
-            if result == last {
-                continue;
-            }
-            let update = stamp(&app, result.clone());
+            let update = stamp(&app, result);
             drop(guard);
             let _ = app.emit(SCREEN_CHANGED_EVENT, &update);
-            last = result;
         }
-    });
+    })
 }

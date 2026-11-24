@@ -1,4 +1,5 @@
 use tauri::{AppHandle, Emitter, Manager};
+use tauri::async_runtime::JoinHandle;
 use tokio::sync::Mutex;
 
 mod exec;
@@ -23,7 +24,28 @@ use librumad2::ssh::session::{TuiConfig, TuiSession};
 /// std mutex guard held across an await can stall other tasks on the same
 /// worker thread rather than just yielding.
 #[derive(Default)]
-pub struct AppState(pub Mutex<Option<TuiSession>>);
+pub struct AppState {
+    pub session: Mutex<Option<TuiSession>>,
+    /// The running `spawn_screen_watcher` task for `session`, if any. Only
+    /// held briefly (never across an await), so a std mutex is fine here.
+    watcher: std::sync::Mutex<Option<JoinHandle<()>>>,
+}
+
+impl AppState {
+    /// Stops the current watcher, if any. Aborting is safe even mid-tick:
+    /// dropping its session guard just releases the lock.
+    fn stop_watcher(&self) {
+        if let Some(watcher) = self.watcher.lock().unwrap().take() {
+            watcher.abort();
+        }
+    }
+
+    fn set_watcher(&self, watcher: JoinHandle<()>) {
+        if let Some(old) = self.watcher.lock().unwrap().replace(watcher) {
+            old.abort();
+        }
+    }
+}
 
 /// Connect over SSH and return the first screen. `username`/`password`
 /// default to the shared demo account (see `config`) when omitted, which
@@ -58,19 +80,26 @@ pub async fn connect(
     log_screen(&raw);
     let result = screens::classify(&raw);
 
+    // Reconnecting replaces any live session: stop its watcher first so it
+    // can't keep polling the new one, then log the old one out below.
     let state = app.state::<AppState>();
-    let mut guard = state.0.lock().await;
-    *guard = Some(session);
+    state.stop_watcher();
+    let mut guard = state.session.lock().await;
+    let old = guard.replace(session);
     let result = finish(&mut guard, result);
     let update = result.as_ref().ok().map(|r| stamp(&app, r.clone()));
+    let live = guard.is_some();
     drop(guard);
 
-    // Started here rather than above: needs the session already stored in
-    // `AppState` (so its own lock attempts find it) and the resolved
-    // screen as its baseline to diff against.
-    let result = result?;
-    spawn_screen_watcher(app.clone(), result);
-    Ok(update.expect("stamped above when Ok"))
+    // Even if the first screen is an `or_err` rejection, the session is
+    // live and its async redraws still need watching.
+    if live {
+        state.set_watcher(spawn_screen_watcher(app.clone()));
+    }
+    if let Some(old) = old {
+        old.close().await;
+    }
+    result.map(|_| update.expect("stamped above when Ok"))
 }
 
 /// Re-read the current screen without sending any input, e.g. to poll for
@@ -90,7 +119,7 @@ pub async fn get_screen(app: AppHandle) -> Result<ScreenUpdate, String> {
 pub async fn is_connected(app: AppHandle) -> Result<bool, String> {
     log_invoked("is_connected()");
     let state = app.state::<AppState>();
-    let guard = state.0.lock().await;
+    let guard = state.session.lock().await;
     Ok(guard.is_some())
 }
 
@@ -183,7 +212,8 @@ pub fn haptic_notify(_app: AppHandle, kind: NotifyHaptic) {
 pub async fn disconnect(app: AppHandle) -> Result<(), String> {
     log_invoked("disconnect()");
     let state = app.state::<AppState>();
-    let mut guard = state.0.lock().await;
+    state.stop_watcher();
+    let mut guard = state.session.lock().await;
     if let Some(session) = guard.take() {
         session.close().await;
     }

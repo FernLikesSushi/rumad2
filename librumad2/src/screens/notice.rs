@@ -139,13 +139,17 @@ mod tests {
         // modeled, but its "<< ... >>" disclaimer should still be pulled
         // out as a Dialog::Notice rather than left buried in raw text.
         let result = classify(EVALUO_PAGO);
-        let Some(Dialog::Notice { message, .. }) = &result.dialog else {
+        let Some(Dialog::Notice { message, input_required, .. }) = &result.dialog else {
             panic!("expected a Notice dialog");
         };
         assert_eq!(
             message,
             "Esta factura NO ES OFICIAL, cargos y pagos sujetos a verificacion"
         );
+        // Its "<<Enter>>" prompt means the remote waits for the user, and
+        // the Unknown screen underneath needs a continue to answer it.
+        assert!(input_required);
+        assert!(result.can_continue);
         // Not a "no esta disponible" rejection, so it must not become a
         // command error.
         assert!(result.or_err().is_ok());
@@ -189,7 +193,8 @@ mod tests {
             result.dialog,
             Some(Dialog::Notice {
                 message: "NO tiene Matricula".to_string(),
-                raw: raw.to_string()
+                raw: raw.to_string(),
+                input_required: false,
             })
         );
         // Informational, not a rejection -- must not become a command error.
@@ -264,6 +269,7 @@ S e c c i o n  (Ej. 001#)                                          [PF4=(9)Fin]
             Some(Dialog::Notice {
                 message: "Su TURNO para seleccion de cursos y secciones o las fechas de los examenes finales los podran ver a traves de Mi Portal Colegial en home.uprm.edu".to_string(),
                 raw: TURNO_SELECCION.to_string(),
+                input_required: false,
             })
         );
         // Informational, not a rejection -- must not become a command error.

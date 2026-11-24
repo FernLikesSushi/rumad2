@@ -1,7 +1,7 @@
 import { Match, Switch, Show, onSettled } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { t } from "../i18n";
-import { ensureStarted, screen, busy, canExit, canContinue, send, exitScreen, continueScreen, login, disconnect as disconnectSession } from "../data/tui";
+import { ensureStarted, screen, busy, dialogBlocking, canExit, canContinue, send, exitScreen, continueScreen, login, disconnect as disconnectSession } from "../data/tui";
 import type { TuiScreen } from "../data/tui";
 import { Spinner } from "../components/Spinner";
 import { MenuScreen } from "../screens/MenuScreen";
@@ -51,67 +51,74 @@ export function TuiSession() {
       <Show when={screen()}>
         {(screen) => (
           <div class="flex flex-col gap-2.5 px-4 text-left flex-1">
-            <Switch>
-              <Match when={screen().kind === "Menu"}>
-                <MenuScreen screen={screen() as Extract<TuiScreen, { kind: "Menu" }>} busy={busy()} send={send} />
-              </Match>
+            {/* Dialogs block the whole screen, not just the controls wired to `busy`. */}
+            <div
+              class={["flex flex-col gap-2.5 motion-safe:transition-opacity", { "opacity-50": dialogBlocking() }]}
+              inert={dialogBlocking()}
+              aria-busy={busy() ? "true" : "false"}
+            >
+              <Switch>
+                <Match when={screen().kind === "Menu"}>
+                  <MenuScreen screen={screen() as Extract<TuiScreen, { kind: "Menu" }>} busy={busy()} send={send} />
+                </Match>
 
-              <Match when={screen().kind === "Login"}>
-                <LoginScreen login={login} busy={busy()} />
-              </Match>
+                <Match when={screen().kind === "Login"}>
+                  <LoginScreen login={login} busy={busy()} />
+                </Match>
 
-              <Match when={screen().kind === "Matricula"}>
-                <MatriculaScreen
-                  screen={screen() as Extract<TuiScreen, { kind: "Matricula" }>}
-                  busy={busy()}
-                  send={send}
-                />
-              </Match>
+                <Match when={screen().kind === "Matricula"}>
+                  <MatriculaScreen
+                    screen={screen() as Extract<TuiScreen, { kind: "Matricula" }>}
+                    busy={busy()}
+                    send={send}
+                  />
+                </Match>
 
-              <Match when={screen().kind === "CourseResults"}>
-                <CourseResultsScreen
-                  screen={screen() as Extract<TuiScreen, { kind: "CourseResults" }>}
-                  busy={busy()}
-                  send={send}
-                />
-              </Match>
+                <Match when={screen().kind === "CourseResults"}>
+                  <CourseResultsScreen
+                    screen={screen() as Extract<TuiScreen, { kind: "CourseResults" }>}
+                    busy={busy()}
+                    send={send}
+                  />
+                </Match>
 
-              <Match when={screen().kind === "ConfirmedSchedule"}>
-                <ConfirmedScheduleScreen
-                  screen={screen() as Extract<TuiScreen, { kind: "ConfirmedSchedule" }>}
-                  busy={busy()}
-                  send={send}
-                />
-              </Match>
+                <Match when={screen().kind === "ConfirmedSchedule"}>
+                  <ConfirmedScheduleScreen
+                    screen={screen() as Extract<TuiScreen, { kind: "ConfirmedSchedule" }>}
+                    busy={busy()}
+                    send={send}
+                  />
+                </Match>
 
-              <Match when={screen().kind === "WeeklySchedule"}>
-                <WeeklyScheduleScreen
-                  screen={screen() as Extract<TuiScreen, { kind: "WeeklySchedule" }>}
-                  busy={busy()}
-                  send={send}
-                />
-              </Match>
+                <Match when={screen().kind === "WeeklySchedule"}>
+                  <WeeklyScheduleScreen
+                    screen={screen() as Extract<TuiScreen, { kind: "WeeklySchedule" }>}
+                    busy={busy()}
+                    send={send}
+                  />
+                </Match>
 
-              <Match when={screen().kind === "Search"}>
-                <SearchScreen screen={screen() as Extract<TuiScreen, { kind: "Search" }>} busy={busy()} send={send} />
-              </Match>
+                <Match when={screen().kind === "Search"}>
+                  <SearchScreen screen={screen() as Extract<TuiScreen, { kind: "Search" }>} busy={busy()} send={send} />
+                </Match>
 
-              <Match when={screen().kind === "Curriculum"}>
-                <CurriculumScreen screen={screen() as Extract<TuiScreen, { kind: "Curriculum" }>} busy={busy()} send={send} />
-              </Match>
+                <Match when={screen().kind === "Curriculum"}>
+                  <CurriculumScreen screen={screen() as Extract<TuiScreen, { kind: "Curriculum" }>} busy={busy()} send={send} />
+                </Match>
 
-              <Match when={screen().kind === "Disconnected"}>
-                <DisconnectedScreen busy={busy()} onReconnect={reconnect} />
-              </Match>
+                <Match when={screen().kind === "Disconnected"}>
+                  <DisconnectedScreen busy={busy()} onReconnect={reconnect} />
+                </Match>
 
-              <Match when={screen().kind === "Unknown"}>
-                <UnknownScreen
-                  screen={screen() as Extract<TuiScreen, { kind: "Unknown" }>}
-                  busy={busy()}
-                  send={send}
-                />
-              </Match>
-            </Switch>
+                <Match when={screen().kind === "Unknown"}>
+                  <UnknownScreen
+                    screen={screen() as Extract<TuiScreen, { kind: "Unknown" }>}
+                    busy={busy()}
+                    send={send}
+                  />
+                </Match>
+              </Switch>
+            </div>
 
             {/* Always mounted so its space is reserved (nothing below jumps). */}
             <div class="flex justify-center py-2">

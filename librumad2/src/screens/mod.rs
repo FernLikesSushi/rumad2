@@ -215,7 +215,12 @@ pub enum Dialog {
     /// Existe en Archivo MTR-HORARIO ***". Not every `Notice` warrants
     /// treating the action as failed -- see `ClassifiedScreen::or_err` for
     /// the one pattern known to mean that today.
-    Notice { message: String, raw: String },
+    ///
+    /// `input_required`: the screen also shows an Enter prompt ("<<Enter>>",
+    /// "Oprima Enter", "Oprima Return"), so the remote waits for the user
+    /// instead of clearing the notice and redrawing on its own.
+    #[serde(rename_all = "camelCase")]
+    Notice { message: String, raw: String, input_required: bool },
     /// The remote's own "<<<  Programa  en  Proceso  >>>" marquee, shown
     /// while it's still computing a result asynchronously and then
     /// redraws again on its own -- not specific to any one screen.
@@ -308,10 +313,14 @@ pub fn classify(raw: &str) -> ClassifiedScreen {
     let collapsed: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
     let screen = classify_screen(raw);
     let can_exit = screen.as_rumad_screen().is_some_and(|s| s.can_exit());
-    let can_continue = screen.as_rumad_screen().is_some_and(|s| s.can_continue());
+    let dialog = detect_dialog(raw, &collapsed);
+    // A notice waiting on Enter must be answerable even on screens with no
+    // continue of their own (e.g. `evaluo_pago.txt`, an `Unknown`).
+    let can_continue = screen.as_rumad_screen().is_some_and(|s| s.can_continue())
+        || matches!(dialog, Some(Dialog::Notice { input_required: true, .. }));
     ClassifiedScreen {
         screen,
-        dialog: detect_dialog(raw, &collapsed),
+        dialog,
         can_exit,
         can_continue,
     }
@@ -414,6 +423,12 @@ fn classify_screen(raw: &str) -> TuiScreen {
     })
 }
 
+/// Whether the screen shows an Enter prompt, in any of the forms seen in
+/// `screens/`: "<<Enter>>", "Oprima Enter ...", "Oprima Return".
+fn awaits_enter(raw: &str) -> bool {
+    raw.contains("<<Enter>>") || raw.contains("Oprima Enter") || raw.contains("Oprima Return")
+}
+
 /// The `Dialog` overlaid on top of whatever `classify_screen` finds, if
 /// any -- checked in priority order since more than one pattern could in
 /// principle match the same raw text (e.g. a rejection could theoretically
@@ -432,6 +447,7 @@ fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
         return Some(Dialog::Notice {
             message: line.trim().to_string(),
             raw: raw.to_string(),
+            input_required: awaits_enter(raw),
         });
     }
 
@@ -445,6 +461,7 @@ fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
         return Some(Dialog::Notice {
             message,
             raw: raw.to_string(),
+            input_required: awaits_enter(raw),
         });
     }
 
@@ -466,6 +483,7 @@ fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
         return Some(Dialog::Notice {
             message: "PROCESO CONCLUIDO".to_string(),
             raw: raw.to_string(),
+            input_required: awaits_enter(raw),
         });
     }
 
@@ -473,6 +491,7 @@ fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
         return Some(Dialog::Notice {
             message,
             raw: raw.to_string(),
+            input_required: awaits_enter(raw),
         });
     }
 
@@ -529,6 +548,7 @@ Opcion deseada:   ";
             Some(Dialog::Notice {
                 message: "Cuenta ESTUDIANTE NO esta disponible por el momento".to_string(),
                 raw: raw.to_string(),
+                input_required: false,
             })
         );
         assert_eq!(
@@ -595,6 +615,7 @@ UNIVERSIDAD DE PUERTO RICO
             Some(Dialog::Notice {
                 message: "PROCESO CONCLUIDO".to_string(),
                 raw: raw.to_string(),
+                input_required: false,
             })
         );
     }
