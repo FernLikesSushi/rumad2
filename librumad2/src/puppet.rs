@@ -1,12 +1,16 @@
 //! `Puppet`: scripted driving of a live session for tools and tests. Each
-//! action dispatches through the current screen's `RumadScreen` impl, then
-//! waits (bounded) for the result to settle and keeps it as the new screen.
+//! action dispatches through the current screen's `RumadScreen` impl and
+//! keeps the resulting screen. [`Puppet::send`] returns as soon as the
+//! action's own redraw lands, which may still be the remote's "Programa en
+//! Proceso" ([`Dialog::Processing`]); [`Puppet::wait_ready`] then waits
+//! (bounded) for the real result. [`Puppet::step`] and the per-action
+//! methods do both.
 
 use std::time::Duration;
 
 use anyhow::{bail, Context, Result};
 
-use crate::screens::{self, ClassifiedScreen};
+use crate::screens::{self, ClassifiedScreen, Dialog};
 use crate::ssh::session::TuiSession;
 
 /// A session plus its most recently settled screen.
@@ -50,6 +54,12 @@ impl Puppet {
 
     pub fn session(&self) -> &TuiSession {
         &self.session
+    }
+
+    /// Whether the current screen is the remote's "Programa en Proceso"
+    /// marquee, i.e. the last action's result hasn't arrived yet.
+    pub fn is_processing(&self) -> bool {
+        matches!(self.screen.dialog, Some(Dialog::Processing))
     }
 
     pub async fn select(&mut self, key: &str) -> Result<&ClassifiedScreen> {
@@ -96,11 +106,25 @@ impl Puppet {
         self.session.close().await;
     }
 
-    /// Performs one step and returns the screen it leaves.
+    /// Performs one step, waits out any processing, and returns the
+    /// screen it leaves.
     pub async fn step(&mut self, step: Step<'_>) -> Result<&ClassifiedScreen> {
+        self.send(step).await?;
+        self.wait_ready().await
+    }
+
+    /// Performs one step and returns the screen right after the action's own
+    /// redraw, without waiting out processing: check [`Self::is_processing`]
+    /// and call [`Self::wait_ready`] for the real result. Errors if the
+    /// previous step is still processing, since the remote isn't reading
+    /// input yet.
+    pub async fn send(&mut self, step: Step<'_>) -> Result<&ClassifiedScreen> {
         if let Step::Expect(what, pred) = step {
             self.expect(what, pred)?;
             return Ok(&self.screen);
+        }
+        if self.is_processing() {
+            bail!("remote is still processing the previous step; call wait_ready first");
         }
 
         let screen = self
@@ -115,10 +139,17 @@ impl Puppet {
             Step::Exit => screen.exit(session).await?,
             Step::Expect(..) => unreachable!("handled above"),
         }
+        self.screen = screens::classify(&self.session.screen_text());
+        Ok(&self.screen)
+    }
+
+    /// Waits (up to the settle timeout) until the remote is done
+    /// processing, and returns the settled screen. Returns at once if
+    /// nothing is processing.
+    pub async fn wait_ready(&mut self) -> Result<&ClassifiedScreen> {
         self.resettle().await
     }
 
-    
     async fn resettle(&mut self) -> Result<&ClassifiedScreen> {
         self.screen = settle(&mut self.session, self.settle_timeout).await?;
         Ok(&self.screen)
