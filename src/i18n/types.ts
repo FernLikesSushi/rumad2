@@ -192,6 +192,13 @@ export interface Messages {
     duplicateError: string;
   };
   classPreviewPicker: string;
+  // `ClassPreview`'s export/import buttons: the selected profile to/from a JSON file.
+  exportProfile: string;
+  importProfile: string;
+  profileExported: (name: string) => string;
+  profileExportFailed: (error: string) => string;
+  profileImported: (name: string) => string;
+  profileImportFailed: (error: string) => string;
   // `ClassPreview`'s segmented control, switching its selected profile's
   // courses between `ClassProfileTable` and `WeekCalendar`.
   classPreviewView: { table: string; calendar: string };

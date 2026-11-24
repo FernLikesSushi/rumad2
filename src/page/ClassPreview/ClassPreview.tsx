@@ -1,4 +1,4 @@
-import { createSignal, For, Match, Show, Switch } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { Header } from "../../components/Header";
 import { NewProfileDialog } from "./NewProfileDialog";
 import { CustomSectionDialog } from "./CustomSectionDialog";
@@ -14,7 +14,8 @@ import {
   type Course,
 } from "../../data/classEditor";
 import { t } from "../../i18n";
-import { Calendar, ListPlus, Plus, Table } from "@lucide/solid";
+import { exportProfileToFile, importProfileFromFile } from "../../data/profileFile";
+import { Calendar, Download, ListPlus, Plus, Table, Upload } from "@lucide/solid";
 
 type View = "table" | "calendar";
 
@@ -63,6 +64,16 @@ export function ClassPreview() {
             onClick={() => setIsCreating(true)}
           >
             <Plus />
+          </button>
+        </div>
+        <div class="flex flex-row items-center gap-2">
+          <button class="btn btn-sm" onClick={() => void importProfileFromFile()}>
+            <Upload class="size-4" />
+            {t().importProfile}
+          </button>
+          <button class="btn btn-sm" disabled={!selectedProfile()} onClick={() => void exportProfileToFile()}>
+            <Download class="size-4" />
+            {t().exportProfile}
           </button>
         </div>
 
