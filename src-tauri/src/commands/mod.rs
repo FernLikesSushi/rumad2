@@ -15,7 +15,7 @@ pub use exec::ScreenSeq;
 
 use librumad2::config;
 use librumad2::screens::{self, ClassifiedScreen, TuiScreen};
-use librumad2::ssh::session::TuiSession;
+use librumad2::ssh::session::{TuiConfig, TuiSession};
 
 /// Holds the one live TUI session for this app instance, if connected.
 /// `tokio::sync::Mutex`, not `std::sync::Mutex` -- `act`/`spawn_screen_watcher`
@@ -47,13 +47,11 @@ pub async fn connect(
     let username = username.unwrap_or_else(|| config::DEFAULT_USERNAME.to_string());
     let password = password.unwrap_or_else(|| config::DEFAULT_PASSWORD.to_string());
 
-    let session = TuiSession::connect(
-        (config::DEFAULT_HOST, config::SSH_PORT),
-        &username,
-        &password,
-        80,
-        24,
-    )
+    let session = TuiSession::connect(TuiConfig {
+        username,
+        password,
+        ..Default::default()
+    })
     .await
     .map_err(|e| e.to_string())?;
     let raw = session.screen_text();

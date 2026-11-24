@@ -81,6 +81,8 @@ mod scrape;
 mod search;
 mod weekly_schedule;
 
+use std::ops::Deref;
+
 use serde::Serialize;
 
 // Re-exported (rather than just `pub`) at this flat `screens::` path since
@@ -258,6 +260,39 @@ impl ClassifiedScreen {
     }
 }
 
+// Make `ClassifiedScreen` deref to its `TuiScreen` for convenience, so
+// callers can write `c.screen` or just `c` to get the same `TuiScreen` value. `ClassifiedScreen` is the canonical type for a
+// screen, so it owns the `Deref` impl rather than `TuiScreen` itself (which is just a variant enum, not the full classification result).
+impl Deref for ClassifiedScreen {
+    type Target = TuiScreen;
+
+    fn deref(&self) -> &Self::Target {
+        &self.screen
+    }
+}
+
+/// Classifies the session's current screen, polling `refresh()` while it
+/// still shows [`Dialog::Processing`]: an action's own settle can return
+/// before the remote's real redraw arrives.
+///
+/// Waits indefinitely; wrap it in `tokio::time::timeout` to bound it.
+/// Dropping it mid-poll is safe: anything already read stays in the
+/// session's screen. Errors if the channel closes while still processing.
+pub async fn settle_until_ready(
+    session: &mut crate::ssh::session::TuiSession,
+) -> anyhow::Result<ClassifiedScreen> {
+    loop {
+        let classified = classify(&session.screen_text());
+        if !matches!(classified.dialog, Some(Dialog::Processing)) {
+            return Ok(classified);
+        }
+        if session.is_closed() {
+            anyhow::bail!("session closed while the remote was still processing");
+        }
+        session.refresh().await?;
+    }
+}
+
 pub fn classify(raw: &str) -> ClassifiedScreen {
     // `TuiScreen::Disconnected` is deliberately *not* derived here from the
     // "PROCESO CONCLUIDO" banner text -- that text can apparently show up
@@ -339,6 +374,7 @@ fn classify_screen(raw: &str) -> TuiScreen {
 
     if let Some((course_code, course_title)) = course_results::detect_course(raw) {
         return TuiScreen::CourseResults(CourseResultsScreen {
+            term: course_results::scrape_term(raw),
             course_code,
             course_title,
             sections: course_results::scrape_sections(raw),

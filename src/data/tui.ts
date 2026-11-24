@@ -77,7 +77,7 @@ export type TuiScreen =
   | { kind: "Menu"; menu: MenuKind; options: MenuOption[] }
   | { kind: "Login"; fields: LoginField[] }
   | { kind: "Matricula"; courses: ScheduleCourse[]; mode: MatriculaMode }
-  | { kind: "CourseResults"; courseCode: string; courseTitle: string; sections: CourseSection[] }
+  | { kind: "CourseResults"; term: string; courseCode: string; courseTitle: string; sections: CourseSection[] }
   | { kind: "ConfirmedSchedule"; courses: ConfirmedCourse[] }
   | { kind: "WeeklySchedule"; days: string[]; rows: ScheduleRow[] }
   | { kind: "Search"; search: SearchKind }

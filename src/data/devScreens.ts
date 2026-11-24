@@ -33,6 +33,7 @@ export const mockScreens = {
   },
   CourseResults: {
     kind: "CourseResults",
+    term: "1er Sem 2026-2027",
     courseCode: "HIST 3220",
     courseTitle: "INT HIST:ENF SOCIAL",
     sections: [

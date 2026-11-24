@@ -46,6 +46,9 @@ pub struct CourseSection {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CourseResultsScreen {
+    /// Term from the "ESTADO DE SECCIONES" header, whitespace-collapsed
+    /// (e.g. "1er Sem 2026-2027"). Empty if the header is missing.
+    pub term: String,
     pub course_code: String,
     pub course_title: String,
     pub sections: Vec<CourseSection>,
@@ -75,6 +78,18 @@ fn course_header_pattern() -> &'static Regex {
     // "C u r s o:  HIST 3455        ---> INTRODUCCION A LA HISTORIA" --
     // spaced out letters like "M A T R I C U L A" elsewhere in this remote.
     PATTERN.get_or_init(|| Regex::new(r"(?m)^C u r s o:\s*(\S+ \S+)\s*--->\s*(.+?)\s*$").unwrap())
+}
+
+fn term_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    PATTERN.get_or_init(|| Regex::new(r"(?m)ESTADO DE SECCIONES\s+(.+?)\s*$").unwrap())
+}
+
+pub(super) fn scrape_term(raw: &str) -> String {
+    term_pattern()
+        .captures(raw)
+        .map(|m| m[1].split_whitespace().collect::<Vec<_>>().join(" "))
+        .unwrap_or_default()
 }
 
 pub(super) fn detect_course(raw: &str) -> Option<(String, String)> {
@@ -174,6 +189,7 @@ mod tests {
     #[test]
     fn classifies_single_section_results() {
         let TuiScreen::CourseResults(CourseResultsScreen {
+            term,
             course_code,
             course_title,
             sections,
@@ -181,6 +197,7 @@ mod tests {
         else {
             panic!("expected CourseResults");
         };
+        assert_eq!(term, "1er Sem 2026-2027");
         assert_eq!(course_code, "HIST 3220");
         assert_eq!(course_title, "INT HIST:ENF SOCIAL");
         assert_eq!(
@@ -205,6 +222,7 @@ mod tests {
     #[test]
     fn classifies_multi_section_results_including_por_acuerdo() {
         let TuiScreen::CourseResults(CourseResultsScreen {
+            term,
             course_code,
             course_title,
             sections,
@@ -212,6 +230,7 @@ mod tests {
         else {
             panic!("expected CourseResults");
         };
+        assert_eq!(term, "1er Sem 2026-2027");
         assert_eq!(course_code, "HIST 3455");
         assert_eq!(course_title, "INTRODUCCION A LA HISTORIA");
         assert_eq!(sections.len(), 8);
@@ -280,6 +299,7 @@ mod tests {
     #[test]
     fn classifies_closed_section_with_no_assigned_professor() {
         let TuiScreen::CourseResults(CourseResultsScreen {
+            term,
             course_code,
             course_title,
             sections,
@@ -287,6 +307,7 @@ mod tests {
         else {
             panic!("expected CourseResults");
         };
+        assert_eq!(term, "1er Sem 2026-2027");
         assert_eq!(course_code, "ELEC 3101");
         assert_eq!(course_title, "CIRCUITOS ELECTRICOS I");
         assert_eq!(
@@ -319,6 +340,7 @@ mod tests {
     #[test]
     fn classifies_lab_sections_with_multi_word_rooms() {
         let TuiScreen::CourseResults(CourseResultsScreen {
+            term,
             course_code,
             course_title,
             sections,
@@ -326,6 +348,7 @@ mod tests {
         else {
             panic!("expected CourseResults");
         };
+        assert_eq!(term, "1er Sem 2026-2027");
         assert_eq!(course_code, "BIOL 3011L");
         assert_eq!(course_title, "LABORATORIO DE BIOLOGIA I");
         assert_eq!(sections.len(), 6);

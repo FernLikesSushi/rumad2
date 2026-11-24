@@ -3,11 +3,12 @@ use russh::client::{self, Msg};
 use russh::keys::PublicKeyOrCertificate;
 use russh::{mac, Channel, ChannelMsg, Disconnect, Preferred};
 use std::borrow::Cow;
-use std::net::ToSocketAddrs;
 use std::num::NonZeroU16;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::time::sleep;
+
+use crate::config::{DEFAULT_HOST, DEFAULT_PASSWORD, DEFAULT_USERNAME, SSH_PORT};
 
 use super::key::Key;
 
@@ -69,22 +70,50 @@ pub struct TuiSession {
     closed: bool,
 }
 
+/// Connection settings for [`TuiSession::connect`]. `Default` is the shared
+/// account on the compile-time default host (see `config`) at 80x24.
+#[derive(Clone)]
+pub struct TuiConfig {
+    pub host: String,
+    pub port: u16,
+    pub username: String,
+    pub password: String,
+    pub cols: u16,
+    pub rows: u16,
+}
+
+impl Default for TuiConfig {
+    fn default() -> Self {
+        Self {
+            host: DEFAULT_HOST.to_string(),
+            port: SSH_PORT,
+            username: DEFAULT_USERNAME.to_string(),
+            password: DEFAULT_PASSWORD.to_string(),
+            cols: 80,
+            rows: 24,
+        }
+    }
+}
+
 impl TuiSession {
-    pub async fn connect(
-        addr: impl ToSocketAddrs,
-        username: &str,
-        password: &str,
-        cols: u16,
-        rows: u16,
-    ) -> Result<Self> {
+    pub async fn connect(config: TuiConfig) -> Result<Self> {
+        let TuiConfig {
+            host,
+            port,
+            username,
+            password,
+            cols,
+            rows,
+        } = config;
+
         let (Some(nz_rows), Some(nz_cols)) = (NonZeroU16::new(rows), NonZeroU16::new(cols)) else {
             bail!("terminal size must be nonzero, got {cols}x{rows}");
         };
-        let addr = addr
-            .to_socket_addrs()
-            .context("failed to resolve host")?
+        let addr = tokio::net::lookup_host((host.as_str(), port))
+            .await
+            .with_context(|| format!("failed to resolve {host}"))?
             .next()
-            .context("host resolved to no addresses")?;
+            .with_context(|| format!("{host} resolved to no addresses"))?;
 
         let config = client::Config {
             preferred: preferred_algorithms(),
