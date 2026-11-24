@@ -3,7 +3,8 @@ import { t, localizeButton } from "../../i18n";
 import { OptionButtons } from "../../components/OptionButtons";
 import { createKeyboardListener } from "../../components/KeyboardListener";
 import type { TuiScreenComponentProps } from "../api";
-import { CategoryMarker, CourseName, CurriculumCourseTable } from "./CurriculumCourseTable";
+import { CategoryMarker, CurriculumCourseTable } from "./CurriculumCourseTable";
+import { CourseLink } from "../../components/CourseLink";
 
 const CREDIT_KEYS = ["curriculum", "approved", "remaining", "enrolled"] as const;
 const INDEX_KEYS = ["major", "graduation", "general"] as const;
@@ -83,7 +84,7 @@ export function CurriculumScreen(props: TuiScreenComponentProps<"Curriculum">) {
                       {(c) => (
                         <tr>
                           <td><CategoryMarker category={c.category} /></td>
-                          <td class="whitespace-nowrap"><CourseName course={c.course} /></td>
+                          <td class="whitespace-nowrap"><CourseLink course={c.course} /></td>
                           <td>{c.credits}</td>
                         </tr>
                       )}
