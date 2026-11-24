@@ -5,12 +5,27 @@
 //! Proceso" ([`Dialog::Processing`]); [`Puppet::wait_ready`] then waits
 //! (bounded) for the real result. [`Puppet::step`] and the per-action
 //! methods do both.
+//!
+//! [`Puppet::act`] runs one of a screen's own intent-level methods
+//! (`LoginScreen::login`, `MenuScreen::open_curriculum`, ...) after
+//! checking the current screen is that type:
+//!
+//! ```no_run
+//! # async fn demo(p: &mut librumad2::puppet::Puppet) -> anyhow::Result<()> {
+//! use librumad2::screens::{CurriculumScreen, MenuScreen};
+//!
+//! p.act(async |m: &MenuScreen, s| m.open_more_info(s).await).await?;
+//! p.act(async |m: &MenuScreen, s| m.open_curriculum(s).await).await?;
+//! p.act(async |c: &CurriculumScreen, s| c.next_page(s).await).await?;
+//! # Ok(())
+//! # }
+//! ```
 
 use std::time::Duration;
 
 use anyhow::{bail, Context, Result};
 
-use crate::screens::{self, ClassifiedScreen, Dialog};
+use crate::screens::{self, ClassifiedScreen, Dialog, Screen};
 use crate::ssh::session::TuiSession;
 
 /// A session plus its most recently settled screen.
@@ -123,9 +138,7 @@ impl Puppet {
             self.expect(what, pred)?;
             return Ok(&self.screen);
         }
-        if self.is_processing() {
-            bail!("remote is still processing the previous step; call wait_ready first");
-        }
+        self.ensure_ready()?;
 
         let screen = self
             .screen
@@ -141,6 +154,38 @@ impl Puppet {
         }
         self.screen = screens::classify(&self.session.screen_text());
         Ok(&self.screen)
+    }
+
+    /// Runs one of screen `S`'s own methods, waits out any processing, and
+    /// returns the screen it leaves. Errors without sending anything if the
+    /// current screen isn't an `S`.
+    pub async fn act<S: Screen>(
+        &mut self,
+        action: impl AsyncFnOnce(&S, &mut TuiSession) -> Result<()>,
+    ) -> Result<&ClassifiedScreen> {
+        self.send_act(action).await?;
+        self.wait_ready().await
+    }
+
+    /// [`Self::act`] without waiting out processing, like [`Self::send`].
+    pub async fn send_act<S: Screen>(
+        &mut self,
+        action: impl AsyncFnOnce(&S, &mut TuiSession) -> Result<()>,
+    ) -> Result<&ClassifiedScreen> {
+        self.ensure_ready()?;
+        let screen = S::from_screen(&self.screen.screen)
+            .with_context(|| format!("expected {}, got {:?}", S::NAME, self.screen.screen))?;
+        action(screen, &mut self.session).await?;
+        self.screen = screens::classify(&self.session.screen_text());
+        Ok(&self.screen)
+    }
+
+    /// The remote isn't reading input while it's still processing.
+    fn ensure_ready(&self) -> Result<()> {
+        if self.is_processing() {
+            bail!("remote is still processing the previous step; call wait_ready first");
+        }
+        Ok(())
     }
 
     /// Waits (up to the settle timeout) until the remote is done

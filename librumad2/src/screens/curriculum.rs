@@ -9,6 +9,7 @@ use regex::Regex;
 use serde::Serialize;
 use std::sync::OnceLock;
 
+use super::interact::select_listed;
 use super::{MenuOption, RumadScreen};
 use crate::ssh::session::TuiSession;
 
@@ -109,6 +110,23 @@ impl RumadScreen for CurriculumScreen {
     /// "Finalizar (F)" ends the evaluation (confirmed live: F -> PROCESO CONCLUIDO).
     async fn exit(&self, session: &mut TuiSession) -> anyhow::Result<()> {
         self.select(session, "F").await
+    }
+}
+
+/// Paging, from the footer's "Proxima (P), Anterior (A), Ultima (U) o
+/// Finalizar (F)". Each errors if the current page doesn't list its key.
+/// Finalizar is `exit()`.
+impl CurriculumScreen {
+    pub async fn next_page(&self, session: &mut TuiSession) -> anyhow::Result<()> {
+        select_listed(self, session, &self.options, "P").await
+    }
+
+    pub async fn previous_page(&self, session: &mut TuiSession) -> anyhow::Result<()> {
+        select_listed(self, session, &self.options, "A").await
+    }
+
+    pub async fn last_page(&self, session: &mut TuiSession) -> anyhow::Result<()> {
+        select_listed(self, session, &self.options, "U").await
     }
 }
 

@@ -6,6 +6,7 @@ use regex::Regex;
 use serde::Serialize;
 use std::sync::OnceLock;
 
+use super::interact::select_listed;
 use super::{MenuOption, RumadScreen};
 use crate::ssh::session::TuiSession;
 
@@ -64,6 +65,51 @@ impl RumadScreen for MatriculaScreen {
                 self.line(session, "FIN").await
             }
         }
+    }
+}
+
+/// Each step of an add, drop or section change, from the `Actions` prompt
+/// ("A=Alta B=Baja C=Cambio ... S=Salir") and the `[Altas]`/`[Bajas]`/
+/// `[Cambio]` course prompt that follows. Leaving either is `exit()`
+/// (`S`, or "FIN" on the course prompt).
+///
+/// There's deliberately no single `add_course(code, section)` yet: after
+/// the course code, an add asks for a section ("Seccion seleccionada, ..."
+/// in `alta_seccion.txt`), and how that field takes input isn't recorded.
+/// This acts on a real student's enrollment, so it shouldn't be guessed.
+impl MatriculaScreen {
+    /// `Actions` -> the `[Altas]` course prompt.
+    pub async fn start_add(&self, session: &mut TuiSession) -> anyhow::Result<()> {
+        self.select_action(session, "A").await
+    }
+
+    /// `Actions` -> the `[Bajas]` course prompt.
+    pub async fn start_drop(&self, session: &mut TuiSession) -> anyhow::Result<()> {
+        self.select_action(session, "B").await
+    }
+
+    /// `Actions` -> the `[Cambio]` course prompt.
+    pub async fn start_change(&self, session: &mut TuiSession) -> anyhow::Result<()> {
+        self.select_action(session, "C").await
+    }
+
+    /// On the `[Altas]`/`[Bajas]`/`[Cambio]` prompt ("Abreviatura y numero
+    /// de curso o FIN"): submits the course code, e.g. "FILO3001".
+    pub async fn enter_course(&self, session: &mut TuiSession, course: &str) -> anyhow::Result<()> {
+        if matches!(self.mode, MatriculaMode::Actions { .. }) {
+            anyhow::bail!("not on a course prompt; call start_add/start_drop/start_change first");
+        }
+        if course.trim().eq_ignore_ascii_case("FIN") {
+            anyhow::bail!("\"FIN\" leaves the prompt; use exit() for that");
+        }
+        self.line(session, course).await
+    }
+
+    async fn select_action(&self, session: &mut TuiSession, key: &str) -> anyhow::Result<()> {
+        let MatriculaMode::Actions { options } = &self.mode else {
+            anyhow::bail!("not on the Actions prompt; exit() the current {:?} prompt first", self.mode);
+        };
+        select_listed(self, session, options, key).await
     }
 }
 

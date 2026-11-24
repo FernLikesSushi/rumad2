@@ -46,6 +46,49 @@ impl RumadScreen for SearchScreen {
     }
 }
 
+impl SearchScreen {
+    /// `HorarioCurso`: searches a course code ("QUIM3001L") or just a
+    /// subject ("QUIM"). Lands on `CourseResults`, or on `HorarioSeccion`
+    /// for a course with several sections.
+    /// If course is just the course prefix, it lists all courses with the prefix
+    ///
+    pub async fn search_course(
+        &self,
+        session: &mut TuiSession,
+        course_query: &str,
+    ) -> anyhow::Result<()> {
+        self.require(SearchKind::HorarioCurso)?;
+
+        self.line(session, course_query).await?;
+        self.continue_screen(session).await?;
+        Ok(())
+    }
+
+    /// `HorarioSeccion`: narrows a multi-section course down to `section`
+    /// ("001"). Lands on `CourseResults`.
+    pub async fn search_section(
+        &self,
+        session: &mut TuiSession,
+        course: &str,
+        section: &str,
+    ) -> anyhow::Result<()> {
+        self.require(SearchKind::HorarioSeccion)?;
+        self.line(session, course).await?;
+        self.line(session, section).await?;
+        Ok(())
+    }
+
+    fn require(&self, kind: SearchKind) -> anyhow::Result<()> {
+        if self.search != kind {
+            anyhow::bail!(
+                "expected the {kind:?} prompt, but this is {:?}",
+                self.search
+            );
+        }
+        Ok(())
+    }
+}
+
 /// "C u r s o  (Ej." is unique to that search prompt -- the results
 /// screen (`CourseResultsScreen`) shows "C u r s o:" with a colon and no
 /// "(Ej." hint instead (see `course_results::course_header_pattern`).

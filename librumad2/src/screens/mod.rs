@@ -98,10 +98,10 @@ pub use curriculum::{
     CourseStatus, CurriculumCourse, CurriculumPage, CurriculumScreen, CurriculumSummary, PendingCourse,
     SummaryCredits, SummaryIndex, SummaryIndices,
 };
-pub use interact::RumadScreen;
+pub use interact::{RumadScreen, Screen};
 pub use login::{LoginField, LoginScreen};
 pub use matricula::{MatriculaMode, MatriculaScreen, ScheduleCourse};
-pub use menu::{MenuKind, MenuScreen};
+pub use menu::{MenuKind, MenuScreen, Term};
 pub use search::{SearchKind, SearchScreen};
 pub use weekly_schedule::{ScheduleRow, WeeklyScheduleScreen};
 
@@ -201,6 +201,34 @@ impl TuiScreen {
             TuiScreen::Disconnected => None,
         }
     }
+}
+
+/// Implements [`Screen`] for each struct that a `TuiScreen` variant wraps.
+macro_rules! impl_screen {
+    ($($ty:ident => $variant:ident),* $(,)?) => {$(
+        impl Screen for $ty {
+            const NAME: &'static str = stringify!($variant);
+
+            fn from_screen(screen: &TuiScreen) -> Option<&Self> {
+                match screen {
+                    TuiScreen::$variant(s) => Some(s),
+                    _ => None,
+                }
+            }
+        }
+    )*};
+}
+
+impl_screen! {
+    MenuScreen => Menu,
+    LoginScreen => Login,
+    MatriculaScreen => Matricula,
+    CourseResultsScreen => CourseResults,
+    ConfirmedScheduleScreen => ConfirmedSchedule,
+    WeeklyScheduleScreen => WeeklySchedule,
+    SearchScreen => Search,
+    CurriculumScreen => Curriculum,
+    UnknownScreen => Unknown,
 }
 
 /// A message shown *alongside* whatever `TuiScreen` is currently

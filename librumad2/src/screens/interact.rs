@@ -29,7 +29,34 @@
 
 use async_trait::async_trait;
 
+use super::{MenuOption, TuiScreen};
 use crate::ssh::session::TuiSession;
+
+/// A screen struct that can be picked out of a [`TuiScreen`] by type, so
+/// callers can reach its own intent-level methods (`LoginScreen::login`,
+/// `MatriculaScreen::start_add`, ...). `Puppet::act` is the main user:
+/// it checks the current screen is this type before running one of them.
+pub trait Screen: RumadScreen + Sized {
+    /// The `TuiScreen` variant's name, for error messages.
+    const NAME: &'static str;
+
+    fn from_screen(screen: &TuiScreen) -> Option<&Self>;
+}
+
+/// Selects `key` only if it's one of `options`, so an intent-level method
+/// fails clearly instead of sending a keystroke the screen doesn't offer.
+pub(super) async fn select_listed(
+    screen: &(impl RumadScreen + ?Sized),
+    session: &mut TuiSession,
+    options: &[MenuOption],
+    key: &str,
+) -> anyhow::Result<()> {
+    if !options.iter().any(|o| o.key.eq_ignore_ascii_case(key)) {
+        let listed: Vec<_> = options.iter().map(|o| format!("{}={}", o.key, o.label)).collect();
+        anyhow::bail!("option {key:?} isn't on this screen (has {})", listed.join(", "));
+    }
+    screen.select(session, key).await
+}
 
 /// Screens with either or both of: picking a numbered/lettered option by
 /// a single keystroke, or submitting a terminated line of free text.
