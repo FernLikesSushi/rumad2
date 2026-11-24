@@ -16,7 +16,12 @@ export type MatriculaMode =
   | { kind: "Actions"; options: MenuOption[] }
   | { kind: "Bajas" }
   | { kind: "Altas" }
-  | { kind: "Cambio" };
+  | { kind: "Cambio" }
+  // The section step after a course code: pick an open one (a Select, no Enter).
+  | { kind: "Section"; course: string; sections: PanelSection[] };
+// Mirrors Rust's `PanelSection`. `open` is always true until the remote's
+// closed marker is known.
+export type PanelSection = { section: string; open: boolean };
 
 export type Meeting = { day: number; startMinutes: number; endMinutes: number };
 
@@ -84,6 +89,9 @@ export type TuiScreen =
   | { kind: "Curriculum"; page: CurriculumPage; options: MenuOption[] }
   | { kind: "Disconnected" }
   | { kind: "Unknown"; raw: string; options: MenuOption[] };
+
+// One `TuiScreen` variant by kind, e.g. `ScreenOf<"Matricula">`.
+export type ScreenOf<K extends TuiScreen["kind"]> = Extract<TuiScreen, { kind: K }>;
 
 // Mirrors Rust's `Dialog` -- a message shown *alongside* whatever
 // `TuiScreen` is currently rendering, never a screen replacement itself.
@@ -153,6 +161,9 @@ export type Result = { ok: ClassifiedScreen } | { err: unknown } | { ended: true
 
 const [response, setResponse] = createSignal<Result | undefined>();
 
+// True while a puppet script drives the session; blocks manual input.
+export const [scripting, setScripting] = createSignal(false);
+
 // Never disposed on purpose: app-lifetime state.
 // Newest classified screen by `seq`: errors and stale late arrivals keep the previous one.
 const current = createRoot(() =>
@@ -166,10 +177,7 @@ const current = createRoot(() =>
 // (driving `busy`) until the command settles and its result commits.
 const run = action(function* (cmd: Action) {
   affects(response);
-  const result: Result = yield runAction(cmd).then(
-    (ok): Result => (ok ? { ok } : { ended: true }),
-    (err): Result => ({ err }),
-  );
+  const result: Result = yield runAction(cmd);
   if ("err" in result) hapticNotify("error");
   else if (cmd.cmd === "login" && "ok" in result && result.ok.screen.kind !== "Login") hapticNotify("success");
   setResponse(result);
@@ -200,11 +208,10 @@ export const canContinue = () => current()?.canContinue ?? false;
 // until it redraws (`screen-changed` clears it). Notices waiting on Enter don't,
 // so the user can answer them (the backend sets `canContinue` for that).
 export const dialogBlocking = () => {
-  const d = current()?.dialog;
-  
-  return d != null && !(d.kind === "Notice" && d.inputRequired);
+  const s = current();
+  return s !== undefined && blocking(s);
 };
-export const busy = () => isPending(() => response()) || dialogBlocking();
+export const busy = () => isPending(() => response()) || dialogBlocking() || scripting();
 // Derived from `screen`, which `screen-changed` keeps in sync with the
 // backend's real channel state (see `handle_scene_change` in commands/exec.rs).
 export const connected = () => {
@@ -252,9 +259,41 @@ export function login(idNumber: string, accessCode: string, ssnLast4: string, bi
   }
 }
 
+// Shows a script's command result in the session view, as if the user had
+// sent it (`data/puppet.ts` runs its commands itself, outside `run`).
+export function showResult(result: Result) {
+  setResponse(result);
+}
+
 // Just the backend call -- navigating back to "/" afterward is the
 // caller's job (`TuiSession.tsx` has the router context this doesn't).
 export async function disconnect() {
   haptic();
-  await runAction({ cmd: "disconnect", args: {} });
+  const result = await runAction({ cmd: "disconnect", args: {} });
+  if ("err" in result) throw result.err;
 }
+
+// --- for scripts (`data/puppet.ts`, `data/screens/`) ---------------------
+
+// The remote answered and said no (a rejection notice, wrong credentials).
+// Retrying the same input won't help.
+export class RejectedError extends Error {}
+
+// The connection or the remote misbehaved (closed, timed out). Worth
+// reconnecting and trying again.
+export class TransientError extends Error {}
+
+// Notices that hold input until they clear on their own, and processing.
+export function blocking(s: ClassifiedScreen): boolean {
+  const d = s.dialog;
+  return d !== null && !(d.kind === "Notice" && d.inputRequired);
+}
+
+// Narrows `s` to screen kind `K`, or fails naming what was expected.
+export function expectScreen<K extends TuiScreen["kind"]>(s: ClassifiedScreen, kind: K, what: string = kind): ScreenOf<K> {
+  if (s.screen.kind !== kind) throw new TransientError(`expected ${what}, got ${s.screen.kind}`);
+  return s.screen as ScreenOf<K>;
+}
+
+// The text of a notice on `s`, if any.
+export const noticeOf = (s: ClassifiedScreen) => (s.dialog?.kind === "Notice" ? s.dialog.message : undefined);

@@ -1,4 +1,4 @@
-import { createSignal, For } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { t } from "../i18n";
 import { LogIn } from "@lucide/solid";
 
@@ -38,10 +38,13 @@ function formatIdNumber(raw: string): string {
 }
 
 /** The login form -- see `textFields` above for why its fields are
- * hardcoded rather than scraped from the backend. */
+ * hardcoded rather than scraped from the backend. Also embedded in
+ * `EnrollDialog` to save these details (`submitLabel`, `hideTitle`). */
 export function LoginScreen(props: {
   login: (idNumber: string, accessCode: string, ssnLast4: string, birthDate: string) => void;
   busy: boolean;
+  submitLabel?: string;
+  hideTitle?: boolean;
 }) {
   const [values, setValues] = createSignal<Record<string, string>>({});
   const [idNumber, setIdNumber] = createSignal("");
@@ -66,7 +69,9 @@ export function LoginScreen(props: {
 
   return (
     <>
-      <h2>{t().authTitle}</h2>
+      <Show when={!props.hideTitle}>
+        <h2>{t().authTitle}</h2>
+      </Show>
       <div class="flex flex-col items-center">
         <form
           class="flex flex-col md:grid md:grid-cols-2 gap-2.5 max-w-lg md:max-w-2xl items-center md:items-stretch text-center"
@@ -131,7 +136,7 @@ export function LoginScreen(props: {
           </div>
           <div class="flex justify-center md:col-span-2">
             <button type="submit" class="btn btn-outline btn-primary gap-2" disabled={props.busy}>
-              {t().login}
+              {props.submitLabel ?? t().login}
               <LogIn />
             </button>
           </div>

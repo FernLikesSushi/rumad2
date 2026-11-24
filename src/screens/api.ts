@@ -1,15 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Action, ClassifiedScreen, Send, TuiScreen } from "../data/tui";
+import type { Action, ClassifiedScreen, Result, Send, TuiScreen } from "../data/tui";
 
-// The resource's fetcher: `null` means "session ended",
-// anything else is whatever the invoked command
-// resolved to.
-export async function runAction(action: Action): Promise<ClassifiedScreen | null> {
-  if (action.cmd === "disconnect") {
-    await invoke("disconnect");
-    return null;
-  }
-  return invoke<ClassifiedScreen>(action.cmd, action.args);
+// Runs one backend command and settles it as a value, never a throw:
+// `{ok}` with the screen it led to, `{ended}` after `disconnect`, or `{err}`.
+export function runAction(action: Action): Promise<Result> {
+  const invoked =
+    action.cmd === "disconnect"
+      ? invoke("disconnect").then(() => null)
+      : invoke<ClassifiedScreen>(action.cmd, action.args);
+  return invoked.then(
+    (ok): Result => (ok ? { ok } : { ended: true }),
+    (err): Result => ({ err }),
+  );
 }
 
 // Shared prop shape for every screen component that renders a specific

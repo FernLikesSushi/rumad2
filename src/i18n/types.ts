@@ -115,6 +115,10 @@ export interface Messages {
   // carries no data either -- see that variant's Rust doc comment.
   processingTitle: string;
   matriculaTitle: string;
+  // Matricula's section step, above the open sections to pick from.
+  matriculaSectionPrompt: (course: string) => string;
+  // Badge on a section the remote lists but won't accept.
+  sectionClosed: string;
   matriculaColumns: {
     course: string;
     section: string;
@@ -192,6 +196,31 @@ export interface Messages {
     cancel: string;
     duplicateError: string;
     timeError: string;
+  };
+  // `ClassPreview`'s "enroll all" button and `EnrollDialog`: runs every
+  // course in the profile through Matricula's add flow (`data/matricula.ts`).
+  enrollAll: string;
+  enrollDialog: {
+    title: string;
+    term: string;
+    terms: { FirstSemester: string; SecondSemester: string; FirstSummer: string; SecondSummer: string };
+    // The student's own Login details, kept in memory for scripted runs.
+    credentials: string;
+    credentialsSaved: string;
+    credentialsMissing: string;
+    credentialsRejected: string;
+    changeCredentials: string;
+    forgetCredentials: string;
+    saveCredentials: string;
+    start: string;
+    stop: string;
+    close: string;
+    attempt: (attempt: number, max: number) => string;
+    retrying: (reason: string) => string;
+    done: string;
+    cancelled: string;
+    failed: (reason: string) => string;
+    status: { pending: string; running: string; done: string; skipped: string; failed: string };
   };
   newProfileDialog: {
     title: string;

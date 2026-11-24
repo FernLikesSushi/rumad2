@@ -100,7 +100,7 @@ pub use curriculum::{
 };
 pub use interact::{RumadScreen, Screen};
 pub use login::{LoginField, LoginScreen};
-pub use matricula::{MatriculaMode, MatriculaScreen, ScheduleCourse};
+pub use matricula::{MatriculaMode, MatriculaScreen, PanelSection, ScheduleCourse};
 pub use menu::{MenuKind, MenuScreen, Term};
 pub use search::{SearchKind, SearchScreen};
 pub use weekly_schedule::{ScheduleRow, WeeklyScheduleScreen};
@@ -381,7 +381,9 @@ fn classify_screen(raw: &str) -> TuiScreen {
 
     if raw.contains("M A T R I C U L A") {
         let courses = matricula::scrape_courses(raw);
-        let mode = if raw.contains("[Bajas]") {
+        let mode = if let Some(section) = matricula::scrape_section_prompt(raw) {
+            section
+        } else if raw.contains("[Bajas]") {
             MatriculaMode::Bajas
         } else if raw.contains("[Altas]") {
             MatriculaMode::Altas

@@ -40,6 +40,23 @@ pub enum MatriculaMode {
     /// Same prompt shape again (tagged `[Cambio]`) -- a section change is
     /// in progress.
     Cambio,
+    /// An add's/remove/change second step, after the course code: "Seccion seleccionada,
+    /// (PF3=(8)Secciones Disponibles  CAN=Regresar)", with a side panel
+    /// listing the course's sections (`alta_seccion.txt`). Picking one
+    /// is a `select` of the section number. On success the remote shows a
+    /// "transaccion procesada" notice; on failure it returns here or leaves
+    /// the add.
+    Section { course: String, sections: Vec<PanelSection> },
+}
+
+/// One section listed in the `Section` prompt's side panel.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PanelSection {
+    pub section: String,
+    /// Whether it can be picked. Always `true` for now: how the panel marks a
+    /// full or closed section hasn't been seen yet, so `scrape_section_prompt`
+    /// is the one place to teach once it is.
+    pub open: bool,
 }
 
 /// The student's course schedule, e.g. rows like "1.  INSO 4101      080
@@ -58,13 +75,24 @@ impl RumadScreen for MatriculaScreen {
     /// comment for why that still counts as a real exit destination, not
     /// a bail). `Bajas`/`Altas`/`Cambio` have no such listed option --
     /// they exit via the free-text "FIN" instead.
+    ///
+    /// `Section` has no confirmed exit: its footer offers "CAN=Regresar",
+    /// but which keystroke CAN is hasn't been recorded, and "FIN" or "S"
+    /// would be typed into the section field.
     async fn exit(&self, session: &mut TuiSession) -> anyhow::Result<()> {
         match self.mode {
             MatriculaMode::Actions { .. } => self.select(session, "S").await,
             MatriculaMode::Bajas | MatriculaMode::Altas | MatriculaMode::Cambio => {
                 self.line(session, "FIN").await
             }
+            MatriculaMode::Section { .. } => {
+                anyhow::bail!("the section prompt's exit (CAN) isn't confirmed live")
+            }
         }
+    }
+
+    fn can_exit(&self) -> bool {
+        !matches!(self.mode, MatriculaMode::Section { .. })
     }
 }
 
@@ -73,10 +101,9 @@ impl RumadScreen for MatriculaScreen {
 /// `[Cambio]` course prompt that follows. Leaving either is `exit()`
 /// (`S`, or "FIN" on the course prompt).
 ///
-/// There's deliberately no single `add_course(code, section)` yet: after
-/// the course code, an add asks for a section ("Seccion seleccionada, ..."
-/// in `alta_seccion.txt`), and how that field takes input isn't recorded.
-/// This acts on a real student's enrollment, so it shouldn't be guessed.
+/// A transaction is `start_add`/`start_drop`/`start_change`, then
+/// `enter_course(code)`, then `choose_section` if the `Section` prompt
+/// follows. Success shows a "transaccion procesada" notice.
 impl MatriculaScreen {
     /// `Actions` -> the `[Altas]` course prompt.
     pub async fn start_add(&self, session: &mut TuiSession) -> anyhow::Result<()> {
@@ -93,10 +120,26 @@ impl MatriculaScreen {
         self.select_action(session, "C").await
     }
 
+    /// On the `Section` prompt: picks one of the listed open sections, e.g. "096".
+    pub async fn choose_section(&self, session: &mut TuiSession, section: &str) -> anyhow::Result<()> {
+        let MatriculaMode::Section { sections, .. } = &self.mode else {
+            anyhow::bail!("not on the section prompt; enter_course first");
+        };
+        match sections.iter().find(|s| s.section == section) {
+            Some(s) if s.open => {}
+            Some(_) => anyhow::bail!("section {section:?} is closed"),
+            None => {
+                let listed: Vec<_> = sections.iter().map(|s| s.section.as_str()).collect();
+                anyhow::bail!("section {section:?} isn't listed (listed: {})", listed.join(", "));
+            }
+        }
+        self.select(session, section).await
+    }
+
     /// On the `[Altas]`/`[Bajas]`/`[Cambio]` prompt ("Abreviatura y numero
     /// de curso o FIN"): submits the course code, e.g. "FILO3001".
     pub async fn enter_course(&self, session: &mut TuiSession, course: &str) -> anyhow::Result<()> {
-        if matches!(self.mode, MatriculaMode::Actions { .. }) {
+        if matches!(self.mode, MatriculaMode::Actions { .. } | MatriculaMode::Section { .. }) {
             anyhow::bail!("not on a course prompt; call start_add/start_drop/start_change first");
         }
         if course.trim().eq_ignore_ascii_case("FIN") {
@@ -126,6 +169,30 @@ fn course_pattern() -> &'static Regex {
         Regex::new(r"(?m)^\s*(\d{1,2})\.\s+([A-Z]{2,4}\s+\d{3,4})\s+(\d{2,3})\s+(\d{1,2})\s+(\S+)")
             .unwrap()
     })
+}
+
+/// The `Section` prompt, if `raw` shows one: the course from the side
+/// panel's "SECCIONES DISPONIBLES CURSO: FILO 3001" header, and the section
+/// numbers listed in that panel's column below it.
+pub(super) fn scrape_section_prompt(raw: &str) -> Option<MatriculaMode> {
+    const HEADER: &str = "SECCIONES DISPONIBLES CURSO:";
+    if !raw.contains("Seccion seleccionada") {
+        return None;
+    }
+    let lines: Vec<&str> = raw.lines().collect();
+    let Some((row, column)) = lines.iter().enumerate().find_map(|(i, l)| l.find(HEADER).map(|c| (i, c))) else {
+        return Some(MatriculaMode::Section { course: String::new(), sections: Vec::new() });
+    };
+    let course = lines[row][column + HEADER.len()..].split_whitespace().collect::<Vec<_>>().join(" ");
+    let sections = lines[row + 1..]
+        .iter()
+        .map(|l| l.get(column..).unwrap_or("").trim())
+        .take_while(|panel| !panel.is_empty())
+        .flat_map(str::split_whitespace)
+        .filter(|s| s.len() >= 3 && s.chars().all(|c| c.is_ascii_alphanumeric()))
+        .map(|section| PanelSection { section: section.to_string(), open: true })
+        .collect();
+    Some(MatriculaMode::Section { course, sections })
 }
 
 pub(super) fn scrape_courses(raw: &str) -> Vec<ScheduleCourse> {
@@ -231,6 +298,27 @@ mod tests {
         };
         assert_eq!(courses.len(), 4);
         assert_eq!(mode, MatriculaMode::Cambio);
+    }
+
+    #[test]
+    fn classifies_the_add_section_prompt() {
+        let TuiScreen::Matricula(MatriculaScreen { mode, .. }) = classify(ALTA_SECCION).screen else {
+            panic!("expected Matricula");
+        };
+        assert_eq!(
+            mode,
+            MatriculaMode::Section {
+                course: "FILO 3001".into(),
+                sections: vec![PanelSection { section: "096".into(), open: true }],
+            }
+        );
+    }
+
+    #[test]
+    fn other_modes_are_not_the_section_prompt() {
+        for raw in [SELECT, ALTA, BAJAS, CAMBIOS] {
+            assert_eq!(scrape_section_prompt(raw), None);
+        }
     }
 
     #[test]

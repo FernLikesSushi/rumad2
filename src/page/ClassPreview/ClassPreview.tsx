@@ -2,6 +2,9 @@ import { createSignal, For, Show } from "solid-js";
 import { Header } from "../../components/Header";
 import { NewProfileDialog } from "./NewProfileDialog";
 import { CustomSectionDialog } from "./CustomSectionDialog";
+import { EnrollDialog } from "./EnrollDialog";
+import { createPuppet } from "../../data/puppet";
+import { TransactionRunner } from "../../data/transactions";
 import { ClassProfileTable } from "./ClassProfileTable";
 import { WeekCalendar } from "../../components/WeekCalendar";
 import {
@@ -15,7 +18,7 @@ import {
 } from "../../data/classEditor";
 import { t } from "../../i18n";
 import { exportProfileToFile, importProfileFromFile } from "../../data/profileFile";
-import { Calendar, Download, ListPlus, Plus, Table, Upload } from "@lucide/solid";
+import { Calendar, Download, GraduationCap, ListPlus, Plus, Table, Upload } from "@lucide/solid";
 
 type View = "table" | "calendar";
 
@@ -23,6 +26,9 @@ export function ClassPreview() {
   const [isCreating, setIsCreating] = createSignal(false);
   const [view, setView] = createSignal<View>("table");
   const [isAddingSection, setIsAddingSection] = createSignal(false);
+  const [isEnrolling, setIsEnrolling] = createSignal(false);
+  // Owned by this page: its progress outlasts the dialog closing.
+  const runner = new TransactionRunner(createPuppet());
 
   function createProfile(name: string) {
     saveClassProfile(name, { courses: [] });
@@ -110,6 +116,10 @@ export function ClassPreview() {
                   <ListPlus class="size-4" />
                   {t().customSectionDialog.title}
                 </button>
+                <button class="btn btn-primary" disabled={profile().courses.length === 0} onClick={() => setIsEnrolling(true)}>
+                  <GraduationCap class="size-4" />
+                  {t().enrollAll}
+                </button>
               </div>
 
               {/* Table or calendar */}
@@ -142,6 +152,12 @@ export function ClassPreview() {
         existingNames={Object.keys(classEditorState().profiles)}
         onCreate={createProfile}
         onClose={() => setIsCreating(false)}
+      />
+      <EnrollDialog
+        open={isEnrolling() && selectedProfile() !== null}
+        courses={selectedProfile()?.courses ?? []}
+        runner={runner}
+        onClose={() => setIsEnrolling(false)}
       />
       <CustomSectionDialog
         open={isAddingSection() && selectedProfile() !== null}

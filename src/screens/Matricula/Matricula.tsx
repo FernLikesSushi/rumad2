@@ -1,4 +1,4 @@
-import { createMemo, createSignal, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { t, localizeButton } from "../../i18n";
 import { OptionButtons } from "../../components/OptionButtons";
 import { MatriculaCourseTable } from "./MatriculaCourseTable";
@@ -16,7 +16,15 @@ export function MatriculaScreen(props: TuiScreenComponentProps<"Matricula">) {
 
   // Only "Actions" carries `options` -- stays a real array outside it so
   // the keyboard listener below always has something to check against.
-  const options = createMemo(() => (props.screen.mode.kind === "Actions" ? props.screen.mode.options : []));
+  // Section's open sections are chosen the same way, by their number.
+  const options = createMemo(() => {
+    const mode = props.screen.mode;
+    if (mode.kind === "Actions") return mode.options;
+    if (mode.kind === "Section") {
+      return mode.sections.filter((s) => s.open).map((s) => ({ key: s.section, label: s.section }));
+    }
+    return [];
+  });
 
   createKeyboardListener((key) => {
     if (options().some((option) => option.key === key)) {
@@ -46,6 +54,31 @@ export function MatriculaScreen(props: TuiScreenComponentProps<"Matricula">) {
 
       <Show when={props.screen.mode.kind === "Actions"}>
         <OptionButtons options={localizedActions()} busy={props.busy} onChoose={choose} menu="Matricula" hideKey />
+      </Show>
+
+      <Show when={props.screen.mode.kind === "Section" && props.screen.mode}>
+        {(mode) => (
+          <>
+            <p class="text-center">{t().matriculaSectionPrompt(mode().course)}</p>
+            {/* Every listed section shows; closed ones are marked and can't be picked. */}
+            <div class="flex flex-wrap justify-center gap-2">
+              <For each={mode().sections}>
+                {(s) => (
+                  <button
+                    class={["btn", { "btn-outline btn-primary": s.open }]}
+                    disabled={props.busy || !s.open}
+                    onClick={() => choose(s.section)}
+                  >
+                    {s.section}
+                    <Show when={!s.open}>
+                      <span class="badge badge-error badge-sm">{t().sectionClosed}</span>
+                    </Show>
+                  </button>
+                )}
+              </For>
+            </div>
+          </>
+        )}
       </Show>
 
       <Show when={FREE_TEXT_MODES.has(props.screen.mode.kind)}>
