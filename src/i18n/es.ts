@@ -86,8 +86,8 @@ const es: Messages = {
   },
   horarioMatriculaTitle: "HORARIO DE MATRICULA",
   searchHints: {
-    HorarioCurso: "Curso (Ej. QUIM3001L) - Puede indicar solo MATERIA",
-    HorarioSeccion: "Sección (Ej. 001#)",
+    HorarioCurso: "Curso (Ej. QUIM3001L) - puede indicar solo la materia (QUIM) para ver todos sus cursos",
+    HorarioSeccion: "Sección (Ej. 001#) - déjelo en blanco para ver todas las secciones",
   },
   processingTitle: "Programa en Proceso",
   matriculaTitle: "M A T R I C U L A",
@@ -164,6 +164,19 @@ const es: Messages = {
     timeError: "La hora de fin debe ser después de la hora de inicio.",
   },
   enrollAll: "Matricular todo",
+  launcher: {
+    title: "¿Qué quieres hacer?",
+    term: "Semestre",
+    flows: {
+      curriculum: { label: "Currículo", description: "Tu evaluación de currículo" },
+      registration: { label: "Matrícula", description: "Los cursos en que estás matriculado" },
+      courseSearch: { label: "Buscar cursos", description: "Secciones disponibles de un curso" },
+      matriculate: { label: "Matricularme", description: "Añadir, dar de baja o cambiar secciones" },
+    },
+    advanced: "Modo avanzado",
+    advancedDescription: "Navega el sistema pantalla por pantalla",
+    home: "Inicio",
+  },
   enrollDialog: {
     title: "Matricular perfil",
     term: "Semestre",

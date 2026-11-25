@@ -6,7 +6,7 @@ import type { Puppet } from "../puppet";
 // acts on (from `p.current("Menu")`), checks it's the right kind, and returns
 // the settled screen it leads to.
 
-type Menu = ScreenOf<"Menu">;
+export type Menu = ScreenOf<"Menu">;
 
 // An academic term, as offered by `SelectPeriod` and `HorarioSemester`. The
 // two prompts number them differently, so callers name the term and
@@ -42,6 +42,35 @@ export function choose(p: Puppet, menu: Menu, label: string): Promise<Classified
 export function openRegistration(p: Puppet, menu: Menu) {
   require(menu, "MainMenu");
   return choose(p, menu, "Seleccion de Secciones");
+}
+
+// MainMenu -> MenuDespliegue ("Ver otra informacion"): option 5, as
+// `MenuScreen::open_more_info` (confirmed live).
+export function openMoreInfo(p: Puppet, menu: Menu) {
+  require(menu, "MainMenu");
+  if (!menu.options.some((o) => o.key === "5")) throw new TransientError("MainMenu has no option 5");
+  return p.select("5");
+}
+
+// MenuDespliegue -> the paged Curriculum evaluation (Login first, if asked).
+export function openCurriculum(p: Puppet, menu: Menu) {
+  require(menu, "MenuDespliegue");
+  return choose(p, menu, "Curriculo");
+}
+
+// MenuDespliegue -> HorarioSemester, the first step of the course search.
+export function openCourseSearch(p: Puppet, menu: Menu) {
+  require(menu, "MenuDespliegue");
+  return choose(p, menu, "Horario de cursos disponibles");
+}
+
+// MenuDespliegue -> "Matricula", the read-only view of the student's
+// registration. Matched exactly: "matricula" is in several other labels.
+export function openRegistrationInfo(p: Puppet, menu: Menu) {
+  require(menu, "MenuDespliegue");
+  const option = menu.options.find((o) => o.label.trim().toLowerCase() === "matricula");
+  if (!option) throw new TransientError(`no ${menu.menu} option labeled "Matricula"`);
+  return p.select(option.key);
 }
 
 // SelectPeriod (then Login) or HorarioSemester (then the course search).

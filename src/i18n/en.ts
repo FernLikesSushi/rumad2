@@ -114,8 +114,8 @@ const en: Messages = {
   },
   horarioMatriculaTitle: "Enrollment Schedule",
   searchHints: {
-    HorarioCurso: "Course (e.g. QUIM3001L) - you may enter just the subject",
-    HorarioSeccion: "Section (e.g. 001#)",
+    HorarioCurso: "Course (e.g. QUIM3001L) - you may enter just the subject (QUIM) to see all courses in that subject",
+    HorarioSeccion: "Section (e.g. 001#) Leave blank to see all sections",
   },
   processingTitle: "Still processing...",
   matriculaTitle: "E N R O L L M E N T",
@@ -192,6 +192,19 @@ const en: Messages = {
     timeError: "End time must be after start time.",
   },
   enrollAll: "Enroll all",
+  launcher: {
+    title: "What do you want to do?",
+    term: "Term",
+    flows: {
+      curriculum: { label: "Curriculum", description: "Your curriculum evaluation" },
+      registration: { label: "Registration", description: "The courses you're registered in" },
+      courseSearch: { label: "Course search", description: "Open sections of a course" },
+      matriculate: { label: "Matriculate", description: "Add, drop or change sections" },
+    },
+    advanced: "Advanced mode",
+    advancedDescription: "Browse the system screen by screen",
+    home: "Home",
+  },
   enrollDialog: {
     title: "Enroll profile",
     term: "Term",

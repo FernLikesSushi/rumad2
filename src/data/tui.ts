@@ -164,6 +164,9 @@ const [response, setResponse] = createSignal<Result | undefined>();
 // True while a puppet script drives the session; blocks manual input.
 export const [scripting, setScripting] = createSignal(false);
 
+// True while `disconnect` is waiting on the backend.
+const [disconnecting, setDisconnecting] = createSignal(false);
+
 // Never disposed on purpose: app-lifetime state.
 // Newest classified screen by `seq`: errors and stale late arrivals keep the previous one.
 const current = createRoot(() =>
@@ -211,7 +214,7 @@ export const dialogBlocking = () => {
   const s = current();
   return s !== undefined && blocking(s);
 };
-export const busy = () => isPending(() => response()) || dialogBlocking() || scripting();
+export const busy = () => isPending(() => response()) || dialogBlocking() || scripting() || disconnecting();
 // Derived from `screen`, which `screen-changed` keeps in sync with the
 // backend's real channel state (see `handle_scene_change` in commands/exec.rs).
 export const connected = () => {
@@ -267,10 +270,18 @@ export function showResult(result: Result) {
 
 // Just the backend call -- navigating back to "/" afterward is the
 // caller's job (`TuiSession.tsx` has the router context this doesn't).
+// Not gated on `busy`, so a stuck command or script can still be left, but
+// it sets `busy` itself while it runs.
 export async function disconnect() {
+  if (disconnecting()) return;
   haptic();
-  const result = await runAction({ cmd: "disconnect", args: {} });
-  if ("err" in result) throw result.err;
+  setDisconnecting(true);
+  try {
+    const result = await runAction({ cmd: "disconnect", args: {} });
+    if ("err" in result) throw result.err;
+  } finally {
+    setDisconnecting(false);
+  }
 }
 
 // --- for scripts (`data/puppet.ts`, `data/screens/`) ---------------------

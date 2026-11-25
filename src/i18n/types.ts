@@ -200,6 +200,21 @@ export interface Messages {
   // `ClassPreview`'s "enroll all" button and `EnrollDialog`: runs every
   // course in the profile through Matricula's add flow (`data/matricula.ts`).
   enrollAll: string;
+  // `SessionLauncher.tsx`: the shortcut buttons shown after connecting
+  // (`data/flows.ts`), plus the way into and back out of the full screen view.
+  launcher: {
+    title: string;
+    term: string;
+    flows: {
+      curriculum: { label: string; description: string };
+      registration: { label: string; description: string };
+      courseSearch: { label: string; description: string };
+      matriculate: { label: string; description: string };
+    };
+    advanced: string;
+    advancedDescription: string;
+    home: string;
+  };
   enrollDialog: {
     title: string;
     term: string;

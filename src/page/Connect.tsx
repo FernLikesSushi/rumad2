@@ -9,6 +9,7 @@ import { shuffledQuotes } from "../data/quotes";
 import { createKeyboardListener } from "../components/KeyboardListener";
 import { busy, connected, connect as connectSession } from "../data/tui";
 import { Footer } from "../components/Footer";
+import { setSessionView } from "../data/flows";
 
 const LOKI_CODE = "loki";
 const LOKI_TOAST_MS = 3000;
@@ -48,6 +49,8 @@ export function Connect() {
 
   function submit(e: Event) {
     e.preventDefault();
+    // A fresh session starts on the launcher.
+    setSessionView("launcher");
     connectSession(loadUsername(), password());
   }
 
