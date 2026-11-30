@@ -1,16 +1,18 @@
 name: Flutter packaging
 
-# Branch, pull request and manual runs upload workflow artifacts. Releases are
-# made on Codeberg; its push-mirror brings the `v*` tag here, which creates a
-# GitHub Release (copying the Codeberg release's title and notes), attaches the
+# Pull request and manual runs upload workflow artifacts. Releases are made on
+# Codeberg; its push-mirror brings the `v*` tag here, which creates a GitHub
+# Release (copying the Codeberg release's title and notes), attaches the
 # packages, publishes it, then uploads the same files to the Codeberg release.
+#
+# Push runs are tag-only: the mirror also pushes `main` when a release tag is
+# created, which used to start a second, duplicate packaging run.
 #
 # Optional repo config: secret CODEBERG_TOKEN (repository write scope; without
 # it the Codeberg upload is skipped) and variable CODEBERG_REPO ("owner/name").
 on:
   workflow_dispatch:
   push:
-    branches: [flutter, main]
     tags: ["v*"]
   pull_request:
     branches: [flutter, main]
@@ -42,6 +44,14 @@ jobs:
             package-args: ""
           - id: macos
             runner: macos-latest
+            platform: macos
+            targets: dmg
+            rust-target: ""
+            package-args: ""
+          # Flutter is phasing out Intel Macs (deprecated in 3.50). Remove this
+          # job when Flutter drops Intel host support; macos-latest is ARM64.
+          - id: macos-intel
+            runner: macos-15-intel
             platform: macos
             targets: dmg
             rust-target: ""
