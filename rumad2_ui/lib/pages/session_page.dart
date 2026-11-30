@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +19,6 @@ import '../components/screens/weekly_schedule_screen.dart';
 import '../components/spinner.dart';
 import '../l10n/l10n.dart';
 import '../provider/session.dart';
-import '../router/router.dart';
 import '../src/rust/api/mirror_types.dart';
 
 /// Fast replies never flash the spinner. Matches Solid's SPINNER_DELAY_MS.
@@ -28,7 +26,10 @@ const _spinnerDelay = Duration(milliseconds: 150);
 
 /// Flutter port of Solid's TuiSession: renders whatever the backend is
 /// currently showing, dispatches to the matching screen widget, and offers
-/// shared Continue / Leave / Home controls.
+/// the shared Continue control. Leaving is not a page pop here: the remote
+/// screen's exit and the session's logout both live in the app bar, and
+/// there is no way back to the launcher short of logging out and back in
+/// (see the router's one-shot launcher redirect).
 class SessionPage extends ConsumerWidget {
   const SessionPage({super.key});
 
@@ -37,14 +38,23 @@ class SessionPage extends ConsumerWidget {
     final l10n = context.l10n;
     final screens = ref.watch(rumadScreensProvider);
 
-    return Scaffold(
-      appBar: PageAppBar(title: l10n.sessionTitle, session: true),
-      body: SafeArea(
-        top: false,
-        child: screens.when(
-          loading: () => const Center(child: Spinner()),
-          error: (e, _) => Center(child: Text('$e')),
-          data: (screen) => _NoticeHost(screen: screen),
+    return PopScope(
+      // Back must not fall through to the launcher; the app bar's logout
+      // is the only way out of the session view.
+      canPop: false,
+      child: Scaffold(
+        appBar: PageAppBar(
+          title: l10n.sessionTitle,
+          session: true,
+          showScreenExit: true,
+        ),
+        body: SafeArea(
+          top: false,
+          child: screens.when(
+            loading: () => const Center(child: Spinner()),
+            error: (e, _) => Center(child: Text('$e')),
+            data: (screen) => _NoticeHost(screen: screen),
+          ),
         ),
       ),
     );
@@ -98,7 +108,7 @@ class _NoticeHostState extends ConsumerState<_NoticeHost> {
   Widget build(BuildContext context) => _ScreenView(screen: widget.screen);
 }
 
-/// Wraps the active screen with session progress and navigation controls.
+/// Wraps the active screen with session progress and the Continue control.
 class _ScreenView extends ConsumerWidget {
   const _ScreenView({required this.screen});
 
@@ -133,19 +143,6 @@ class _ScreenView extends ConsumerWidget {
             runSpacing: Spacing.sm,
 
             children: [
-              if (screen.canExit)
-                OutlinedButton.icon(
-                  icon: const Icon(LucideIcons.arrowLeft),
-                  label: Text(l10n.screenExit),
-                  onPressed: busy
-                      ? null
-                      : () => runSession(context, ref, (s) => s.exit()),
-                ),
-              TextButton.icon(
-                icon: const Icon(LucideIcons.house),
-                label: Text(l10n.launcherHome),
-                onPressed: busy ? null : () => context.go(Routes.simple),
-              ),
               if (screen.canContinue)
                 OutlinedButton.icon(
                   icon: const Icon(LucideIcons.stepForward),

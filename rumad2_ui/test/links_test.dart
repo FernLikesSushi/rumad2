@@ -66,8 +66,8 @@ void main() {
           builder: (_, _) => const Scaffold(body: RoomLink(room: 's 113')),
         ),
         GoRoute(
-          path: '${Routes.map}/:room',
-          builder: (_, state) => Text('map ${state.pathParameters['room']}'),
+          path: Routes.map,
+          builder: (_, state) => Text('map ${state.uri.queryParameters['room']}'),
         ),
       ],
     );

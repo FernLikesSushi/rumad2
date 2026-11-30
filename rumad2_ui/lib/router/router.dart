@@ -42,7 +42,9 @@ final List<_Tab> _tabs = [
           path: Routes.connect,
           builder: (context, state) => const ConnectPage(),
           // Nested so each page stacks on the one before it: Connect, then
-          // the launcher, then the session view. Back goes one step up.
+          // the launcher, then the session view. The session view opts out
+          // of popping (PopScope) and the launcher is one-shot, so nothing
+          // but logout navigates backwards here.
           routes: [
             GoRoute(
               path: 'simple',
@@ -111,7 +113,16 @@ GoRouter router(Ref ref) {
       final needsSession = state.matchedLocation.startsWith(Routes.simple);
       if (!needsSession) return null;
       final session = ref.read(rumadSessionProvider);
-      return session == null ? Routes.connect : null;
+      if (session == null) return Routes.connect;
+      // The launcher is a one-shot connect-time step: once a flow (or
+      // advanced mode) has been chosen, anything landing on /simple goes
+      // straight back to the session view. Logging out clears the flag,
+      // so connecting again shows the launcher once more.
+      if (state.matchedLocation == Routes.simple &&
+          ref.read(rumadSessionProvider.notifier).launcherSeen) {
+        return Routes.session;
+      }
+      return null;
     },
     routes: [
       StatefulShellRoute.indexedStack(

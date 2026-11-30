@@ -1,30 +1,122 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Flow;
+import 'package:riverpod/misc.dart' show Override;
 import 'package:rumad2_ui/components/side_rail.dart';
 import 'package:rumad2_ui/main.dart';
 import 'package:rumad2_ui/pages/class_profiles_page.dart';
-import 'package:rumad2_ui/pages/placeholder_page.dart';
+import 'package:rumad2_ui/pages/dev_screens_mocks.dart';
+import 'package:rumad2_ui/pages/map_page.dart';
 import 'package:rumad2_ui/pages/session_page.dart';
-import 'package:rumad2_ui/pages/simple_flow.dart';
 import 'package:rumad2_ui/components/settings_modal.dart';
 import 'package:rumad2_ui/provider/preferences.dart';
+import 'package:rumad2_ui/provider/session.dart';
+import 'package:rumad2_ui/src/rust/api/mirror_types.dart';
+import 'package:rumad2_ui/src/rust/api/session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 late SharedPreferencesWithCache prefs;
 
-Future<void> pumpApp(WidgetTester tester, Size size) async {
+Future<void> pumpApp(
+  WidgetTester tester,
+  Size size, {
+  List<Override> overrides = const [],
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs), ...overrides],
       child: const MyApp(),
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+/// A menu screen the fake session streams; `canExit` so the session view's
+/// app-bar exit control renders.
+final _menuScreen = ClassifiedScreen(
+  screen: TuiScreen_Menu(mockMenu),
+  canExit: true,
+  canContinue: false,
+);
+
+/// Session that never touches Rust or the network; every action is a no-op.
+class _FakeSession extends RumadSession {
+  @override
+  Future<void> close() async {}
+
+  @override
+  Future<void> continueScreen() async {}
+
+  @override
+  Future<void> exit() async {}
+
+  @override
+  Future<void> line({required String text}) async {}
+
+  @override
+  Future<void> login({required Credentials credentials}) async {}
+
+  @override
+  Future<void> refresh() async {}
+
+  @override
+  Future<void> runFlow({
+    required Flow flow,
+    required Term term,
+    Credentials? credentials,
+  }) async {}
+
+  @override
+  Future<List<OperationProgress>> runTransactions({
+    required List<Transaction> operations,
+    required Term term,
+    required Credentials credentials,
+  }) async => [];
+
+  @override
+  Stream<ClassifiedScreen> screens() => Stream.value(_menuScreen);
+
+  @override
+  Future<void> select({required String key}) async {}
+
+  @override
+  void dispose() {}
+
+  @override
+  bool get isDisposed => false;
+}
+
+class _FakeSessionNotifier extends RumadSessionNotifier {
+  final _session = _FakeSession();
+
+  @override
+  RumadSession? build() => null;
+
+  @override
+  Future<RumadSession> connect() async => state ??= _session;
+
+  @override
+  Stream<ClassifiedScreen> get screenStream => Stream.value(_menuScreen);
+}
+
+/// Like [pumpApp] but with a session that connects instantly.
+Future<void> pumpConnected(WidgetTester tester, Size size) => pumpApp(
+  tester,
+  size,
+  overrides: [rumadSessionProvider.overrideWith(() => _FakeSessionNotifier())],
+);
+
+/// Connect, then pick "advanced mode" on the launcher to reach the session
+/// view without running a flow.
+Future<void> openSessionView(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(OutlinedButton, 'Connect'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Advanced mode'));
   await tester.pumpAndSettle();
 }
 
@@ -45,20 +137,6 @@ Future<void> tapTab(WidgetTester tester, String label) async {
   );
   await tester.pumpAndSettle();
 }
-
-void expectPage(String title) => expect(
-  find.descendant(
-    of: find.byWidgetPredicate(
-      (w) =>
-          w is PlaceholderPage ||
-          w is ClassProfilesPage ||
-          w is SessionPage ||
-          w is SimpleFlowPage,
-    ),
-    matching: find.text(title),
-  ),
-  findsOneWidget,
-);
 
 void main() {
   setUp(() async {
@@ -90,20 +168,19 @@ void main() {
         expect(find.byType(SettingsModal), findsNothing);
       });
 
-      testWidgets('back button shows on Session and returns to Connect', (
+      testWidgets('the session flow has no back button at all', (
         tester,
       ) async {
-        await pumpApp(tester, size);
+        await pumpConnected(tester, size);
         expect(find.byType(BackButton), findsNothing);
 
         await tester.tap(find.widgetWithText(OutlinedButton, 'Connect'));
         await tester.pumpAndSettle();
-        expectPage('Session');
-        expect(find.byType(BackButton), findsOneWidget);
+        expect(find.byType(BackButton), findsNothing);
 
-        await tester.tap(find.byType(BackButton));
+        await tester.tap(find.text('Advanced mode'));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(OutlinedButton, 'Connect'), findsOneWidget);
+        expect(find.byType(SessionPage), findsOneWidget);
         expect(find.byType(BackButton), findsNothing);
 
         for (final tab in ['Class Profiles', 'Map']) {
@@ -112,68 +189,124 @@ void main() {
         }
       });
 
-      testWidgets('switches tabs and keeps each tab\'s location', (
+      testWidgets('logout replaces back and returns to Connect', (
         tester,
       ) async {
-        await pumpApp(tester, size);
+        await pumpConnected(tester, size);
+        expect(find.byTooltip('Log out'), findsNothing);
+
+        await openSessionView(tester);
+        expect(find.byTooltip('Log out'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Log out'));
+        await tester.pumpAndSettle();
         expect(find.widgetWithText(OutlinedButton, 'Connect'), findsOneWidget);
+        expect(find.byTooltip('Log out'), findsNothing);
+      });
+
+      testWidgets('the launcher is only shown right after connecting', (
+        tester,
+      ) async {
+        await pumpConnected(tester, size);
 
         await tester.tap(find.widgetWithText(OutlinedButton, 'Connect'));
         await tester.pumpAndSettle();
-        expectPage('Session');
+        expect(find.text('Advanced mode'), findsOneWidget);
+
+        await tester.tap(find.text('Advanced mode'));
+        await tester.pumpAndSettle();
+        expect(find.byType(SessionPage), findsOneWidget);
+
+        // Re-entering via Connect (no logout) bounces straight back to
+        // the session view; the launcher is gone for this session.
+        await tapTab(tester, 'Home');
+        expect(find.widgetWithText(OutlinedButton, 'Resume session'), findsOneWidget);
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Resume session'));
+        await tester.pumpAndSettle();
+        expect(find.byType(SessionPage), findsOneWidget);
+        expect(find.text('Advanced mode'), findsNothing);
+
+        // Logging out and connecting again shows the launcher once more.
+        await tester.tap(find.byTooltip('Log out'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Connect'));
+        await tester.pumpAndSettle();
+        expect(find.text('Advanced mode'), findsOneWidget);
+      });
+
+      testWidgets('switches tabs and keeps each tab\'s location', (
+        tester,
+      ) async {
+        await pumpConnected(tester, size);
+        await openSessionView(tester);
 
         await tapTab(tester, 'Map');
-        expectPage('Map');
+        expect(find.byType(MapPage), findsOneWidget);
 
         await tapTab(tester, 'Class Profiles');
-        expectPage('Class Profiles');
+        expect(find.byType(ClassProfilesPage), findsOneWidget);
 
-        // Coming back restores /session.
+        // Coming back restores /simple/session.
         await tapTab(tester, 'Home');
-        expectPage('Session');
+        expect(find.byType(SessionPage), findsOneWidget);
 
         // Re-tapping the current tab returns to its first page.
         await tapTab(tester, 'Home');
-        expect(find.widgetWithText(OutlinedButton, 'Connect'), findsOneWidget);
+        expect(
+          find.widgetWithText(OutlinedButton, 'Resume session'),
+          findsOneWidget,
+        );
       });
     });
   }
 
-  testWidgets('launcher shows the flows and advanced mode', (tester) async {
-    await pumpApp(tester, const Size(1200, 800));
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Connect'));
-    await tester.pumpAndSettle();
-    for (final label in [
-      'Curriculum',
-      'Registration',
-      'Course search',
-      'Matriculate',
-      'Advanced mode',
-    ]) {
-      expect(find.text(label), findsOneWidget);
-    }
-    expect(find.text('1st semester'), findsWidgets);
+  testWidgets('the connect page ends a still-live session', (tester) async {
+    await pumpConnected(tester, const Size(400, 800));
+    expect(find.byTooltip('Log out'), findsNothing); // not connected yet
 
-    await tester.tap(find.text('Advanced mode'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SessionPage), findsOneWidget);
+    await openSessionView(tester);
+    await tapTab(tester, 'Home'); // resets to Connect, session still alive
+    expect(find.widgetWithText(OutlinedButton, 'Resume session'), findsOneWidget);
+    expect(find.byTooltip('Log out'), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
 
-    // Back returns to the launcher, not Connect.
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(find.byType(SessionPage), findsNothing);
-    expect(find.text('Advanced mode'), findsOneWidget);
-  });
-
-  testWidgets('only session pages have a logout button', (tester) async {
-    await pumpApp(tester, const Size(400, 800));
-    expect(find.byTooltip('Log out'), findsNothing);
-
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Connect'));
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(OutlinedButton, 'Connect'), findsOneWidget);
+    expect(find.byTooltip('Log out'), findsNothing);
+  });
+
+  testWidgets('leave-screen leads the app bar, logout sits top-right', (
+    tester,
+  ) async {
+    await pumpConnected(tester, const Size(1200, 800));
+    await openSessionView(tester);
+
+    final exit = find.byTooltip('Leave this screen');
+    expect(exit, findsOneWidget);
+    final exitRect = tester.getRect(exit);
+    final rail = tester.getRect(find.byType(SideRail));
+    expect(exitRect.top, lessThan(kToolbarHeight));
+    // Leading slot: where a back arrow would sit, beside the rail.
+    expect(exitRect.left, lessThan(rail.right + 2 * kToolbarHeight));
+
+    final logout = tester.getRect(find.byTooltip('Log out'));
+    expect(logout.top, lessThan(kToolbarHeight));
+    expect(logout.left, greaterThan(600)); // trailing, not leading
+
+    await tester.tap(exit);
+    await tester.pumpAndSettle();
+    // Still on the session view: it exits the remote's screen, not the
+    // session.
+    expect(find.byType(SessionPage), findsOneWidget);
+  });
+
+  testWidgets('only the session flow has a logout button', (tester) async {
+    await pumpConnected(tester, const Size(400, 800));
+    expect(find.byTooltip('Log out'), findsNothing);
+
+    await openSessionView(tester);
+    expect(find.byTooltip('Log out'), findsOneWidget);
 
     for (final tab in ['Class Profiles', 'Map']) {
       await tapTab(tester, tab);

@@ -27,6 +27,14 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
   /// Answers the term prompts on the way (course search, matriculate).
   Term _term = Term.firstSemester;
 
+  /// Leaves the launcher for the session view. The launcher is one-shot:
+  /// once left, the router redirect keeps it hidden until logout (see
+  /// [RumadSessionNotifier.launcherSeen]).
+  void _openSession() {
+    ref.read(rumadSessionProvider.notifier).launcherSeen = true;
+    context.go(Routes.session);
+  }
+
   /// Runs [flow], then shows the session view. Failures stay here as a
   /// snackbar.
   Future<void> _run(Flow flow) async {
@@ -36,11 +44,11 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
         ref,
         (tx) => tx.get(rumadSessionProvider.notifier).runFlow(flow, term),
       );
-      if (mounted) context.go(Routes.session);
+      if (mounted) _openSession();
     } catch (e) {
       if (!mounted) return;
       // Rejected credentials leave the student on Login to try again.
-      if (e is SessionError_CredentialsRejected) context.go(Routes.session);
+      if (e is SessionError_CredentialsRejected) _openSession();
       await showErrorDialog(context, e);
     }
   }
@@ -105,7 +113,7 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
                   subtitle: l10n.launcherAdvancedDescription,
                   variant: TileButtonVariant.text,
                   minHeight: TileButton.compactHeight,
-                  onPressed: busy ? null : () => context.go(Routes.session),
+                  onPressed: busy ? null : _openSession,
                 ),
               ],
             ),

@@ -73,7 +73,13 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PageAppBar(title: context.l10n.navConnect),
+      // With a session still alive (reachable via the Home tab or a
+      // resume bounce), this page gets the session chrome: logout leading,
+      // never a back arrow.
+      appBar: PageAppBar(
+        title: context.l10n.navConnect,
+        session: ref.watch(rumadSessionProvider) != null,
+      ),
       body: SafeArea(
         top: false,
         child: Padding(

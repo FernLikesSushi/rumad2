@@ -61,13 +61,19 @@ class _SpinnerState extends State<Spinner> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedOpacity(
-      opacity: _visible ? 1 : 0,
-      duration: const Duration(milliseconds: 200),
-      child: SizedBox(
-        width: widget.size,
-        height: widget.size,
-        child: const CircularProgressIndicator(strokeWidth: 3),
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      // Only build the indeterminate indicator while visible (the opacity
+      // change still fades it in): this widget stays mounted to reserve
+      // its space, and a hidden CircularProgressIndicator would tick
+      // forever.
+      child: AnimatedOpacity(
+        opacity: _visible ? 1 : 0,
+        duration: const Duration(milliseconds: 200),
+        child: _visible
+            ? const CircularProgressIndicator(strokeWidth: 3)
+            : const SizedBox.shrink(),
       ),
     );
   }

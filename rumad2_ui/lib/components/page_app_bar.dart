@@ -6,14 +6,36 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/l10n.dart';
 import '../provider/session.dart';
 import '../router/router.dart';
+import 'screens/_actions.dart';
 import 'settings_modal.dart';
 
-/// The app bar every page uses. Session pages also get a disconnect button.
+/// The app bar every page uses.
+///
+/// `session` pages — every page shown while a session is alive, plus the
+/// Connect page while one is still pending logout — get no system back
+/// button (the session flow deliberately has none once you're in it, see
+/// the router's one-shot launcher redirect). The remote screen's back-style
+/// "leave this screen" control leads where a back arrow would normally sit,
+/// and logout sits in the trailing actions, top-right.
 class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const PageAppBar({super.key, required this.title, this.session = false});
+  const PageAppBar({
+    super.key,
+    required this.title,
+    this.session = false,
+    this.showScreenExit = false,
+  });
 
   final String title;
+
+  /// Suppresses the system back arrow and shows the [DisconnectButton] in
+  /// the actions.
   final bool session;
+
+  /// Leads the bar with the remote screen's own exit control
+  /// ([ScreenExitButton]), in the slot a back arrow would occupy. Only the
+  /// session view sets this; the launcher has no current remote screen to
+  /// leave.
+  final bool showScreenExit;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -21,6 +43,8 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      automaticallyImplyLeading: !session,
+      leading: showScreenExit ? const ScreenExitButton() : null,
       title: Text(title),
       actions: [
         if (session) const DisconnectButton(),
@@ -43,6 +67,29 @@ class DisconnectButton extends ConsumerWidget {
         context.go(Routes.connect);
       },
       icon: const Icon(LucideIcons.logOut),
+    );
+  }
+}
+
+/// "Leave this screen" — the remote's own exit (`RumadScreen::exit`, S/FIN/
+/// CAN per screen), as opposed to leaving the session. Leads the app bar in
+/// the slot a back arrow would occupy (the session itself cannot pop);
+/// shows only while the current remote screen actually offers an exit
+/// (`canExit`).
+class ScreenExitButton extends ConsumerWidget {
+  const ScreenExitButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canExit = ref.watch(rumadScreensProvider).value?.canExit ?? false;
+    if (!canExit) return const SizedBox.shrink();
+    final busy = ref.watch(rumadBusyProvider);
+    return IconButton(
+      tooltip: context.l10n.screenExit,
+      onPressed: busy
+          ? null
+          : () => runSession(context, ref, (session) => session.exit()),
+      icon: const Icon(LucideIcons.arrowLeft),
     );
   }
 }
