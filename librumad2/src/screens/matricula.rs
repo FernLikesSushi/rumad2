@@ -1,5 +1,7 @@
-//! The student's course schedule (`M A T R I C U L A`) plus whichever
-//! sub-mode is currently active.
+//! The student's course schedule -- a `C U R S O` table under a header
+//! reading `M A T R I C U L A` in the older captures and `SELECCION DE
+//! SECCIONES` in the current live one -- plus whichever sub-mode is
+//! currently active.
 
 use async_trait::async_trait;
 use regex::Regex;
@@ -42,10 +44,14 @@ pub enum MatriculaMode {
     Cambio,
     /// An add's/remove/change second step, after the course code: "Seccion seleccionada,
     /// (PF3=(8)Secciones Disponibles  CAN=Regresar)", with a side panel
-    /// listing the course's sections (`alta_seccion.txt`). Picking one
-    /// is a `select` of the section number. On success the remote shows a
-    /// "transaccion procesada" notice; on failure it returns here or leaves
-    /// the add.
+    /// listing the course's sections (`alta_seccion.txt`). Like the course
+    /// prompt it follows, this one reads a free-text line, Enter-terminated
+    /// (confirmed live) -- entering a section is a `line`, not a bare
+    /// keystroke. Afterwards the remote is back on the `[Altas]`/`[Bajas]`/
+    /// `[Cambio]` course prompt (confirmed live) -- the mode is still in
+    /// progress -- with a "transaccion procesada" notice marking success.
+    /// Its footer's "CAN=Regresar" leaves it (see `MatriculaScreen`'s
+    /// `RumadScreen::exit`).
     Section {
         course: String,
         sections: Vec<PanelSection>,
@@ -63,7 +69,9 @@ pub struct PanelSection {
 }
 
 /// The student's course schedule, e.g. rows like "1.  INSO 4101      080
-/// 3    S" under a header reading "M A T R I C U L A", plus whichever
+/// 3    S" under the `C U R S O` table header (the screen title above it
+/// reads "M A T R I C U L A" in the older captures, "SELECCION DE
+/// SECCIONES" in the current live one -- see `detect`), plus whichever
 /// `MatriculaMode` sub-prompt is currently active underneath it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct MatriculaScreen {
@@ -73,40 +81,38 @@ pub struct MatriculaScreen {
 
 #[async_trait]
 impl RumadScreen for MatriculaScreen {
+    /// Every mode leaves via the keystroke its own footer advertises.
     /// `Actions` exits via its own `S`=Salir option -- a normal `select`,
     /// same as `MenuScreen`'s "0"/"S=salir" (see that impl's `exit` doc
     /// comment for why that still counts as a real exit destination, not
     /// a bail). `Bajas`/`Altas`/`Cambio` have no such listed option --
-    /// they exit via the free-text "FIN" instead.
-    ///
-    /// `Section` has no confirmed exit: its footer offers "CAN=Regresar",
-    /// but which keystroke CAN is hasn't been recorded, and "FIN" or "S"
-    /// would be typed into the section field.
+    /// they exit via the free-text "FIN" their prompt names
+    /// ("Abreviatura y numero de curso o FIN"). `Section` exits the same
+    /// way by typing the literal word "CAN" (with Enter) that its footer
+    /// names ("CAN=Regresar"), not the ASCII cancel control character.
     async fn exit(&self, session: &mut TuiSession) -> anyhow::Result<()> {
         match self.mode {
             MatriculaMode::Actions { .. } => self.select(session, "S").await,
             MatriculaMode::Bajas | MatriculaMode::Altas | MatriculaMode::Cambio => {
                 self.line(session, "FIN").await
             }
-            MatriculaMode::Section { .. } => {
-                anyhow::bail!("the section prompt's exit (CAN) isn't confirmed live")
-            }
+            MatriculaMode::Section { .. } => self.line(session, "CAN").await,
         }
-    }
-
-    fn can_exit(&self) -> bool {
-        !matches!(self.mode, MatriculaMode::Section { .. })
     }
 }
 
 /// Each step of an add, drop or section change, from the `Actions` prompt
 /// ("A=Alta B=Baja C=Cambio ... S=Salir") and the `[Altas]`/`[Bajas]`/
-/// `[Cambio]` course prompt that follows. Leaving either is `exit()`
-/// (`S`, or "FIN" on the course prompt).
+/// `[Cambio]` course prompt that follows. A transaction is
+/// `start_add`/`start_drop`/`start_change`, then `enter_course(code)`,
+/// then `choose_section` if the `Section` prompt follows. Entering the
+/// section lands back on the *same* `[Altas]`/`[Bajas]`/`[Cambio]` course
+/// prompt (confirmed live) -- the mode is still in progress, ready for
+/// another course code or "FIN" -- it does not fall back to `Actions` on
+/// its own. Success shows a "transaccion procesada" notice.
 ///
-/// A transaction is `start_add`/`start_drop`/`start_change`, then
-/// `enter_course(code)`, then `choose_section` if the `Section` prompt
-/// follows. Success shows a "transaccion procesada" notice.
+/// Leaving a mode is `exit()`: `S` from `Actions`, "FIN" on a course
+/// prompt, the word "CAN" on the section prompt.
 impl MatriculaScreen {
     /// `Actions` -> the `[Altas]` course prompt.
     pub async fn start_add(&self, session: &mut TuiSession) -> anyhow::Result<()> {
@@ -123,7 +129,9 @@ impl MatriculaScreen {
         self.select_action(session, "C").await
     }
 
-    /// On the `Section` prompt: picks one of the listed open sections, e.g. "096".
+    /// On the `Section` prompt: submits one of the listed open sections as
+    /// an Enter-terminated line, e.g. "096" -- both this prompt and the
+    /// course-code prompt before it expect a line, confirmed live.
     pub async fn choose_section(
         &self,
         session: &mut TuiSession,
@@ -143,7 +151,7 @@ impl MatriculaScreen {
                 );
             }
         }
-        self.select(session, section).await
+        self.line(session, section).await
     }
 
     /// On the `[Altas]`/`[Bajas]`/`[Cambio]` prompt ("Abreviatura y numero
@@ -170,6 +178,20 @@ impl MatriculaScreen {
         };
         select_listed(self, session, options, key).await
     }
+}
+
+/// This screen has been seen wearing two title headers: the `screens/`
+/// captures (1er Sem 2026-2027) read "M A T R I C U L A   1er Sem
+/// 2026-2027    ESTUDIANTE", the live one (2do Sem 2026-2027) reads
+/// "SELECCION DE SECCIONES 2do Sem 2026-2027  ESTUDIANTE" -- everything
+/// below the title row is the same screen either way. The all-caps second
+/// hint can't catch `MENU PRINCIPAL`: its own "Seleccion de Secciones
+/// (Matricula)" option label is mixed-case (`screens::tests` locks that
+/// both ways). `SelectPeriod` wears this same header (see
+/// `select_period.txt`), which is why `classify_screen` must keep checking
+/// its "Indique Semestre" prompt before this.
+pub(super) fn detect(raw: &str) -> bool {
+    raw.contains("M A T R I C U L A") || raw.contains("SELECCION DE SECCIONES")
 }
 
 fn course_pattern() -> &'static Regex {
@@ -247,6 +269,11 @@ mod tests {
     const ALTA: &str = include_str!("../../../screens/matricula/alta.txt");
     const CAMBIOS: &str = include_str!("../../../screens/matricula/cambios.txt");
     const ALTA_SECCION: &str = include_str!("../../../screens/matricula/alta_seccion.txt");
+    const SELECCION_ACTIONS: &str =
+        include_str!("../../../screens/matricula/seleccion_actions.txt");
+    const SELECCION_ALTAS: &str = include_str!("../../../screens/matricula/seleccion_altas.txt");
+    const SELECCION_SECCION: &str =
+        include_str!("../../../screens/matricula/seleccion_seccion.txt");
 
     #[test]
     fn classifies_matricula_with_actions_mode() {
@@ -349,9 +376,104 @@ mod tests {
 
     #[test]
     fn other_modes_are_not_the_section_prompt() {
-        for raw in [SELECT, ALTA, BAJAS, CAMBIOS] {
+        for raw in [
+            SELECT,
+            ALTA,
+            BAJAS,
+            CAMBIOS,
+            SELECCION_ACTIONS,
+            SELECCION_ALTAS,
+        ] {
             assert_eq!(scrape_section_prompt(raw), None);
         }
+    }
+
+    // The live remote (2do Sem 2026-2027) titles this screen "SELECCION DE
+    // SECCIONES ..." instead of the "M A T R I C U L A ..." of the older
+    // captures -- the table, course rows and every bottom prompt are the
+    // same, so every mode must classify exactly as it does under the old
+    // title. See `detect`.
+
+    #[test]
+    fn live_seleccion_de_secciones_title_classifies_as_matricula_in_every_mode() {
+        for raw in [SELECCION_ACTIONS, SELECCION_ALTAS, SELECCION_SECCION] {
+            assert!(
+                matches!(classify(raw).screen, TuiScreen::Matricula(_)),
+                "expected Matricula for:\n{raw}"
+            );
+        }
+    }
+
+    #[test]
+    fn classifies_the_live_screen_with_actions_mode_and_an_empty_schedule() {
+        let TuiScreen::Matricula(MatriculaScreen { courses, mode }) =
+            classify(SELECCION_ACTIONS).screen
+        else {
+            panic!("expected Matricula");
+        };
+        assert!(
+            courses.is_empty(),
+            "a student who hasn't added any course yet has no rows"
+        );
+        let MatriculaMode::Actions { options } = mode else {
+            panic!("expected Actions mode");
+        };
+        assert_eq!(
+            options.iter().map(|o| o.key.as_str()).collect::<Vec<_>>(),
+            ["A", "B", "C", "H", "P", "M", "F", "O", "S"]
+        );
+    }
+
+    #[test]
+    fn classifies_the_live_altas_prompt_with_a_just_added_course() {
+        let TuiScreen::Matricula(MatriculaScreen { courses, mode }) =
+            classify(SELECCION_ALTAS).screen
+        else {
+            panic!("expected Matricula");
+        };
+        assert_eq!(
+            courses,
+            vec![ScheduleCourse {
+                slot: "1".into(),
+                course: "FISI 4012".into(),
+                section: "060".into(),
+                credits: "3".into(),
+                status: "S".into(),
+            }]
+        );
+        assert_eq!(mode, MatriculaMode::Altas);
+    }
+
+    #[test]
+    fn classifies_the_live_section_prompt_listing_several_sections() {
+        let TuiScreen::Matricula(MatriculaScreen { courses, mode }) =
+            classify(SELECCION_SECCION).screen
+        else {
+            panic!("expected Matricula");
+        };
+        // The panel is offered over the still-empty schedule row while
+        // the add is in flight.
+        assert!(courses.is_empty());
+        assert_eq!(
+            mode,
+            MatriculaMode::Section {
+                course: "FISI 4012".into(),
+                sections: vec![
+                    PanelSection {
+                        section: "030".into(),
+                        open: true
+                    },
+                    PanelSection {
+                        section: "060".into(),
+                        open: true
+                    },
+                    PanelSection {
+                        section: "070".into(),
+                        open: true
+                    },
+                ],
+            }
+        );
     }
 
     #[test]

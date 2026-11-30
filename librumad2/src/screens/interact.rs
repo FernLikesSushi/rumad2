@@ -70,7 +70,7 @@ pub(super) async fn select_listed(
 /// screen renders next, which is why `select` and `line` stay distinct
 /// rather than one method that always appends Enter -- while free-text
 /// prompts (course-code search, `Bajas`/`Altas`/`Cambio`'s "abbreviation
-/// or FIN") expect a terminated line. Screens that deviate on entry (e.g.
+/// or FIN", `Section`'s "Seccion seleccionada") expect a terminated line. Screens that deviate on entry (e.g.
 /// `LoginScreen::login`) still implement this trait for `exit()`,
 /// overriding `select`/`line`'s defaults if they don't support that shape
 /// of interaction at all.
@@ -106,8 +106,7 @@ pub trait RumadScreen: Sync {
     /// PF4 plays on screens that use it, rather than making the user hunt
     /// for "0" among a wall of option buttons on the ones that don't.
     /// Only screens whose `exit()` genuinely has nowhere to send (see
-    /// `MatriculaScreen`/`WeeklyScheduleScreen`'s own overrides) return
-    /// `false`.
+    /// `WeeklyScheduleScreen`'s own override) return `false`.
     fn can_exit(&self) -> bool {
         true
     }

@@ -83,8 +83,10 @@ fn is_in_effect(listed: &[ScheduleCourse], op: &Transaction) -> bool {
     }
 }
 
-/// Advances notices and course prompts until the Matricula Actions screen
-/// is showing, then returns its current course list.
+/// Advances notices and Matricula modes until the Actions screen is
+/// showing, then returns its current course list. Every non-`Actions`
+/// mode leaves via its own `exit()` (course prompts via "FIN", the
+/// section prompt via CAN), so one loop covers all of them.
 async fn to_actions(p: &mut Puppet) -> Result<Vec<ScheduleCourse>> {
     for _ in 0..8 {
         let screen = p.wait_ready().await?;
@@ -101,9 +103,6 @@ async fn to_actions(p: &mut Puppet) -> Result<Vec<ScheduleCourse>> {
         };
         if matches!(m.mode, MatriculaMode::Actions { .. }) {
             return Ok(m.courses.clone());
-        }
-        if matches!(m.mode, MatriculaMode::Section { .. }) {
-            bail!("stuck on the Matricula section prompt");
         }
         p.exit().await?;
     }

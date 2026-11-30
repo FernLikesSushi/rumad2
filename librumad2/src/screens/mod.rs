@@ -145,9 +145,11 @@ pub enum TuiScreen {
     /// warns not to press Enter while filling it in; use `send_text`
     /// (no trailing Enter), not `send_input`.
     Login(LoginScreen),
-    /// The student's course schedule (`M A T R I C U L A`) plus whichever
-    /// sub-mode is currently active, e.g. a course table alongside an
-    /// `Actions` prompt ("A=Alta B=Baja C=Cambio ... S=Salir").
+    /// The student's course schedule (titled `M A T R I C U L A` in the
+    /// older captures, `SELECCION DE SECCIONES` on the current live
+    /// remote) plus whichever sub-mode is currently active, e.g. a course
+    /// table alongside an `Actions` prompt
+    /// ("A=Alta B=Baja C=Cambio ... S=Salir").
     Matricula(MatriculaScreen),
     /// Read-only search results for one course code (`MENU DESPLIEGUE` ->
     /// "Horario de cursos disponibles en Matricula"), e.g. "C u r s o:
@@ -398,7 +400,7 @@ fn classify_screen(raw: &str) -> TuiScreen {
         });
     }
 
-    if raw.contains("M A T R I C U L A") {
+    if matricula::detect(raw) {
         let courses = matricula::scrape_courses(raw);
         let mode = if let Some(section) = matricula::scrape_section_prompt(raw) {
             section
@@ -711,6 +713,11 @@ UNIVERSIDAD DE PUERTO RICO
         include_str!("../../../screens/menu_despliegue/horario_resultados_simple.txt");
     const TURNO_SELECCION: &str =
         include_str!("../../../screens/menu_despliegue/turno_seleccion.txt");
+    const SELECCION_ACTIONS: &str =
+        include_str!("../../../screens/matricula/seleccion_actions.txt");
+    const SELECCION_ALTAS: &str = include_str!("../../../screens/matricula/seleccion_altas.txt");
+    const SELECCION_SECCION: &str =
+        include_str!("../../../screens/matricula/seleccion_seccion.txt");
 
     #[test]
     fn unmodeled_matricula_screens_fall_back_to_unknown() {
@@ -746,5 +753,33 @@ UNIVERSIDAD DE PUERTO RICO
                 "expected not MainMenu for:\n{raw}"
             );
         }
+    }
+
+    #[test]
+    fn live_seleccion_de_secciones_title_is_matricula_not_a_menu() {
+        // The live remote titles the Matricula screen "SELECCION DE
+        // SECCIONES" (all caps), mirroring the main-menu option that
+        // reaches it -- none of the modes may fall through to `Unknown`
+        // (a rendered "generic menu") or match a `Menu` check instead
+        // (see `matricula::detect`; the per-mode expectations live in
+        // `matricula.rs`'s own tests).
+        for raw in [SELECCION_ACTIONS, SELECCION_ALTAS, SELECCION_SECCION] {
+            assert!(
+                matches!(classify(raw).screen, TuiScreen::Matricula(_)),
+                "expected Matricula, got {:?} for:\n{raw}",
+                classify(raw).screen
+            );
+        }
+    }
+
+    #[test]
+    fn main_menu_option_label_does_not_trigger_matricula() {
+        // The reverse direction of the title clash above: "Seleccion de
+        // Secciones  (Matricula)" is only `MainMenu`'s mixed-case option
+        // label -- the all-caps hint must leave the main menu a menu.
+        assert!(!matches!(
+            classify(MAIN_MENU).screen,
+            TuiScreen::Matricula(_)
+        ));
     }
 }

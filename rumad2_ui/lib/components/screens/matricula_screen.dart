@@ -119,7 +119,9 @@ class _MatriculaScreenViewState extends ConsumerState<MatriculaScreenView> {
                       : () => runSession(
                           context,
                           ref,
-                          (session) => session.select(key: s.section),
+                          // Enter-terminated, like the course prompt
+                          // before it -- the remote reads a line here.
+                          (session) => session.line(text: s.section),
                         ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
