@@ -122,3 +122,14 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Fastforge builds the MSIX with sign_msix=false, which still requires a
+# Publisher in the manifest. Keep the old CI cert's subject and package
+# identity so the package matches the previous release's identity.
+msix_config:
+  display_name: RUMAD2
+  publisher_display_name: Fern
+  identity_name: me.fern.rumad2
+  publisher: CN=rumad-2-ci
+  capabilities: internetClient
+

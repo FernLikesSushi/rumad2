@@ -63,6 +63,9 @@ jobs:
     timeout-minutes: 90
     env:
       APPIMAGE_EXTRACT_AND_RUN: ${{ matrix.platform == 'linux' && '1' || '' }}
+      # The AppDir's AppRun is a shell script, so appimagetool can mistake it
+      # for a second architecture and refuse to build. Pin the runner's arch.
+      ARCH: ${{ matrix.platform == 'linux' && 'x86_64' || '' }}
       # Footer links, from repo variables of the same names.
       # Without a dev link, dev mode shows the public one.
       REPO_LINK_PUBLIC: ${{ vars.REPO_LINK_PUBLIC }}
@@ -86,23 +89,27 @@ jobs:
             ninja-build \
             pkg-config \
             rpm
+          # Maintained successor to the old AppImageKit build.
           curl -fsSL \
-            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage \
             -o "$RUNNER_TEMP/appimagetool"
           chmod +x "$RUNNER_TEMP/appimagetool"
           sudo install -m 0755 "$RUNNER_TEMP/appimagetool" /usr/local/bin/appimagetool
           appimagetool --version
 
+      # AGP 9's lint tasks use Java 21 APIs (e.g. List.removeLast()), so JDK 17
+      # crashes lintVitalAnalyzeRelease even though the app targets Java 17.
       - name: Set up Java
         if: matrix.platform == 'android'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
-      - name: Set up Android SDK
-        if: matrix.platform == 'android'
-        uses: android-actions/setup-android@v3
+      # GitHub's ubuntu-24.04 runners already have the Android SDK, cmdline
+      # tools and accepted licenses. Don't use android-actions/setup-android:
+      # it installs the removed `tools` package and fails. Cargokit installs
+      # the NDK Flutter asks for through the preinstalled sdkmanager.
 
       - name: Install macOS DMG packager
         if: matrix.platform == 'macos'
@@ -335,6 +342,58 @@ jobs:
           xcrun notarytool submit "$dmg" --wait \
             --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID"
           xcrun stapler staple "$dmg"
+
+      # Fastforge includes the app version in artifact names. The v0.6.x (Tauri)
+      # releases used fixed names, so keep those for anyone updating by hand.
+      - name: Rename artifacts
+        if: matrix.platform != 'ios' || steps.ios-signing.outputs.args
+        shell: bash
+        working-directory: rumad2_ui
+        run: |
+          set -euo pipefail
+          full=$(awk '/^version:/{print $2; exit}' pubspec.yaml)
+          dir="dist/$full"
+          rename() {
+            local pattern="$1" dest="$2" f
+            shopt -s nullglob
+            for f in "$dir"/$pattern; do
+              mv "$f" "$dir/$dest"
+            done
+            shopt -u nullglob
+          }
+          expected=()
+          case "${{ matrix.platform }}" in
+            linux)
+              rename '*.AppImage' rumad-2_linux_amd64.AppImage
+              rename '*.deb'      rumad-2_linux_amd64.deb
+              rename '*.rpm'      rumad-2_linux_x86_64.rpm
+              expected=(rumad-2_linux_amd64.AppImage rumad-2_linux_amd64.deb rumad-2_linux_x86_64.rpm)
+              ;;
+            macos)
+              arch=$(uname -m)
+              case "$arch" in
+                arm64|aarch64) arch=aarch64 ;;
+                x86_64)        arch=x64 ;;
+              esac
+              rename '*.dmg' "rumad-2_darwin_$arch.dmg"
+              expected=("rumad-2_darwin_$arch.dmg")
+              ;;
+            android)
+              rename '*.apk' rumad-2_android.apk
+              expected=(rumad-2_android.apk)
+              ;;
+            windows)
+              rename '*-setup.exe' rumad-2_windows_x64-setup.exe
+              rename '*.msi'       rumad-2_windows_x64.msi
+              rename '*.msix'      rumad-2_windows_x64.msix
+              rename '*.zip'       rumad-2_windows_x64.zip
+              expected=(rumad-2_windows_x64-setup.exe rumad-2_windows_x64.msi rumad-2_windows_x64.zip)
+              ;;
+          esac
+          for f in "${expected[@]}"; do
+            [ -f "$dir/$f" ] || { echo "::error::missing $dir/$f"; exit 1; }
+          done
+          ls -1 "$dir"
 
       - name: Upload packages
         if: matrix.platform != 'ios' || steps.ios-signing.outputs.args
