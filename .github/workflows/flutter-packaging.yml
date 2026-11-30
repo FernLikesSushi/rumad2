@@ -1,0 +1,458 @@
+name: Flutter packaging
+
+# Branch, pull request and manual runs upload workflow artifacts. Releases are
+# made on Codeberg; its push-mirror brings the `v*` tag here, which creates a
+# GitHub Release (copying the Codeberg release's title and notes), attaches the
+# packages, publishes it, then uploads the same files to the Codeberg release.
+#
+# Optional repo config: secret CODEBERG_TOKEN (repository write scope; without
+# it the Codeberg upload is skipped) and variable CODEBERG_REPO ("owner/name").
+on:
+  workflow_dispatch:
+  push:
+    branches: [flutter, main]
+    tags: ["v*"]
+  pull_request:
+    branches: [flutter, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: linux
+            runner: ubuntu-24.04
+            platform: linux
+            targets: deb,rpm,appimage
+            rust-target: ""
+            package-args: ""
+          - id: windows
+            runner: windows-latest
+            platform: windows
+            targets: exe,msix,zip
+            rust-target: ""
+            package-args: ""
+          - id: macos
+            runner: macos-latest
+            platform: macos
+            targets: dmg
+            rust-target: ""
+            package-args: ""
+          - id: android
+            runner: ubuntu-24.04
+            platform: android
+            targets: apk
+            rust-target: aarch64-linux-android
+            package-args: --build-target-platform android-arm64
+          # iOS is disabled for now.
+          # - id: ios
+          #   runner: macos-latest
+          #   platform: ios
+          #   targets: ipa
+          #   rust-target: aarch64-apple-ios
+          #   package-args: ""
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: ${{ matrix.platform == 'linux' && '1' || '' }}
+      # Footer links, from repo variables of the same names.
+      # Without a dev link, dev mode shows the public one.
+      REPO_LINK_PUBLIC: ${{ vars.REPO_LINK_PUBLIC }}
+      REPO_LINK_DEV: ${{ vars.REPO_LINK_DEV }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build and packaging dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            clang \
+            cmake \
+            fakeroot \
+            libfuse2t64 \
+            libgtk-3-dev \
+            liblzma-dev \
+            libssl-dev \
+            ninja-build \
+            pkg-config \
+            rpm
+          curl -fsSL \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
+            -o "$RUNNER_TEMP/appimagetool"
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          sudo install -m 0755 "$RUNNER_TEMP/appimagetool" /usr/local/bin/appimagetool
+          appimagetool --version
+
+      - name: Set up Java
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        if: matrix.platform == 'android'
+        uses: android-actions/setup-android@v3
+
+      - name: Install macOS DMG packager
+        if: matrix.platform == 'macos'
+        run: npm install --global appdmg
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: . -> target
+          save-if: ${{ github.ref == 'refs/heads/flutter' || github.ref == 'refs/heads/main' }}
+
+      - name: Install Flutter dependencies
+        working-directory: rumad2_ui
+        run: flutter pub get
+
+      - name: Install Fastforge
+        run: dart pub global activate fastforge 0.6.14
+
+      - name: Add Pub executables to PATH
+        if: runner.os != 'Windows'
+        shell: bash
+        run: echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      - name: Add Pub executables to PATH on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"$env:LOCALAPPDATA\Pub\Cache\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append'
+
+      # Signing secrets are described in docs/api-keys/.
+      # Pull request builds never get them. Unset secrets skip signing.
+      - name: Restore Android signing key
+        if: matrix.platform == 'android' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::Android signing secrets not set -- signing with the debug key."
+            exit 0
+          fi
+          d=rumad2_ui/android
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$d/app/release-keystore.jks"
+          printf 'storeFile=app/release-keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$STORE_PW" "$KEY_ALIAS" "$KEY_PW" > "$d/key.properties"
+
+      - name: Set up iOS signing
+        id: ios-signing
+        if: matrix.platform == 'ios' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_MOBILE_PROVISION: ${{ secrets.IOS_MOBILE_PROVISION }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$IOS_CERTIFICATE" ] || [ -z "$IOS_MOBILE_PROVISION" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::warning::iOS signing secrets not set -- skipping the iOS build."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          printf '%s' "$IOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$IOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/cert.p12"
+
+          profile="$RUNNER_TEMP/app.mobileprovision"
+          printf '%s' "$IOS_MOBILE_PROVISION" | base64 --decode > "$profile"
+          security cms -D -i "$profile" > "$RUNNER_TEMP/profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+              "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            cp "$profile" "$dir/$uuid.mobileprovision"
+          done
+
+          # Runner target only: pods reject a provisioning profile.
+          sed -i.bak "s/^\([[:space:]]*\)PRODUCT_BUNDLE_IDENTIFIER = me\.fern\.rumad2;/&\\
+          \1CODE_SIGN_STYLE = Manual;\\
+          \1\"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\";\\
+          \1DEVELOPMENT_TEAM = \"$APPLE_TEAM_ID\";\\
+          \1CODE_SIGN_ENTITLEMENTS = Runner\/Runner.entitlements;\\
+          \1PROVISIONING_PROFILE_SPECIFIER = \"$name\";/" rumad2_ui/ios/Runner.xcodeproj/project.pbxproj
+
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert signingStyle -string manual "$options"
+          plutil -insert signingCertificate -string "Apple Distribution" "$options"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
+          plutil -insert provisioningProfiles -xml '<dict/>' "$options"
+          plutil -insert 'provisioningProfiles.me\.fern\.rumad2' -string "$name" "$options"
+          # The run number keeps CFBundleVersion unique for App Store Connect.
+          echo "args=--flutter-build-args export-options-plist=$options,build-number=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      # Flutter passes FLUTTER_XCODE_* variables to xcodebuild as build settings.
+      - name: Set up macOS signing
+        id: macos-signing
+        if: matrix.platform == 'macos' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MACOS_PROVISION_PROFILE: ${{ secrets.MACOS_PROVISION_PROFILE }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ] || [ -z "$APPLE_SIGNING_IDENTITY" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::warning::macOS signing secrets not set -- building unsigned."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/cert.p12"
+          {
+            echo "FLUTTER_XCODE_CODE_SIGN_STYLE=Manual"
+            echo "FLUTTER_XCODE_CODE_SIGN_IDENTITY=$APPLE_SIGNING_IDENTITY"
+            echo "FLUTTER_XCODE_DEVELOPMENT_TEAM=$APPLE_TEAM_ID"
+            echo "FLUTTER_XCODE_ENABLE_HARDENED_RUNTIME=YES"
+            echo "FLUTTER_XCODE_OTHER_CODE_SIGN_FLAGS=--timestamp"
+            echo "FLUTTER_XCODE_CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO"
+          } >> "$GITHUB_ENV"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+          # Signed builds: no sandbox, and iCloud key-value
+          # storage only when there is a profile that grants it.
+          entitlements=rumad2_ui/macos/Runner/Release.entitlements
+          plutil -create xml1 "$entitlements"
+          if [ -z "$MACOS_PROVISION_PROFILE" ]; then
+            echo "::warning::MACOS_PROVISION_PROFILE not set -- signing without iCloud entitlements."
+            exit 0
+          fi
+          profile="$RUNNER_TEMP/app.provisionprofile"
+          printf '%s' "$MACOS_PROVISION_PROFILE" | base64 --decode > "$profile"
+          security cms -D -i "$profile" > "$RUNNER_TEMP/profile.plist"
+          kv=$(plutil -extract 'Entitlements.com\.apple\.developer\.ubiquity-kvstore-identifier' raw -o - "$RUNNER_TEMP/profile.plist") ||
+            { echo "::error::profile has no iCloud key-value storage entitlement"; exit 1; }
+          [[ "$kv" == "$APPLE_TEAM_ID".* ]] ||
+            { echo "::error::profile's key-value store identifier isn't for APPLE_TEAM_ID"; exit 1; }
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+              "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            cp "$profile" "$dir/$uuid.provisionprofile"
+          done
+
+          id="$APPLE_TEAM_ID.me.fern.rumad2"
+          plutil -insert 'com\.apple\.application-identifier' -string "$id" "$entitlements"
+          plutil -insert 'com\.apple\.developer\.team-identifier' -string "$APPLE_TEAM_ID" "$entitlements"
+          plutil -insert 'com\.apple\.developer\.ubiquity-kvstore-identifier' -string "$id" "$entitlements"
+          # Runner's Release configuration only; Xcode embeds the profile.
+          sed -i.bak "/CODE_SIGN_ENTITLEMENTS = Runner\/Release\.entitlements;/,/PROVISIONING_PROFILE_SPECIFIER/ s/PROVISIONING_PROFILE_SPECIFIER = \"\";/PROVISIONING_PROFILE_SPECIFIER = \"$name\";/" \
+            rumad2_ui/macos/Runner.xcodeproj/project.pbxproj
+
+      - name: Package application
+        if: matrix.platform != 'ios' || steps.ios-signing.outputs.args
+        working-directory: rumad2_ui
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ${{ matrix.platform == 'android' && github.event_name != 'pull_request' && secrets.VITE_GOOGLE_MAPS_API_KEY || '' }}
+        run: >-
+          fastforge --no-version-check package
+          --platform "${{ matrix.platform }}"
+          --targets "${{ matrix.targets }}"
+          --artifact-name "rumad2-{{build_name}}-{{platform}}{{#is_installer}}-setup{{/is_installer}}.{{ext}}"
+          --build-dart-define "REPO_LINK_PUBLIC=${{ env.REPO_LINK_PUBLIC }}"
+          --build-dart-define "REPO_LINK_DEV=${{ env.REPO_LINK_DEV }}"
+          ${{ steps.ios-signing.outputs.args || matrix.package-args }}
+
+      # Reuses the release build Fastforge just made.
+      - name: Package MSI
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        working-directory: rumad2_ui
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          # WiX 6 and later need acceptance of a separate maintenance fee EULA.
+          dotnet tool install --global wix --version 5.0.2
+          $full = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+          $version = ($full -split '[+-]')[0]
+          $out = "dist\$full"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          & "$env:USERPROFILE\.dotnet\tools\wix.exe" build windows\packaging\msi\package.wxs -arch x64 `
+            -d "Version=$version" `
+            -d "BuildDir=$PWD\build\windows\x64\runner\Release" `
+            -d "IconFile=$PWD\windows\runner\resources\app_icon.ico" `
+            -o "$out\rumad2-$version-windows.msi"
+          Remove-Item "$out\*.wixpdb" -ErrorAction SilentlyContinue
+
+      - name: Sign and notarize DMG
+        if: steps.macos-signing.outputs.enabled == 'true'
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          dmg=$(find rumad2_ui/dist -name '*.dmg' | head -n1)
+          [ -n "$dmg" ] || { echo "::error::no DMG produced"; exit 1; }
+          codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$dmg"
+          if [ -z "$APPLE_ID" ] || [ -z "$APPLE_PASSWORD" ]; then
+            echo "::warning::APPLE_ID / APPLE_PASSWORD not set -- DMG is not notarized."
+            exit 0
+          fi
+          xcrun notarytool submit "$dmg" --wait \
+            --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID"
+          xcrun stapler staple "$dmg"
+
+      - name: Upload packages
+        if: matrix.platform != 'ios' || steps.ios-signing.outputs.args
+        uses: actions/upload-artifact@v4
+        with:
+          name: rumad2-ui-${{ matrix.id }}-${{ github.sha }}
+          path: rumad2_ui/dist/**
+          if-no-files-found: error
+          retention-days: 14
+
+  # Publishes whatever got built even if some platforms failed.
+  release:
+    needs: package
+    if: ${{ !cancelled() && github.ref_type == 'tag' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+      CODEBERG_REPO: ${{ vars.CODEBERG_REPO || 'FernLikesSushi/rumad2' }}
+      CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rumad2-ui-*
+          path: packages
+          merge-multiple: true
+
+      - name: Collect release assets
+        run: |
+          mkdir -p assets packages
+          # The MSIX is unsigned, so it can't be installed: leave it out.
+          find packages -type f ! -name '*.msix' -exec cp {} assets/ \;
+          if [ -z "$(ls -A assets)" ]; then
+            echo "::error::No build uploaded any packages -- not publishing."
+            exit 1
+          fi
+          if [ "${{ needs.package.result }}" != success ]; then
+            echo "::warning::Publishing a partial release -- some builds failed."
+          fi
+          ls -l assets
+
+      - name: Publish GitHub release
+        run: |
+          # Re-runs reuse the release already created for this tag.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n1)
+          if [ -z "$id" ]; then
+            auth=()
+            [ -n "$CODEBERG_TOKEN" ] && auth=(-H "Authorization: token $CODEBERG_TOKEN")
+            cb=$(curl -fsS "${auth[@]}" \
+              "https://codeberg.org/api/v1/repos/$CODEBERG_REPO/releases/tags/$TAG" || echo '{}')
+            id=$(jq -n --arg tag "$TAG" --argjson cb "$cb" '{
+                tag_name: $tag,
+                name: (if ($cb.name // "") == "" then $tag else $cb.name end),
+                body: ($cb.body // ""),
+                draft: true,
+                prerelease: (if $cb | has("prerelease") then $cb.prerelease else ($tag | test("-")) end),
+                generate_release_notes: (($cb.body // "") == "")
+              }' | gh api -X POST "repos/$GITHUB_REPOSITORY/releases" --input - --jq .id)
+          fi
+          # By id: `gh release upload` can't always find a draft by its tag.
+          for f in assets/*; do
+            name=$(basename "$f")
+            old=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" --paginate \
+              --jq ".[] | select(.name == \"$name\") | .id")
+            [ -z "$old" ] || gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old"
+            curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Content-Type: application/octet-stream" --data-binary "@$f" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$(jq -rn --arg n "$name" '$n | @uri')" > /dev/null
+          done
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false
+
+      - name: Upload assets to Codeberg release
+        run: |
+          if [ -z "$CODEBERG_TOKEN" ]; then
+            echo "CODEBERG_TOKEN not set -- skipping Codeberg upload."
+            exit 0
+          fi
+          api="https://codeberg.org/api/v1/repos/$CODEBERG_REPO"
+          auth="Authorization: token $CODEBERG_TOKEN"
+          if ! release=$(curl -fsS -H "$auth" "$api/releases/tags/$TAG"); then
+            echo "No Codeberg release for $TAG -- skipping Codeberg upload."
+            exit 0
+          fi
+          rid=$(jq -r .id <<<"$release")
+
+          # Codeberg storage quota is small, so only the newest release keeps
+          # its files there. Only releases created *before* this one are pruned,
+          # so re-running an old tag can't wipe a newer release.
+          created=$(jq -r .created_at <<<"$release")
+          page=1
+          while :; do
+            batch=$(curl -fsS -H "$auth" "$api/releases?limit=50&page=$page")
+            [ "$(jq length <<<"$batch")" -gt 0 ] || break
+            jq -r --arg c "$created" --argjson rid "$rid" \
+              '.[] | select(.id != $rid and .created_at < $c) | .id as $r | .tag_name as $t
+               | (.assets // [])[] | "\($r) \(.id) \($t) \(.name)"' <<<"$batch" |
+            while read -r r a t n; do
+              curl -fsS -X DELETE -H "$auth" "$api/releases/$r/assets/$a" \
+                && echo "Pruned $t/$n" || echo "::warning::couldn't prune $t/$n"
+            done
+            page=$((page + 1))
+          done
+
+          failed=0
+          for f in assets/*; do
+            name=$(basename "$f")
+            old=$(jq -r --arg n "$name" '(.assets // [])[] | select(.name == $n) | .id' <<<"$release")
+            # Upload first, so a rejected upload keeps the old copy.
+            if out=$(curl -sS --fail-with-body -X POST -H "$auth" -F "attachment=@$f" \
+                "$api/releases/$rid/assets?name=$(jq -rn --arg n "$name" '$n | @uri')"); then
+              [ -n "$old" ] && curl -fsS -X DELETE -H "$auth" "$api/releases/$rid/assets/$old"
+              echo "Uploaded $name"
+            else
+              echo "::error::Codeberg rejected $name: $out"
+              failed=1
+            fi
+          done
+          [ "$failed" -eq 0 ] || { echo "::error::Some assets didn't reach Codeberg -- a 413 means the storage quota is full."; exit 1; }

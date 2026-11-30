@@ -234,7 +234,7 @@ def load_vocab() -> set[str]:
     import subprocess
     vocab = MONTHS | KNOWN_TEXT
     tracked = subprocess.run(
-        ["git", "ls-files", "-z", "screens", "src-tauri/src"], cwd=REPO, capture_output=True, check=True
+        ["git", "ls-files", "-z", "screens", "librumad2/src"], cwd=REPO, capture_output=True, check=True
     ).stdout.decode().split("\0")
     sources = [REPO / f for f in tracked if f.endswith((".txt", ".rs"))]
     for p in sources:

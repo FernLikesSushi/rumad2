@@ -1,0 +1,5 @@
+display_name: RUMAD 2
+publisher_display_name: FernLikesSushi
+identity_name: me.fern.rumad2
+sign_msix: false
+install_certificate: false

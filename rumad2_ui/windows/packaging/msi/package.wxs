@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Built with WiX 5 by the packaging workflow; Fastforge has no MSI target. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- The Tauri MSI's upgrade code, so this one replaces it. Never change it. -->
+  <Package Name="RUMAD2" Manufacturer="FernLikesSushi" Version="$(Version)"
+           UpgradeCode="5279d0c6-ab9c-50b8-a679-ff83cf694cfb" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of RUMAD2 is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="rumad2" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main">
+      <Component Directory="INSTALLFOLDER">
+        <File Source="$(BuildDir)\rumad2.exe">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="RUMAD2"
+                    WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" Advertise="yes" />
+        </File>
+      </Component>
+      <Files Directory="INSTALLFOLDER" Include="$(BuildDir)\**">
+        <Exclude Files="$(BuildDir)\rumad2.exe" />
+      </Files>
+    </Feature>
+  </Package>
+</Wix>

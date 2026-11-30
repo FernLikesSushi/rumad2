@@ -1,0 +1,291 @@
+{
+  "@@locale": "en",
+  "title": "RUMAD 2 (Experimental)",
+  "loading": "Loading",
+  "close": "Close",
+  "loginHint": "SSH credentials for the RUMAD system. If left empty, defaults to the \"estudiante\" account. Estudiante account does not use a password.",
+  "usernamePlaceholder": "SSH Username",
+  "passwordPlaceholder": "SSH Password",
+  "connect": "Connect",
+  "resumeSession": "Resume session",
+  "connecting": "Connecting...",
+  "connectTagline1": "A friendly face to what you've already known.",
+  "connectTagline2": "A fresh coat of paint on a rusty old machine.",
+  "connectTagline3": "With a touch of modernity and a dash of nostalgia.",
+  "lokiModeBadge": "Loki Mode",
+  "lokiModeToast": "Loki mode enabled.",
+  "disconnectedTitle": "Session ended",
+  "disconnectedHint": "The remote system ended the session (PROCESO CONCLUIDO).",
+  "reconnect": "Reconnect",
+  "unknownHint": "Screen not recognized yet:",
+  "sendPlaceholder": "Send text...",
+  "login": "Log in",
+  "send": "Send",
+  "logout": "Log out",
+  "errorTitle": "Error",
+  "noticeTitle": "Notice",
+  "authTitle": "Authentication",
+  "developerMode": "Developer mode",
+  "settings": "Settings",
+  "devScreens": "Dev screens",
+  "developerModeOff": "Developer mode is off.",
+  "navConnect": "Home",
+  "navClassEditor": "Class Profiles",
+  "navMap": "Map",
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "madeWith": "Made with",
+  "footerBio": "By a software engineer who loves sushi, cake and exploding kittens.",
+  "continueLabel": "Continue",
+  "screenExit": "Leave this screen",
+  "weeklyScheduleTitle": "Class Schedule",
+  "universalHour": "Universal Hour",
+  "weekdaysShortMon": "Mon",
+  "weekdaysShortTue": "Tue",
+  "weekdaysShortWed": "Wed",
+  "weekdaysShortThu": "Thu",
+  "weekdaysShortFri": "Fri",
+  "weekdaysShortSat": "Sat",
+  "loginFieldsIdNumberLabel": "ID Number",
+  "loginFieldsIdNumberHint": "e.g. 802-99-9999",
+  "loginFieldsAccessCodeLabel": "Permanent Access Code",
+  "loginFieldsAccessCodeHint": "e.g. 1234",
+  "loginFieldsSsnLast4Label": "Social Security (last 4)",
+  "loginFieldsSsnLast4Hint": "e.g. 1234",
+  "loginFieldsBirthDateLabel": "Date of Birth",
+  "loginFieldsBirthDateHint": "e.g. MMDDYYYY",
+  "loginPrivacyNotice": "This data is not stored or transmitted anywhere except to the official TUI backend, and is only used to log in and fetch your schedule.",
+  "menuTitlesMainMenu": "MAIN MENU",
+  "menuTitlesMenuDespliegue": "OTHER INFORMATION",
+  "menuTitlesSelectPeriod": "Select Semester",
+  "horarioMatriculaTitle": "Enrollment Schedule",
+  "searchHintsHorarioCurso": "Course (e.g. QUIM3001L) - you may enter just the subject (QUIM) to see all courses in that subject",
+  "searchHintsHorarioSeccion": "Section (e.g. 001#) Leave blank to see all sections",
+  "processingTitle": "Still processing...",
+  "matriculaTitle": "E N R O L L M E N T",
+  "sectionClosed": "Closed",
+  "matriculaSectionPrompt": "Section for {course}",
+  "@matriculaSectionPrompt": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "matriculaColumnsCourse": "Course",
+  "matriculaColumnsSection": "Section",
+  "matriculaColumnsCredits": "Cr.",
+  "matriculaColumnsStatus": "Grade",
+  "courseResultsColumnsSection": "Sec.",
+  "courseResultsColumnsRoom": "Room",
+  "courseResultsColumnsSchedule": "Schedule",
+  "courseResultsColumnsCredits": "Cr.",
+  "courseResultsColumnsProfessor": "Professor",
+  "courseResultsColumnsCapacity": "Cap.",
+  "courseResultsColumnsUsed": "Used",
+  "courseResultsColumnsAvailable": "Avail.",
+  "weeklyScheduleColumnsPeriod": "Period",
+  "confirmedScheduleTitle": "Confirmed Schedule",
+  "confirmedScheduleColumnsCourse": "Course",
+  "confirmedScheduleColumnsSection": "Section",
+  "confirmedScheduleColumnsCredits": "Cr.",
+  "confirmedScheduleColumnsRoom": "Room",
+  "confirmedScheduleColumnsProfessor": "Professor",
+  "curriculumTitle": "Curriculum Evaluation",
+  "curriculumSemestersFirst": "First Semester",
+  "curriculumSemestersSecond": "Second Semester",
+  "curriculumPagesNotUsed": "Courses not used in the curriculum",
+  "curriculumPagesNotTaken": "Curriculum courses not yet taken",
+  "curriculumPagesSummary": "Credits",
+  "curriculumPagesIndices": "Indices",
+  "curriculumColumnsCourse": "Course",
+  "curriculumColumnsCredits": "Cr.",
+  "curriculumColumnsSection": "Sec.",
+  "curriculumColumnsGrade": "Grade",
+  "curriculumColumnsHonorPoints": "H.P.",
+  "curriculumColumnsTerm": "Term",
+  "curriculumColumnsGpa": "GPA",
+  "curriculumStatusEnrolled": "Enrolled",
+  "curriculumStatusPending": "Pending",
+  "curriculumCreditsCurriculum": "Curriculum",
+  "curriculumCreditsApproved": "Approved",
+  "curriculumCreditsRemaining": "Remaining",
+  "curriculumCreditsEnrolled": "Enrolled",
+  "curriculumIndicesMajor": "Major",
+  "curriculumIndicesGraduation": "Graduation",
+  "curriculumIndicesGeneral": "Overall",
+  "curriculumCategoryMajor": "Major course",
+  "curriculumCategoryFreeElective": "Free elective",
+  "curriculumCategoryNaturalSciences": "Natural sciences",
+  "curriculumCategoryProfessionalElective": "Professional elective",
+  "curriculumCategoryPhysicalEducation": "Physical education",
+  "curriculumCategorySocialSciencesHumanities": "Social sciences & humanities",
+  "curriculumCategoryRecommendedElective": "Recommended elective",
+  "curriculumCategoryLanguageElective": "Language elective",
+  "syncQuotaExceeded": "Sync limit reached: profile changes will only be saved on this device.",
+  "syncConflictCopy": "\"{name}\" was edited on another device; your version was saved as \"{copy}\".",
+  "@syncConflictCopy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "copy": {
+        "type": "String"
+      }
+    }
+  },
+  "customSectionDialogTitle": "Add section manually",
+  "customSectionDialogCredits": "Credits",
+  "customSectionDialogOptional": "(optional)",
+  "customSectionDialogStart": "Start time",
+  "customSectionDialogEnd": "End time",
+  "customSectionDialogAddTime": "Add another time",
+  "customSectionDialogRemoveTime": "Remove time",
+  "customSectionDialogAdd": "Add",
+  "customSectionDialogCancel": "Cancel",
+  "customSectionDialogDuplicateError": "This section is already in the profile.",
+  "customSectionDialogTimeError": "End time must be after start time.",
+  "enrollAll": "Enroll all",
+  "launcherTitle": "What do you want to do?",
+  "launcherTerm": "Term",
+  "launcherFlowsCurriculumLabel": "Curriculum",
+  "launcherFlowsCurriculumDescription": "Your curriculum evaluation",
+  "launcherFlowsRegistrationLabel": "Registration",
+  "launcherFlowsRegistrationDescription": "The courses you're registered in",
+  "launcherFlowsCourseSearchLabel": "Course search",
+  "launcherFlowsCourseSearchDescription": "Open sections of a course",
+  "launcherFlowsMatriculateLabel": "Matriculate",
+  "launcherFlowsMatriculateDescription": "Add, drop or change sections",
+  "launcherAdvanced": "Advanced mode",
+  "launcherAdvancedDescription": "Browse the system screen by screen",
+  "launcherHome": "Home",
+  "enrollDialogTitle": "Enroll profile",
+  "enrollDialogTerm": "Term",
+  "enrollDialogTermsFirstSemester": "1st semester",
+  "enrollDialogTermsSecondSemester": "2nd semester",
+  "enrollDialogTermsFirstSummer": "1st summer or extended summer",
+  "enrollDialogTermsSecondSummer": "2nd summer or early admission",
+  "enrollDialogCredentials": "Login details",
+  "enrollDialogCredentialsSaved": "Kept in memory until you close the app.",
+  "enrollDialogCredentialsMissing": "Enter your login details to enroll.",
+  "enrollDialogCredentialsRejected": "The system rejected your login details. Enter them again.",
+  "enrollDialogChangeCredentials": "Change",
+  "enrollDialogForgetCredentials": "Forget",
+  "enrollDialogSaveCredentials": "Save",
+  "enrollDialogStart": "Enroll",
+  "enrollDialogStop": "Stop",
+  "enrollDialogClose": "Close",
+  "enrollDialogAttempt": "Attempt {attempt} of {max}",
+  "@enrollDialogAttempt": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "enrollDialogRetrying": "Retrying: {reason}",
+  "@enrollDialogRetrying": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "enrollDialogDone": "Finished.",
+  "enrollDialogCancelled": "Stopped.",
+  "enrollDialogFailed": "Failed: {reason}",
+  "@enrollDialogFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "enrollDialogStatusPending": "Pending",
+  "enrollDialogStatusRunning": "In progress",
+  "enrollDialogStatusDone": "Enrolled",
+  "enrollDialogStatusSkipped": "Already enrolled",
+  "enrollDialogStatusFailed": "Failed",
+  "newProfileDialogTitle": "New class profile",
+  "newProfileDialogNamePlaceholder": "Profile name",
+  "newProfileDialogCreate": "Create",
+  "newProfileDialogCancel": "Cancel",
+  "newProfileDialogDuplicateError": "A profile with that name already exists.",
+  "classPreviewPicker": "Select a class profile",
+  "exportProfile": "Export profile",
+  "importProfile": "Import profile",
+  "profileExported": "Exported \"{name}\".",
+  "@profileExported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileExportFailed": "Couldn't export the profile: {error}",
+  "@profileExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileImported": "Imported \"{name}\".",
+  "@profileImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileImportFailed": "Couldn't import the profile: {error}",
+  "@profileImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "classPreviewViewTable": "Table",
+  "classPreviewViewCalendar": "Calendar",
+  "classPreviewEmpty": "Select or create a profile to see its courses.",
+  "totalCredits": "Total credits",
+  "classProfileColumnsCourse": "Course",
+  "classProfileColumnsSection": "Section",
+  "classProfileColumnsRoom": "Room",
+  "classProfileColumnsSchedule": "Schedule",
+  "classProfileColumnsCredits": "Cr.",
+  "classProfileColumnsProfessor": "Professor",
+  "addToClassProfile": "Add to {profileName}",
+  "@addToClassProfile": {
+    "placeholders": {
+      "profileName": {
+        "type": "String"
+      }
+    }
+  },
+  "addToClassProfileDisabledHint": "Select a class profile first",
+  "removeFromClassProfile": "Remove from class profile",
+  "courseAddedToast": "Course added to class profile.",
+  "courseRemovedToast": "Course removed from class profile.",
+  "openInMapsGoogle": "Open in Google Maps",
+  "openInMapsApple": "Open in Apple Maps",
+  "openInMapsWaze": "Open in Waze",
+  "roomCodePlaceholder": "Room code (e.g. S200)",
+  "roomCodeListButton": "View all rooms",
+  "roomCodeListTitle": "Room codes",
+  "disclaimerNotice": "RUMAD2 is not affiliated with, endorsed by, or sponsored by the University of Puerto Rico at Mayagüez (UPRM). \"RUMAD\", \"UPRM\", and the university's other names and marks are the property of UPRM.",
+  "termsOfServiceTitle": "Terms of Service",
+  "termsOfServiceBody1": "RUMAD2 is an unofficial, independent client for the University of Puerto Rico at Mayagüez's (UPRM) student registration system. It is not affiliated with, endorsed by, or sponsored by UPRM or the University of Puerto Rico. \"UPRM\", \"RUMAD\" (as the official system's own name), and any other university name, logo, or mark referenced in this app are the property of their respective owners and are used here strictly to describe the system this app connects to.",
+  "termsOfServiceBody2": "This app works by connecting, over SSH, directly to UPRM's own official system using the credentials you provide. Those credentials are sent only to that official system and are not stored or transmitted anywhere else.",
+  "termsOfServiceBody3": "This app is provided \"as is\", without warranty of any kind, express or implied, including but not limited to warranties of uninterrupted operation, accuracy of the information displayed, or availability of the remote system, which is entirely outside our control.",
+  "termsOfServiceBody4": "You are responsible for verifying any critical information (registration, schedule, deadlines, balances, etc.) directly against UPRM's official systems before acting on it.",
+  "termsOfServiceBody5": "To the fullest extent permitted by law, this app's developers and maintainers are not liable for any damages, losses, or harm of any kind arising from the use of, or inability to use, this app, including registration errors.",
+  "termsOfServiceBody6": "Use of this app is also subject to UPRM's own applicable terms, policies, and regulations governing use of its systems.",
+  "termsOfServiceBody7": "These terms may be updated at any time; continued use of the app after a change constitutes acceptance of the revised terms.",
+  "sessionTitle": "Session",
+  "notPortedYet": "Not available yet"
+}

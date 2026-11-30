@@ -75,7 +75,11 @@ pub(super) fn extract_starred_notice(raw: &str) -> Option<String> {
     extract_matching_line(raw, starred_notice_pattern())
         .filter(|message| message != COURSE_RESULTS_TITLE)
         // A spaced-out title like "I N G E N I E R I A" (curriculum faculty heading), not a message.
-        .filter(|message| !message.split_whitespace().all(|word| word.chars().count() == 1))
+        .filter(|message| {
+            !message
+                .split_whitespace()
+                .all(|word| word.chars().count() == 1)
+        })
 }
 
 /// See this module's doc comment -- checked at low priority. Deliberately
@@ -139,7 +143,12 @@ mod tests {
         // modeled, but its "<< ... >>" disclaimer should still be pulled
         // out as a Dialog::Notice rather than left buried in raw text.
         let result = classify(EVALUO_PAGO);
-        let Some(Dialog::Notice { message, input_required, .. }) = &result.dialog else {
+        let Some(Dialog::Notice {
+            message,
+            input_required,
+            ..
+        }) = &result.dialog
+        else {
             panic!("expected a Notice dialog");
         };
         assert_eq!(

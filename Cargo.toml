@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["src-tauri", "librumad2"]
+members = ["librumad2", "rumad2_ui/rust"]
 
 
 [profile.release]

@@ -1,0 +1,28 @@
+PODS:
+  - FlutterMacOS (1.0.0)
+  - icloud_storage_sync (0.0.1):
+    - FlutterMacOS
+  - rust_lib_rumad2_ui (0.0.1):
+    - FlutterMacOS
+
+DEPENDENCIES:
+  - FlutterMacOS (from `Flutter/ephemeral`)
+  - icloud_storage_sync (from `Flutter/ephemeral/.symlinks/plugins/icloud_storage_sync/macos`)
+  - rust_lib_rumad2_ui (from `Flutter/ephemeral/.symlinks/plugins/rust_lib_rumad2_ui/macos`)
+
+EXTERNAL SOURCES:
+  FlutterMacOS:
+    :path: Flutter/ephemeral
+  icloud_storage_sync:
+    :path: Flutter/ephemeral/.symlinks/plugins/icloud_storage_sync/macos
+  rust_lib_rumad2_ui:
+    :path: Flutter/ephemeral/.symlinks/plugins/rust_lib_rumad2_ui/macos
+
+SPEC CHECKSUMS:
+  FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
+  icloud_storage_sync: 3b30c5f6b32f2ce598af9138c8e3796c211db550
+  rust_lib_rumad2_ui: c8512e419d689022aaacc242d8ac930a9e6326a1
+
+PODFILE CHECKSUM: 1e95c36afbfd1cb6423ceca4de7a8e1b256fb6ac
+
+COCOAPODS: 1.17.0

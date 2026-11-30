@@ -32,9 +32,13 @@ pub enum CurriculumPage {
         second: Vec<CurriculumCourse>,
     },
     /// "Cursos que NO se usaron en el Curriculo".
-    NotUsed { courses: Vec<CurriculumCourse> },
+    NotUsed {
+        courses: Vec<CurriculumCourse>,
+    },
     /// "Cursos del curriculo que NO ha tomado".
-    NotTaken { courses: Vec<PendingCourse> },
+    NotTaken {
+        courses: Vec<PendingCourse>,
+    },
     Summary(CurriculumSummary),
 }
 
@@ -138,7 +142,10 @@ const COURSE: &str = r"([A-Z]{4} ?(?:\d{4}[A-Z]?|\*{4}))";
 
 fn course_cell() -> &'static Regex {
     static P: OnceLock<Regex> = OnceLock::new();
-    regex(&P, &format!(r"^\s*([+&@%!?/^]*)\s*{COURSE}\s+(\d{{1,2}})\s*(.*?)\s*$"))
+    regex(
+        &P,
+        &format!(r"^\s*([+&@%!?/^]*)\s*{COURSE}\s+(\d{{1,2}})\s*(.*?)\s*$"),
+    )
 }
 
 fn status(rest: &str) -> CourseStatus {
@@ -155,12 +162,16 @@ fn status(rest: &str) -> CourseStatus {
         };
     }
     if let Some(c) = enrolled.captures(rest) {
-        return CourseStatus::Enrolled { section: c[1].to_string() };
+        return CourseStatus::Enrolled {
+            section: c[1].to_string(),
+        };
     }
     if rest.chars().all(|c| c == '-' || c.is_whitespace()) {
         return CourseStatus::Pending;
     }
-    CourseStatus::Note { text: rest.to_string() }
+    CourseStatus::Note {
+        text: rest.to_string(),
+    }
 }
 
 fn parse_course(cell: &str) -> Option<CurriculumCourse> {
@@ -178,7 +189,9 @@ fn two_column_courses(raw: &str) -> (Vec<CurriculumCourse>, Vec<CurriculumCourse
     let mut first = Vec::new();
     let mut second = Vec::new();
     for line in raw.lines() {
-        let Some((left, right)) = line.split_once("||") else { continue };
+        let Some((left, right)) = line.split_once("||") else {
+            continue;
+        };
         first.extend(parse_course(left));
         second.extend(parse_course(right));
     }
@@ -187,13 +200,19 @@ fn two_column_courses(raw: &str) -> (Vec<CurriculumCourse>, Vec<CurriculumCourse
 
 fn year_label(raw: &str) -> Option<String> {
     static P: OnceLock<Regex> = OnceLock::new();
-    let pattern = regex(&P, r"(?m)^\s*(PRIMER|SEGUNDO|TERCER|CUARTO|QUINTO|SEXTO)\s+ANO\s*$");
+    let pattern = regex(
+        &P,
+        r"(?m)^\s*(PRIMER|SEGUNDO|TERCER|CUARTO|QUINTO|SEXTO)\s+ANO\s*$",
+    );
     pattern.captures(raw).map(|c| format!("{} ANO", &c[1]))
 }
 
 fn not_taken(raw: &str) -> Vec<PendingCourse> {
     static P: OnceLock<Regex> = OnceLock::new();
-    let cell = regex(&P, &format!(r"^\s*([+&@%!?/^]*)\s*{COURSE}\s+(\d{{1,2}})\s*$"));
+    let cell = regex(
+        &P,
+        &format!(r"^\s*([+&@%!?/^]*)\s*{COURSE}\s+(\d{{1,2}})\s*$"),
+    );
     raw.lines()
         .filter(|line| line.contains("||"))
         .flat_map(|line| line.split("||"))
@@ -213,7 +232,10 @@ fn summary(raw: &str) -> Option<CurriculumSummary> {
     static COUNT: OnceLock<Regex> = OnceLock::new();
     static INDEX: OnceLock<Regex> = OnceLock::new();
     let count_pattern = regex(&COUNT, r"([A-Z][A-Z ]*?)\s*=\s*(\d+)");
-    let index_pattern = regex(&INDEX, r"(?m)^\s*\^?([A-Z]+)\s*:\s+(\d+)\s+(\d+)\s+(\d+\.\d+)\s*$");
+    let index_pattern = regex(
+        &INDEX,
+        r"(?m)^\s*\^?([A-Z]+)\s*:\s+(\d+)\s+(\d+)\s+(\d+\.\d+)\s*$",
+    );
 
     let count = |label: &str| {
         count_pattern
@@ -252,7 +274,10 @@ fn footer_options(raw: &str) -> Vec<MenuOption> {
     let footer = raw.lines().find(|l| l.contains(DETECT_HINT)).unwrap_or("");
     pattern
         .captures_iter(footer)
-        .map(|c| MenuOption { key: c[2].to_string(), label: c[1].to_string() })
+        .map(|c| MenuOption {
+            key: c[2].to_string(),
+            label: c[1].to_string(),
+        })
         .collect()
 }
 
@@ -262,15 +287,24 @@ pub(super) fn scrape(raw: &str) -> Option<CurriculumScreen> {
         courses.extend(right);
         CurriculumPage::NotUsed { courses }
     } else if raw.contains("NO ha tomado") {
-        CurriculumPage::NotTaken { courses: not_taken(raw) }
+        CurriculumPage::NotTaken {
+            courses: not_taken(raw),
+        }
     } else if raw.contains("CREDITOS:") {
         CurriculumPage::Summary(summary(raw)?)
     } else {
         let year = year_label(raw)?;
         let (first, second) = two_column_courses(raw);
-        CurriculumPage::Year { year, first, second }
+        CurriculumPage::Year {
+            year,
+            first,
+            second,
+        }
     };
-    Some(CurriculumScreen { page, options: footer_options(raw) })
+    Some(CurriculumScreen {
+        page,
+        options: footer_options(raw),
+    })
 }
 
 #[cfg(test)]
@@ -288,7 +322,10 @@ mod tests {
 
     fn page(raw: &str) -> CurriculumPage {
         let classified = classify(raw);
-        assert_eq!(classified.dialog, None, "no dialog expected over a curriculum page");
+        assert_eq!(
+            classified.dialog, None,
+            "no dialog expected over a curriculum page"
+        );
         let TuiScreen::Curriculum(screen) = classified.screen else {
             panic!("expected Curriculum");
         };
@@ -302,7 +339,12 @@ mod tests {
 
     #[test]
     fn first_year_page_with_faculty_heading() {
-        let CurriculumPage::Year { year, first, second } = page(FIRST_YEAR) else {
+        let CurriculumPage::Year {
+            year,
+            first,
+            second,
+        } = page(FIRST_YEAR)
+        else {
             panic!("expected Year");
         };
         assert_eq!(year, "PRIMER ANO");
@@ -322,18 +364,33 @@ mod tests {
                 },
             }
         );
-        assert_eq!(first[3].status, CourseStatus::Note { text: "APROB.- NIV.AV.".into() });
+        assert_eq!(
+            first[3].status,
+            CourseStatus::Note {
+                text: "APROB.- NIV.AV.".into()
+            }
+        );
         assert_eq!(first[4].category, "^");
         assert_eq!(second[5].course, "CIIC 4656");
     }
 
     #[test]
     fn enrolled_and_pending_courses() {
-        let CurriculumPage::Year { year, first, second } = page(THIRD_YEAR) else {
+        let CurriculumPage::Year {
+            year,
+            first,
+            second,
+        } = page(THIRD_YEAR)
+        else {
             panic!("expected Year");
         };
         assert_eq!(year, "TERCER ANO");
-        assert_eq!(first[0].status, CourseStatus::Enrolled { section: "080".into() });
+        assert_eq!(
+            first[0].status,
+            CourseStatus::Enrolled {
+                section: "080".into()
+            }
+        );
         assert_eq!(second[1].status, CourseStatus::Pending);
     }
 
@@ -366,7 +423,14 @@ mod tests {
             panic!("expected NotTaken");
         };
         assert_eq!(courses.len(), 13);
-        assert_eq!(courses[10], PendingCourse { category: "&".into(), course: "SOHU****".into(), credits: 9 });
+        assert_eq!(
+            courses[10],
+            PendingCourse {
+                category: "&".into(),
+                course: "SOHU****".into(),
+                credits: 9
+            }
+        );
         assert_eq!(courses[12].category, "@");
     }
 
@@ -377,7 +441,12 @@ mod tests {
         };
         assert_eq!(
             summary.credits,
-            SummaryCredits { curriculum: 153, approved: 99, remaining: 51, enrolled: 26 }
+            SummaryCredits {
+                curriculum: 153,
+                approved: 99,
+                remaining: 51,
+                enrolled: 26
+            }
         );
         assert_eq!(summary.indices.major.credits, 53);
         assert_eq!(summary.indices.major.honor_points, 73);

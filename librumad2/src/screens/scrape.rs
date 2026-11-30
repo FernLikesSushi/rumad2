@@ -26,7 +26,8 @@ fn schedule_pattern() -> &'static Regex {
     // `confirmed_schedule.rs`'s rows aren't fixed-width (see its own doc
     // comment) and need to search for this span within a larger string.
     PATTERN.get_or_init(|| {
-        Regex::new(r"(?i)([LMWJVS]+)\s+(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*(am|pm)?").unwrap()
+        Regex::new(r"(?i)([LMWJVS]+)\s+(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*(am|pm)?")
+            .unwrap()
     })
 }
 
@@ -190,8 +191,16 @@ mod tests {
         assert_eq!(
             meetings,
             vec![
-                Meeting { day: 1, start_minutes: 10 * 60 + 30, end_minutes: 12 * 60 + 20 },
-                Meeting { day: 3, start_minutes: 10 * 60 + 30, end_minutes: 12 * 60 + 20 },
+                Meeting {
+                    day: 1,
+                    start_minutes: 10 * 60 + 30,
+                    end_minutes: 12 * 60 + 20
+                },
+                Meeting {
+                    day: 3,
+                    start_minutes: 10 * 60 + 30,
+                    end_minutes: 12 * 60 + 20
+                },
             ]
         );
     }

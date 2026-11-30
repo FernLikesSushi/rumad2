@@ -9,11 +9,10 @@
 //!
 //! `#[tokio::test]`, not `#[test]` -- `TuiSession`/`RumadScreen` are
 //! `async fn` (russh, this app's SSH library, is async-only), so this
-//! integration crate needs its own runtime to drive them, same as
-//! `commands::exec::act` does inside the app itself.
+//! integration crate needs its own runtime to drive them.
 //!
 //! Drives screens through `librumad2::puppet::Puppet`, which dispatches
-//! through `RumadScreen` (the same trait `commands::interact::send` uses)
+//! through `RumadScreen` (the same path the app uses)
 //! and settles each result, rather than poking `TuiSession` directly.
 //!
 //! Most tests here use only `config::DEFAULT_USERNAME`/`DEFAULT_PASSWORD`
@@ -67,9 +66,10 @@ async fn open_course_search(p: &mut Puppet) -> anyhow::Result<()> {
         Step::Select("6"),
         Step::Expect("HorarioSemester", |c| is_menu(c, MenuKind::HorarioSemester)),
         Step::Select("1"),
-        Step::Expect("Search(HorarioCurso)", |c| {
-            matches!(&c.screen, TuiScreen::Search(s) if s.search == SearchKind::HorarioCurso)
-        }),
+        Step::Expect(
+            "Search(HorarioCurso)",
+            |c| matches!(&c.screen, TuiScreen::Search(s) if s.search == SearchKind::HorarioCurso),
+        ),
     ])
     .await?;
     Ok(())
@@ -79,7 +79,9 @@ async fn open_course_search(p: &mut Puppet) -> anyhow::Result<()> {
 #[ignore = "hits the real production RUMAD system over the network -- opt in with `cargo test --test production -- --ignored`"]
 async fn connects_and_classifies_main_menu() -> anyhow::Result<()> {
     let p = connect_as_shared_account().await?;
-    p.expect("the shared account's MainMenu", |c| is_menu(c, MenuKind::MainMenu))?;
+    p.expect("the shared account's MainMenu", |c| {
+        is_menu(c, MenuKind::MainMenu)
+    })?;
     p.close().await;
     Ok(())
 }
@@ -123,13 +125,19 @@ async fn searches_course_schedule_and_continues() -> anyhow::Result<()> {
         "expected CourseResults, got {:?}",
         classified.screen
     );
-    assert!(classified.can_continue, "CourseResults should report can_continue");
+    assert!(
+        classified.can_continue,
+        "CourseResults should report can_continue"
+    );
 
     // "Enter to continue" -- confirms the keystroke is accepted rather
     // than left dangling.
     let classified = p.continue_screen().await?;
     assert!(
-        matches!(&classified.screen, TuiScreen::CourseResults(_) | TuiScreen::Menu(_)),
+        matches!(
+            &classified.screen,
+            TuiScreen::CourseResults(_) | TuiScreen::Menu(_)
+        ),
         "expected to still be on a recognized screen after continuing, got {:?}",
         classified.screen
     );
@@ -209,11 +217,13 @@ async fn reaches_login_screen_with_real_account() -> anyhow::Result<()> {
         ..Default::default()
     })
     .await
-        .context("failed to connect with the provided real account")?;
+    .context("failed to connect with the provided real account")?;
     let mut p = Puppet::new(session, SETTLE_TIMEOUT).await?;
 
     match &p.select("2").await?.screen {
-        TuiScreen::Login(login) => assert_eq!(login.fields.len(), 4, "expected Login's 4 fixed fields"),
+        TuiScreen::Login(login) => {
+            assert_eq!(login.fields.len(), 4, "expected Login's 4 fixed fields")
+        }
         other => anyhow::bail!("expected the Login screen, got {other:?}"),
     }
 

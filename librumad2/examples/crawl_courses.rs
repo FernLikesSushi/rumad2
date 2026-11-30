@@ -65,7 +65,9 @@ async fn main() -> anyhow::Result<()> {
     match args.first().map(String::as_str) {
         Some("crawl") if args.len() == 4 => crawl(&args[1], &args[2], &args[3]).await,
         Some("merge") if args.len() >= 3 => merge(&args[1], &args[2..]),
-        _ => bail!("usage: crawl <prefixes.txt> <semester 1-4> <out.json> | merge <out.json> <in.json>..."),
+        _ => bail!(
+            "usage: crawl <prefixes.txt> <semester 1-4> <out.json> | merge <out.json> <in.json>..."
+        ),
     }
 }
 
@@ -124,7 +126,11 @@ async fn crawl(prefixes_path: &str, semester: &str, out: &str) -> anyhow::Result
         courses,
     };
     std::fs::write(out, serde_json::to_string_pretty(&crawl)? + "\n")?;
-    eprintln!("wrote {} courses for {} to {out}", crawl.courses.len(), crawl.term);
+    eprintln!(
+        "wrote {} courses for {} to {out}",
+        crawl.courses.len(),
+        crawl.term
+    );
     Ok(())
 }
 
@@ -177,7 +183,10 @@ async fn await_rejection_cleared(p: &mut Puppet, prefix: &str) -> anyhow::Result
         }
         p.refresh().await?;
     }
-    ensure!(p.screen().dialog.is_none(), "{prefix}: rejection notice never cleared");
+    ensure!(
+        p.screen().dialog.is_none(),
+        "{prefix}: rejection notice never cleared"
+    );
     Ok(())
 }
 
@@ -188,9 +197,12 @@ async fn await_rejection_cleared(p: &mut Puppet, prefix: &str) -> anyhow::Result
 /// isn't on the screen that method belongs to.
 async fn open_search(term: Term) -> anyhow::Result<Puppet> {
     let mut p = Puppet::connect(SETTLE_TIMEOUT).await?;
-    p.act(async |menu: &MenuScreen, s| menu.open_more_info(s).await).await?;
-    p.act(async |menu: &MenuScreen, s| menu.open_course_search(s).await).await?;
-    p.act(async |menu: &MenuScreen, s| menu.choose_term(s, term).await).await?;
+    p.act(async |menu: &MenuScreen, s| menu.open_more_info(s).await)
+        .await?;
+    p.act(async |menu: &MenuScreen, s| menu.open_course_search(s).await)
+        .await?;
+    p.act(async |menu: &MenuScreen, s| menu.choose_term(s, term).await)
+        .await?;
     p.expect("the course search prompt", is_course_search)?;
     Ok(p)
 }
@@ -225,7 +237,9 @@ fn merge(out: &str, inputs: &[String]) -> anyhow::Result<()> {
             by_code.entry(course.code.clone()).or_insert(course);
         }
     }
-    let registry = Registry { courses: by_code.into_values().collect() };
+    let registry = Registry {
+        courses: by_code.into_values().collect(),
+    };
     std::fs::write(out, serde_json::to_string_pretty(&registry)? + "\n")?;
     eprintln!("wrote {} courses to {out}", registry.courses.len());
     Ok(())

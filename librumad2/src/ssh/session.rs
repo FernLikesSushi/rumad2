@@ -57,7 +57,7 @@ impl client::Handler for ServerAcceptsAny {
 /// A logged-in SSH session driving an interactive PTY, with a virtual
 /// terminal (`vt100`) mirroring what a real terminal would render. Unlike
 /// the scripted, run-to-completion session this is adapted from, this one
-/// stays open across Tauri commands: connect once, then drive it one
+/// stays open across app commands: connect once, then drive it one
 /// keystroke/line at a time as the user interacts with the app.
 pub struct TuiSession {
     handle: client::Handle<ServerAcceptsAny>,
@@ -198,7 +198,7 @@ impl TuiSession {
 
     /// Feed in whatever's already waiting on the channel, without blocking
     /// to wait for more. Used by the long-lived background watcher
-    /// (`commands::exec::spawn_screen_watcher`) that ticks continuously
+    /// (the app's session watcher) that ticks continuously
     /// rather than waiting on one specific redraw the way `settle` does.
     pub async fn drain_available(&mut self) -> Result<bool> {
         let mut changed = false;

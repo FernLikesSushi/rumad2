@@ -3,9 +3,8 @@
 //! models (pick a numbered/lettered option; submit a terminated line of
 //! free text); `Login` deviates on entry (its own `login` method, see that
 //! type's doc comment) but still exits the same way every other screen
-//! does, via `exit()`. `commands::interact`'s `send` command is the one
-//! place any of this gets invoked from inside the app itself -- it
-//! re-classifies the current screen and dispatches through
+//! does, via `exit()`. `Puppet` is what invokes these for the app -- it
+//! takes the current screen and dispatches through
 //! `TuiScreen::as_rumad_screen` (in `mod.rs`, alongside `TuiScreen`'s
 //! other methods) rather than any command sending raw session input
 //! directly. `pub`, not `pub(crate)` -- `tests/production.rs` (a real
@@ -52,8 +51,14 @@ pub(super) async fn select_listed(
     key: &str,
 ) -> anyhow::Result<()> {
     if !options.iter().any(|o| o.key.eq_ignore_ascii_case(key)) {
-        let listed: Vec<_> = options.iter().map(|o| format!("{}={}", o.key, o.label)).collect();
-        anyhow::bail!("option {key:?} isn't on this screen (has {})", listed.join(", "));
+        let listed: Vec<_> = options
+            .iter()
+            .map(|o| format!("{}={}", o.key, o.label))
+            .collect();
+        anyhow::bail!(
+            "option {key:?} isn't on this screen (has {})",
+            listed.join(", ")
+        );
     }
     screen.select(session, key).await
 }

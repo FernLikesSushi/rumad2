@@ -96,7 +96,10 @@ fn parse_row(line: &str) -> Option<ConfirmedCourse> {
             let digit_end = before
                 .find(|c: char| !c.is_ascii_digit())
                 .unwrap_or(before.len());
-            (before[..digit_end].parse().unwrap_or(0), before[digit_end..].trim().to_string())
+            (
+                before[..digit_end].parse().unwrap_or(0),
+                before[digit_end..].trim().to_string(),
+            )
         }
         _ => (0, before.to_string()),
     };
@@ -154,8 +157,16 @@ mod tests {
                     room: "CM210".to_string(),
                     professor: "FIGUEROA ROBLES, IRIS A.".to_string(),
                     meetings: vec![
-                        Meeting { day: 1, start_minutes: 10 * 60, end_minutes: 10 * 60 + 50 },
-                        Meeting { day: 3, start_minutes: 10 * 60, end_minutes: 10 * 60 + 50 },
+                        Meeting {
+                            day: 1,
+                            start_minutes: 10 * 60,
+                            end_minutes: 10 * 60 + 50
+                        },
+                        Meeting {
+                            day: 3,
+                            start_minutes: 10 * 60,
+                            end_minutes: 10 * 60 + 50
+                        },
                     ],
                 },
                 ConfirmedCourse {
@@ -165,9 +176,21 @@ mod tests {
                     room: "CH119".to_string(),
                     professor: "THE LORAX".to_string(),
                     meetings: vec![
-                        Meeting { day: 1, start_minutes: 8 * 60 + 30, end_minutes: 9 * 60 + 20 },
-                        Meeting { day: 3, start_minutes: 8 * 60 + 30, end_minutes: 9 * 60 + 20 },
-                        Meeting { day: 5, start_minutes: 8 * 60 + 30, end_minutes: 9 * 60 + 20 },
+                        Meeting {
+                            day: 1,
+                            start_minutes: 8 * 60 + 30,
+                            end_minutes: 9 * 60 + 20
+                        },
+                        Meeting {
+                            day: 3,
+                            start_minutes: 8 * 60 + 30,
+                            end_minutes: 9 * 60 + 20
+                        },
+                        Meeting {
+                            day: 5,
+                            start_minutes: 8 * 60 + 30,
+                            end_minutes: 9 * 60 + 20
+                        },
                     ],
                 },
                 ConfirmedCourse {
@@ -177,8 +200,16 @@ mod tests {
                     room: "S 305".to_string(),
                     professor: "CAVE JOHNSON".to_string(),
                     meetings: vec![
-                        Meeting { day: 2, start_minutes: 14 * 60, end_minutes: 15 * 60 + 15 },
-                        Meeting { day: 4, start_minutes: 14 * 60, end_minutes: 15 * 60 + 15 },
+                        Meeting {
+                            day: 2,
+                            start_minutes: 14 * 60,
+                            end_minutes: 15 * 60 + 15
+                        },
+                        Meeting {
+                            day: 4,
+                            start_minutes: 14 * 60,
+                            end_minutes: 15 * 60 + 15
+                        },
                     ],
                 },
             ]

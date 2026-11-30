@@ -212,8 +212,16 @@ mod tests {
                 used: 32,
                 available: 0,
                 meetings: vec![
-                    Meeting { day: 2, start_minutes: 8 * 60, end_minutes: 9 * 60 + 15 },
-                    Meeting { day: 4, start_minutes: 8 * 60, end_minutes: 9 * 60 + 15 },
+                    Meeting {
+                        day: 2,
+                        start_minutes: 8 * 60,
+                        end_minutes: 9 * 60 + 15
+                    },
+                    Meeting {
+                        day: 4,
+                        start_minutes: 8 * 60,
+                        end_minutes: 9 * 60 + 15
+                    },
                 ],
             }]
         );
@@ -364,7 +372,11 @@ mod tests {
         assert_eq!(first.available, 11);
         assert_eq!(
             first.meetings,
-            vec![Meeting { day: 3, start_minutes: 8 * 60 + 15, end_minutes: 9 * 60 + 5 }]
+            vec![Meeting {
+                day: 3,
+                start_minutes: 8 * 60 + 15,
+                end_minutes: 9 * 60 + 5
+            }]
         );
 
         let second = &sections[1];
@@ -377,7 +389,11 @@ mod tests {
         assert_eq!(crosses_noon.section, "055L*");
         assert_eq!(
             crosses_noon.meetings,
-            vec![Meeting { day: 3, start_minutes: 10 * 60 + 15, end_minutes: 13 * 60 + 5 }]
+            vec![Meeting {
+                day: 3,
+                start_minutes: 10 * 60 + 15,
+                end_minutes: 13 * 60 + 5
+            }]
         );
 
         let oversubscribed = &sections[5];

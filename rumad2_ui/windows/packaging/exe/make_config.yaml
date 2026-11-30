@@ -1,0 +1,5 @@
+app_id: me.fern.rumad2
+display_name: RUMAD 2
+publisher_name: FernLikesSushi
+executable_name: rumad2.exe
+install_dir_name: "{autopf64}\\rumad2"

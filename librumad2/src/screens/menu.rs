@@ -331,8 +331,16 @@ mod tests {
         let screen = menu(MENU_DESPLIEGUE);
         assert_eq!(screen.key_for_label("Curriculo").unwrap(), "2");
         // Matches the "6" `tests/production.rs` sends to reach HorarioSemester.
-        assert_eq!(screen.key_for_label("Horario de cursos disponibles").unwrap(), "6");
-        assert!(screen.key_for_label("Horario").is_err(), "ambiguous: options 6 and 8");
+        assert_eq!(
+            screen
+                .key_for_label("Horario de cursos disponibles")
+                .unwrap(),
+            "6"
+        );
+        assert!(
+            screen.key_for_label("Horario").is_err(),
+            "ambiguous: options 6 and 8"
+        );
         assert!(screen.key_for_label("Nada").is_err());
     }
 
@@ -343,10 +351,22 @@ mod tests {
         {
             let screen = menu(raw);
             let keys: Vec<_> = screen.options.iter().map(|o| o.key.as_str()).collect();
-            for term in [Term::FirstSemester, Term::SecondSemester, Term::FirstSummer, Term::SecondSummer] {
-                assert!(keys.contains(&screen.term_key(term).unwrap()), "{term:?} on {:?}", screen.menu);
+            for term in [
+                Term::FirstSemester,
+                Term::SecondSemester,
+                Term::FirstSummer,
+                Term::SecondSummer,
+            ] {
+                assert!(
+                    keys.contains(&screen.term_key(term).unwrap()),
+                    "{term:?} on {:?}",
+                    screen.menu
+                );
             }
-            assert_eq!(screen.term_key(Term::FirstSemester).unwrap(), first_semester);
+            assert_eq!(
+                screen.term_key(Term::FirstSemester).unwrap(),
+                first_semester
+            );
             assert_eq!(screen.term_key(Term::FirstSummer).unwrap(), first_summer);
         }
         assert!(menu(MENU_DESPLIEGUE).term_key(Term::FirstSemester).is_err());

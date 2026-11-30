@@ -5,31 +5,20 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "lldb",
+      "type": "dart",
       "request": "launch",
-      "name": "Tauri Development Debug",
-      "cargo": {
-        "args": [
-          "build",
-          "--manifest-path=./src-tauri/Cargo.toml"
-        ]
-      },
-      // task for the `beforeDevCommand` if used, must be configured in `.vscode/tasks.json`
-      "preLaunchTask": "ui:dev"
+      "name": "Flutter Debug",
+      "cwd": "${workspaceFolder}/rumad2_ui",
+      "program": "lib/main.dart",
+      "flutterMode": "debug"
     },
     {
-      "type": "lldb",
+      "type": "dart",
       "request": "launch",
-      "name": "Tauri Production Debug",
-      "cargo": {
-        "args": [
-          "build",
-          "--release",
-          "--manifest-path=./src-tauri/Cargo.toml"
-        ]
-      },
-      // task for the `beforeBuildCommand` if used, must be configured in `.vscode/tasks.json`
-      "preLaunchTask": "ui:build"
+      "name": "Flutter Release",
+      "cwd": "${workspaceFolder}/rumad2_ui",
+      "program": "lib/main.dart",
+      "flutterMode": "release"
     }
   ]
 }

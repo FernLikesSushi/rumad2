@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 # Generates a local, self-signed keystore for signing release-mode Android
-# builds during development -- gen/android/app/build.gradle.kts's `release`
-# buildType has no signingConfig otherwise, so `assembleRelease`/
-# `tauri android build` produces an *unsigned* APK, which real devices
-# refuse to install ("App not installed"). Debug builds don't need this --
-# the Android Gradle Plugin auto-signs those with its own debug keystore.
+# builds. Without key.properties, rumad2_ui's `release` build is signed with
+# the debug key.
 #
 # This is a throwaway test-signing key, not a Play Store upload key: don't
 # use it for a real release. Re-running this script after deleting the
@@ -16,9 +13,9 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-android_dir="src-tauri/gen/android"
+android_dir="rumad2_ui/android"
 keystore="$android_dir/app/release-keystore.jks"
-props="$android_dir/keystore.properties"
+props="$android_dir/key.properties"
 
 if ! command -v keytool >/dev/null 2>&1; then
     echo "error: keytool not found -- install a JDK (e.g. \`brew install openjdk\`)" >&2
@@ -60,4 +57,4 @@ keyAlias=rumad2-release
 keyPassword=$storepass
 EOF
 
-echo "Wrote $keystore and $props (gitignored -- see gen/android/.gitignore and app/.gitignore)."
+echo "Wrote $keystore and $props (both gitignored -- see rumad2_ui/android/.gitignore)."

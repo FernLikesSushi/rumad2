@@ -19,13 +19,7 @@ Both `RUMAD + 2` and `librumad2` are open source and free to use. Keep in mind t
 `RUMAD + 2` is not affiliated with, endorsed by, or sponsored by the University of Puerto Rico at Mayagüez (UPRM). "RUMAD", "UPRM", and the university's other names, logos, and marks are the property of UPRM and are referenced here only to describe the system this project connects to. See the in-app Terms of Service (Settings) for the full text.
 
 # Contributing
-Contributions are welcome! The project uses the `Tauri` desktop framework with SolidJS for the frontend and Rust in the backend.
-<details>
-<summary>spoiler</summary>
-
-though I may choose to switch to Flutter for the mobile (and maybe desktop) side in the future.
-
-</details>
+Contributions are welcome! The app is written in Flutter (`rumad2_ui/`), with the scraping done in Rust (`librumad2/`).
 
 I used AI for the most daunting tasks, specifically scraping, which is why you'll find a verbose Claude.md file in the repository. 
 
@@ -34,4 +28,14 @@ I used AI for the most daunting tasks, specifically scraping, which is why you'l
 
 ## Recommended IDE Setup
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+- [VS Code](https://code.visualstudio.com/) + [Flutter](https://marketplace.visualstudio.com/items?itemName=Dart-Code.flutter) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+
+## Building
+
+Install Flutter and Rust, then:
+
+```sh
+cd rumad2_ui
+flutter pub get
+flutter run
+```

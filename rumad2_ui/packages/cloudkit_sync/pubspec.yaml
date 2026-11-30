@@ -1,0 +1,25 @@
+name: cloudkit_sync
+description: "CloudKit (CKSyncEngine) record store for rumad2_ui's class profile sync."
+publish_to: 'none'
+version: 0.0.1
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: CloudKitSyncPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: CloudKitSyncPlugin
+        sharedDarwinSource: true
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  pigeon: ^30.0.4

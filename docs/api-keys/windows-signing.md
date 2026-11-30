@@ -1,15 +1,8 @@
 # Windows code signing certificate
 
-Signs the MSIX package `build.yml`'s "Package MSIX" step hand-assembles.
-Right now it
-generates a throwaway self-signed certificate on every run purely so
-`makeappx`/`signtool` have something to sign with -- Windows refuses to
-install an *unsigned* MSIX outright, but it still only installs a
-*self-signed* one for someone who's explicitly imported and trusted
-`rumad-2-ci.cer` first (also uploaded as a workflow artifact/release
-asset). The plain `.msi`/`.exe` from `tauri-action` don't need this at all;
-they install fine unsigned, just with an unsigned-publisher SmartScreen
-warning.
+Nothing is signed on Windows yet. The `.exe` and `.msi` installers install
+with an unsigned-publisher SmartScreen warning. The MSIX can't be installed
+unsigned, so releases leave it out.
 
 ## Obtaining a real certificate
 

@@ -14,9 +14,12 @@ use librumad2::ssh::session::{TuiConfig, TuiSession};
 
 /// Waits out "Programa en Proceso"; `settle_until_ready` itself never times out.
 async fn settle(session: &mut TuiSession) -> anyhow::Result<ClassifiedScreen> {
-    tokio::time::timeout(Duration::from_secs(120), screens::settle_until_ready(session))
-        .await
-        .context("timed out waiting for the remote to finish processing")?
+    tokio::time::timeout(
+        Duration::from_secs(120),
+        screens::settle_until_ready(session),
+    )
+    .await
+    .context("timed out waiting for the remote to finish processing")?
 }
 
 fn print_screen(label: &str, c: &ClassifiedScreen) {

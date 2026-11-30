@@ -46,7 +46,10 @@ pub enum MatriculaMode {
     /// is a `select` of the section number. On success the remote shows a
     /// "transaccion procesada" notice; on failure it returns here or leaves
     /// the add.
-    Section { course: String, sections: Vec<PanelSection> },
+    Section {
+        course: String,
+        sections: Vec<PanelSection>,
+    },
 }
 
 /// One section listed in the `Section` prompt's side panel.
@@ -121,7 +124,11 @@ impl MatriculaScreen {
     }
 
     /// On the `Section` prompt: picks one of the listed open sections, e.g. "096".
-    pub async fn choose_section(&self, session: &mut TuiSession, section: &str) -> anyhow::Result<()> {
+    pub async fn choose_section(
+        &self,
+        session: &mut TuiSession,
+        section: &str,
+    ) -> anyhow::Result<()> {
         let MatriculaMode::Section { sections, .. } = &self.mode else {
             anyhow::bail!("not on the section prompt; enter_course first");
         };
@@ -130,7 +137,10 @@ impl MatriculaScreen {
             Some(_) => anyhow::bail!("section {section:?} is closed"),
             None => {
                 let listed: Vec<_> = sections.iter().map(|s| s.section.as_str()).collect();
-                anyhow::bail!("section {section:?} isn't listed (listed: {})", listed.join(", "));
+                anyhow::bail!(
+                    "section {section:?} isn't listed (listed: {})",
+                    listed.join(", ")
+                );
             }
         }
         self.select(session, section).await
@@ -139,7 +149,10 @@ impl MatriculaScreen {
     /// On the `[Altas]`/`[Bajas]`/`[Cambio]` prompt ("Abreviatura y numero
     /// de curso o FIN"): submits the course code, e.g. "FILO3001".
     pub async fn enter_course(&self, session: &mut TuiSession, course: &str) -> anyhow::Result<()> {
-        if matches!(self.mode, MatriculaMode::Actions { .. } | MatriculaMode::Section { .. }) {
+        if matches!(
+            self.mode,
+            MatriculaMode::Actions { .. } | MatriculaMode::Section { .. }
+        ) {
             anyhow::bail!("not on a course prompt; call start_add/start_drop/start_change first");
         }
         if course.trim().eq_ignore_ascii_case("FIN") {
@@ -150,7 +163,10 @@ impl MatriculaScreen {
 
     async fn select_action(&self, session: &mut TuiSession, key: &str) -> anyhow::Result<()> {
         let MatriculaMode::Actions { options } = &self.mode else {
-            anyhow::bail!("not on the Actions prompt; exit() the current {:?} prompt first", self.mode);
+            anyhow::bail!(
+                "not on the Actions prompt; exit() the current {:?} prompt first",
+                self.mode
+            );
         };
         select_listed(self, session, options, key).await
     }
@@ -180,17 +196,30 @@ pub(super) fn scrape_section_prompt(raw: &str) -> Option<MatriculaMode> {
         return None;
     }
     let lines: Vec<&str> = raw.lines().collect();
-    let Some((row, column)) = lines.iter().enumerate().find_map(|(i, l)| l.find(HEADER).map(|c| (i, c))) else {
-        return Some(MatriculaMode::Section { course: String::new(), sections: Vec::new() });
+    let Some((row, column)) = lines
+        .iter()
+        .enumerate()
+        .find_map(|(i, l)| l.find(HEADER).map(|c| (i, c)))
+    else {
+        return Some(MatriculaMode::Section {
+            course: String::new(),
+            sections: Vec::new(),
+        });
     };
-    let course = lines[row][column + HEADER.len()..].split_whitespace().collect::<Vec<_>>().join(" ");
+    let course = lines[row][column + HEADER.len()..]
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
     let sections = lines[row + 1..]
         .iter()
         .map(|l| l.get(column..).unwrap_or("").trim())
         .take_while(|panel| !panel.is_empty())
         .flat_map(str::split_whitespace)
         .filter(|s| s.len() >= 3 && s.chars().all(|c| c.is_ascii_alphanumeric()))
-        .map(|section| PanelSection { section: section.to_string(), open: true })
+        .map(|section| PanelSection {
+            section: section.to_string(),
+            open: true,
+        })
         .collect();
     Some(MatriculaMode::Section { course, sections })
 }
@@ -302,14 +331,18 @@ mod tests {
 
     #[test]
     fn classifies_the_add_section_prompt() {
-        let TuiScreen::Matricula(MatriculaScreen { mode, .. }) = classify(ALTA_SECCION).screen else {
+        let TuiScreen::Matricula(MatriculaScreen { mode, .. }) = classify(ALTA_SECCION).screen
+        else {
             panic!("expected Matricula");
         };
         assert_eq!(
             mode,
             MatriculaMode::Section {
                 course: "FILO 3001".into(),
-                sections: vec![PanelSection { section: "096".into(), open: true }],
+                sections: vec![PanelSection {
+                    section: "096".into(),
+                    open: true
+                }],
             }
         );
     }

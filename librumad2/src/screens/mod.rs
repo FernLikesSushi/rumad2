@@ -49,9 +49,8 @@
 //! paper over that). `Disconnected` is *not* derived here at all --
 //! its "PROCESO CONCLUIDO" banner text can show up without the SSH
 //! channel actually closing, so it's just another bracketed advisory as
-//! far as this module is concerned; `commands::exec::handle_scene_change`
-//! is what actually decides `Disconnected`, from the live channel's own
-//! EOF state.
+//! far as this module is concerned; `Puppet` is what actually decides
+//! `Disconnected`, from the live channel's own EOF state.
 //!
 //! **Identical screens share one struct.** Four real prompts are just a
 //! numbered/lettered list of options (`MenuScreen`, distinguished by
@@ -87,7 +86,7 @@ use serde::Serialize;
 
 // Re-exported (rather than just `pub`) at this flat `screens::` path since
 // `screens` is itself `pub` (see `lib.rs`) for use as a scraping library
-// independent of the Tauri app -- these submodules stay private so callers
+// independent of the app -- these submodules stay private so callers
 // go through this curated surface instead of the internal module layout.
 // Field types like `CourseSection` are included even though nothing inside
 // this crate names them directly: an external caller needs them to do
@@ -95,13 +94,14 @@ use serde::Serialize;
 pub use confirmed_schedule::{ConfirmedCourse, ConfirmedScheduleScreen};
 pub use course_results::{CourseResultsScreen, CourseSection};
 pub use curriculum::{
-    CourseStatus, CurriculumCourse, CurriculumPage, CurriculumScreen, CurriculumSummary, PendingCourse,
-    SummaryCredits, SummaryIndex, SummaryIndices,
+    CourseStatus, CurriculumCourse, CurriculumPage, CurriculumScreen, CurriculumSummary,
+    PendingCourse, SummaryCredits, SummaryIndex, SummaryIndices,
 };
 pub use interact::{RumadScreen, Screen};
 pub use login::{LoginField, LoginScreen};
 pub use matricula::{MatriculaMode, MatriculaScreen, PanelSection, ScheduleCourse};
 pub use menu::{MenuKind, MenuScreen, Term};
+pub use scrape::Meeting;
 pub use search::{SearchKind, SearchScreen};
 pub use weekly_schedule::{ScheduleRow, WeeklyScheduleScreen};
 
@@ -173,8 +173,8 @@ pub enum TuiScreen {
     /// The paged curriculum evaluation (`MENU DESPLIEGUE` -> "Curriculo").
     Curriculum(CurriculumScreen),
     /// The SSH channel has actually closed (`TuiSession::is_closed()`),
-    /// meaning there's nothing left to interact with -- decided by the
-    /// command layer from the live channel's EOF state, not by this
+    /// meaning there's nothing left to interact with -- decided from the
+    /// live channel's EOF state (see `Puppet`), not by this
     /// module. Not the same thing as seeing the remote's own "<<< P R O
     /// C E S O  C O N C L U I D O >>>" banner text: that can show up
     /// without the channel actually closing, so it's just an ordinary
@@ -248,14 +248,17 @@ pub enum Dialog {
     /// "Oprima Enter", "Oprima Return"), so the remote waits for the user
     /// instead of clearing the notice and redrawing on its own.
     #[serde(rename_all = "camelCase")]
-    Notice { message: String, raw: String, input_required: bool },
+    Notice {
+        message: String,
+        raw: String,
+        input_required: bool,
+    },
     /// The remote's own "<<<  Programa  en  Proceso  >>>" marquee, shown
     /// while it's still computing a result asynchronously and then
     /// redraws again on its own -- not specific to any one screen.
-    /// `commands::exec::spawn_screen_watcher` keeps polling in the
-    /// background and pushes the eventual real result to the frontend as
-    /// a `screen-changed` event, instead of the frontend needing to poll
-    /// for it.
+    /// The app's session watcher keeps polling in the background and
+    /// streams the eventual real result, so the UI never has to poll for
+    /// it.
     Processing,
 }
 
@@ -278,8 +281,18 @@ pub struct ClassifiedScreen {
 }
 
 impl ClassifiedScreen {
+    /// The screen once the SSH channel has closed.
+    pub fn disconnected() -> Self {
+        Self {
+            screen: TuiScreen::Disconnected,
+            dialog: None,
+            can_exit: false,
+            can_continue: false,
+        }
+    }
+
     /// Turns a rejection meaning "the service you tried to reach is down
-    /// right now" into an `Err`, so the command layer doesn't hand the
+    /// right now" into an `Err`, so the caller doesn't hand the
     /// frontend a dead-end screen to render. Any other `Dialog`, including
     /// other `Notice` messages, passes through unchanged.
     pub fn or_err(self) -> Result<ClassifiedScreen, String> {
@@ -335,9 +348,9 @@ pub fn classify(raw: &str) -> ClassifiedScreen {
     // surfaces it as an ordinary `Dialog::Notice` (its own dedicated
     // collapsed-text check, same as "Programa en Proceso"). Whether the
     // session is *actually* over is a live-channel fact, not a text fact
-    // -- see `commands::exec::handle_scene_change`, which checks
-    // `TuiSession::is_closed()` and overrides to `Disconnected` only when
-    // the channel has genuinely reached EOF.
+    // -- see `Puppet`, which checks `TuiSession::is_closed()` and
+    // overrides to `Disconnected` only when the channel has genuinely
+    // reached EOF.
     let collapsed: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
     let screen = classify_screen(raw);
     let can_exit = screen.as_rumad_screen().is_some_and(|s| s.can_exit());
@@ -345,7 +358,13 @@ pub fn classify(raw: &str) -> ClassifiedScreen {
     // A notice waiting on Enter must be answerable even on screens with no
     // continue of their own (e.g. `evaluo_pago.txt`, an `Unknown`).
     let can_continue = screen.as_rumad_screen().is_some_and(|s| s.can_continue())
-        || matches!(dialog, Some(Dialog::Notice { input_required: true, .. }));
+        || matches!(
+            dialog,
+            Some(Dialog::Notice {
+                input_required: true,
+                ..
+            })
+        );
     ClassifiedScreen {
         screen,
         dialog,
@@ -620,8 +639,7 @@ Opcion deseada:   ";
     fn proceso_concluido_banner_does_not_force_disconnected() {
         // The banner text alone isn't authoritative for `Disconnected`
         // (see `TuiScreen::Disconnected`'s doc comment) -- only
-        // `commands::exec::handle_scene_change`'s live `TuiSession::
-        // is_closed()` check is, which this text-only classifier has no
+        // `Puppet`'s live `TuiSession::is_closed()` check is, which this text-only classifier has no
         // access to. So this just overlays as an ordinary `Notice`.
         let raw = "\
 UNIVERSIDAD DE PUERTO RICO

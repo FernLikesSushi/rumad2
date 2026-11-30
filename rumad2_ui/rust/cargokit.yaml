@@ -1,0 +1,12 @@
+# The root workspace's release profile sets panic = "abort", which Cargo won't
+# let a member override per-package. Override it on cargokit's own build so
+# Rust panics reach Dart as exceptions instead of killing the app.
+cargo:
+  release:
+    extra_flags:
+      - --config
+      - profile.release.panic="unwind"
+  profile:
+    extra_flags:
+      - --config
+      - profile.release.panic="unwind"

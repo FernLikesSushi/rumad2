@@ -28,11 +28,15 @@ use anyhow::{bail, Context, Result};
 use crate::screens::{self, ClassifiedScreen, Dialog, Screen};
 use crate::ssh::session::TuiSession;
 
+/// Called with every screen a [`Puppet`] records, in order.
+pub type ScreenObserver = Box<dyn FnMut(&ClassifiedScreen) + Send>;
+
 /// A session plus its most recently settled screen.
 pub struct Puppet {
     session: TuiSession,
     screen: ClassifiedScreen,
     settle_timeout: Duration,
+    observer: Option<ScreenObserver>,
 }
 
 /// One step of a [`Puppet::run`] sequence.
@@ -56,11 +60,15 @@ impl Puppet {
     /// Wraps an existing session, settling its current screen first.
     pub async fn new(mut session: TuiSession, settle_timeout: Duration) -> Result<Self> {
         let screen = settle(&mut session, settle_timeout).await?;
-        Ok(Self {
+        let mut puppet = Self {
             session,
             screen,
             settle_timeout,
-        })
+            observer: None,
+        };
+        let screen = puppet.screen.clone();
+        puppet.record(screen);
+        Ok(puppet)
     }
 
     pub fn screen(&self) -> &ClassifiedScreen {
@@ -69,6 +77,30 @@ impl Puppet {
 
     pub fn session(&self) -> &TuiSession {
         &self.session
+    }
+
+    /// Calls `observer` with the current screen, then with every screen
+    /// recorded after it, including intermediate "Programa en Proceso" ones.
+    /// Replaces any earlier observer.
+    pub fn observe(&mut self, mut observer: ScreenObserver) {
+        observer(&self.screen);
+        self.observer = Some(observer);
+    }
+
+    /// Whether the SSH channel has closed; the screen is then `Disconnected`.
+    pub fn is_closed(&self) -> bool {
+        self.session.is_closed()
+    }
+
+    /// Reads whatever output has already arrived, without sending or
+    /// waiting. Returns whether the screen changed, e.g. the remote's own
+    /// redraw after "Programa en Proceso".
+    pub async fn poll(&mut self) -> Result<bool> {
+        let changed = self.session.drain_available().await?;
+        if changed || self.session.is_closed() {
+            self.record(screens::classify(&self.session.screen_text()));
+        }
+        Ok(changed)
     }
 
     /// Whether the current screen is the remote's "Programa en Proceso"
@@ -152,7 +184,7 @@ impl Puppet {
             Step::Exit => screen.exit(session).await?,
             Step::Expect(..) => unreachable!("handled above"),
         }
-        self.screen = screens::classify(&self.session.screen_text());
+        self.record(screens::classify(&self.session.screen_text()));
         Ok(&self.screen)
     }
 
@@ -176,7 +208,7 @@ impl Puppet {
         let screen = S::from_screen(&self.screen.screen)
             .with_context(|| format!("expected {}, got {:?}", S::NAME, self.screen.screen))?;
         action(screen, &mut self.session).await?;
-        self.screen = screens::classify(&self.session.screen_text());
+        self.record(screens::classify(&self.session.screen_text()));
         Ok(&self.screen)
     }
 
@@ -196,8 +228,22 @@ impl Puppet {
     }
 
     async fn resettle(&mut self) -> Result<&ClassifiedScreen> {
-        self.screen = settle(&mut self.session, self.settle_timeout).await?;
+        let screen = settle(&mut self.session, self.settle_timeout).await?;
+        self.record(screen);
         Ok(&self.screen)
+    }
+
+    /// Stores `screen` as current (as `Disconnected` once the channel has
+    /// closed) and passes it to the observer.
+    fn record(&mut self, screen: ClassifiedScreen) {
+        self.screen = if self.session.is_closed() {
+            ClassifiedScreen::disconnected()
+        } else {
+            screen
+        };
+        if let Some(observer) = &mut self.observer {
+            observer(&self.screen);
+        }
     }
 }
 
