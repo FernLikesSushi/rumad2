@@ -12,7 +12,7 @@ part 'session.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `end`, `run`, `send_disconnected`, `send`, `step`, `watch`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Inner`, `Outbox`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `fmt`, `fmt`, `from`
 // These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `default`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RumadSession>>
@@ -53,10 +53,11 @@ abstract class RumadSession implements RustOpaqueInterface {
 
   /// Opens Matricula and runs every profile transaction, pushing each
   /// status change to `on_progress` as it happens; the stream ends when
-  /// the last operation resolves. `allow_section_changes` lets adds of
+  /// the last operation resolves, or right after a final
+  /// [`TransactionEvent::Failed`]. `allow_section_changes` lets adds of
   /// courses enrolled in another section go through as section changes;
   /// otherwise those operations are reported `SectionConflict` untouched.
-  Stream<OperationProgress> runTransactions({
+  Stream<TransactionEvent> runTransactions({
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
@@ -122,4 +123,20 @@ sealed class SessionError with _$SessionError implements FrbException {
   /// Anything else: a network error, a timeout, or a screen that didn't
   /// allow the action.
   const factory SessionError.failed(String field0) = SessionError_Failed;
+}
+
+@freezed
+sealed class TransactionEvent with _$TransactionEvent {
+  const TransactionEvent._();
+
+  /// A step's latest status.
+  const factory TransactionEvent.progress({required OperationProgress update}) =
+      TransactionEvent_Progress;
+
+  /// The batch ended without finishing, as the stream's final event.
+  /// A session error travels this way because the generated Dart side
+  /// awaits the stream only -- an `Err` from the call itself would go
+  /// nowhere but an unhandled rejection.
+  const factory TransactionEvent.failed({required SessionError error}) =
+      TransactionEvent_Failed;
 }

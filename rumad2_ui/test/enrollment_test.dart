@@ -30,16 +30,19 @@ Course courseOf(Transaction t) => Course(
 OperationProgress step(Transaction op, OperationStatus status) =>
     OperationProgress(operation: op, status: status);
 
-/// Feeds one scripted screen of [OperationProgress] updates per
+TransactionEvent progress(Transaction op, OperationStatus status) =>
+    TransactionEvent.progress(update: step(op, status));
+
+/// Feeds one scripted screen of `TransactionEvent` updates per
 /// `runTransactions` call; errors can trail the updates.
 class _ScriptedSession implements RumadSession {
   _ScriptedSession(this.attempts);
 
-  final List<Stream<OperationProgress> Function()> attempts;
+  final List<Stream<TransactionEvent> Function()> attempts;
   int calls = 0;
 
   @override
-  Stream<OperationProgress> runTransactions({
+  Stream<TransactionEvent> runTransactions({
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
@@ -110,10 +113,10 @@ void main() {
   test('streamed updates surface per-operation, in order', () async {
     final runner0 = _ScriptedSession([
       () => Stream.fromIterable([
-        step(hist, OperationStatus.running),
-        step(hist, OperationStatus.done),
-        step(biol, OperationStatus.running),
-        step(biol, OperationStatus.done),
+        progress(hist, OperationStatus.running),
+        progress(hist, OperationStatus.done),
+        progress(biol, OperationStatus.running),
+        progress(biol, OperationStatus.done),
       ]),
     ]);
     final c = _container(runner0);
@@ -149,8 +152,8 @@ void main() {
     () async {
       final session = _ScriptedSession([
         () async* {
-          yield step(hist, OperationStatus.running);
-          yield step(hist, OperationStatus.done);
+          yield progress(hist, OperationStatus.running);
+          yield progress(hist, OperationStatus.done);
           throw const SessionError.failed(
             'still on SelectPeriod after 4 prompts',
           );
@@ -177,7 +180,7 @@ void main() {
   test('section conflicts survive even a failed attempt', () async {
     final session = _ScriptedSession([
       () async* {
-        yield step(hist, OperationStatus.sectionConflict);
+        yield progress(hist, OperationStatus.sectionConflict);
         throw const SessionError.failed('boom');
       },
     ]);
@@ -207,7 +210,7 @@ void main() {
       section: '015L*',
     );
     final session = _ScriptedSession([
-      () => Stream.fromIterable([step(lab, OperationStatus.done)]),
+      () => Stream.fromIterable([progress(lab, OperationStatus.done)]),
     ]);
     final c = _container(session);
     final runner = c.read(enrollmentRunnerProvider.notifier);
@@ -219,6 +222,32 @@ void main() {
     expect(state.status, EnrollmentStatus.done);
     expect(state.progress.single.operation.section, '015L*');
     expect(state.progress.single.status, OperationStatus.done);
+  });
+
+  test('a terminal Failed event fails the run like a thrown error', () async {
+    // What the Rust side sends when the chosen term never gets past
+    // SelectPeriod: the call itself cannot carry the error across the
+    // stream, so the stream's last event is the SessionError.
+    final session = _ScriptedSession([
+      () => Stream.fromIterable([
+        progress(hist, OperationStatus.running),
+        const TransactionEvent.failed(
+          error: SessionError.failed(
+            'still on SelectPeriod after 4 prompts',
+          ),
+        ),
+      ]),
+    ]);
+    final c = _container(session, deadOnReconnect: true);
+    final runner = c.read(enrollmentRunnerProvider.notifier);
+    runner.prepare([courseOf(hist), courseOf(biol)]);
+
+    await runner.enrollAll(Term.firstSemester);
+
+    final state = c.read(enrollmentRunnerProvider);
+    expect(state.status, EnrollmentStatus.failed);
+    expect(state.message, contains('still on SelectPeriod'));
+    expect(statuses(state), [OperationStatus.failed, OperationStatus.failed]);
   });
 
   test('rejected credentials clear them and stop without retrying', () async {

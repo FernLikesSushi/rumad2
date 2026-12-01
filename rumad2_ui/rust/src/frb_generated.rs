@@ -527,12 +527,12 @@ fn wire__crate__api__session__RumadSession_run_transactions_impl(
                 <crate::api::mirror_types::Credentials>::sse_decode(&mut deserializer);
             let api_allow_section_changes = <bool>::sse_decode(&mut deserializer);
             let api_on_progress = <StreamSink<
-                crate::api::mirror_types::OperationProgress,
+                crate::api::session::TransactionEvent,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
-                transform_result_sse::<_, crate::api::session::SessionError>(
+                transform_result_sse::<_, ()>(
                     (move || async move {
                         let mut api_that_guard = None;
                         let decode_indices_ =
@@ -551,15 +551,17 @@ fn wire__crate__api__session__RumadSession_run_transactions_impl(
                             }
                         }
                         let api_that_guard = api_that_guard.unwrap();
-                        let output_ok = crate::api::session::RumadSession::run_transactions(
-                            &*api_that_guard,
-                            api_operations,
-                            api_term,
-                            api_credentials,
-                            api_allow_section_changes,
-                            api_on_progress,
-                        )
-                        .await?;
+                        let output_ok = Ok::<_, ()>({
+                            crate::api::session::RumadSession::run_transactions(
+                                &*api_that_guard,
+                                api_operations,
+                                api_term,
+                                api_credentials,
+                                api_allow_section_changes,
+                                api_on_progress,
+                            )
+                            .await;
+                        })?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -1063,7 +1065,7 @@ impl SseDecode
 
 impl SseDecode
     for StreamSink<
-        crate::api::mirror_types::OperationProgress,
+        crate::api::session::TransactionEvent,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -1928,6 +1930,27 @@ impl SseDecode for crate::api::mirror_types::Transaction {
             course_code: var_courseCode,
             section: var_section,
         };
+    }
+}
+
+impl SseDecode for crate::api::session::TransactionEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_update =
+                    <crate::api::mirror_types::OperationProgress>::sse_decode(deserializer);
+                return crate::api::session::TransactionEvent::Progress { update: var_update };
+            }
+            1 => {
+                let mut var_error = <crate::api::session::SessionError>::sse_decode(deserializer);
+                return crate::api::session::TransactionEvent::Failed { error: var_error };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -3005,6 +3028,33 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::mirror_types::Tran
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::session::TransactionEvent {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::session::TransactionEvent::Progress { update } => {
+                [0.into_dart(), update.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::session::TransactionEvent::Failed { error } => {
+                [1.into_dart(), error.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::session::TransactionEvent
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::session::TransactionEvent>
+    for crate::api::session::TransactionEvent
+{
+    fn into_into_dart(self) -> crate::api::session::TransactionEvent {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::TransactionKind> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self.0 {
@@ -3157,7 +3207,7 @@ impl SseEncode
 
 impl SseEncode
     for StreamSink<
-        crate::api::mirror_types::OperationProgress,
+        crate::api::session::TransactionEvent,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -3832,6 +3882,25 @@ impl SseEncode for crate::api::mirror_types::Transaction {
         <crate::api::mirror_types::TransactionKind>::sse_encode(self.kind, serializer);
         <String>::sse_encode(self.course_code, serializer);
         <String>::sse_encode(self.section, serializer);
+    }
+}
+
+impl SseEncode for crate::api::session::TransactionEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::session::TransactionEvent::Progress { update } => {
+                <i32>::sse_encode(0, serializer);
+                <crate::api::mirror_types::OperationProgress>::sse_encode(update, serializer);
+            }
+            crate::api::session::TransactionEvent::Failed { error } => {
+                <i32>::sse_encode(1, serializer);
+                <crate::api::session::SessionError>::sse_encode(error, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 

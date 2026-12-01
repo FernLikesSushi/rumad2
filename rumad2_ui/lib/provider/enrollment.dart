@@ -83,18 +83,26 @@ class EnrollmentRunner extends _$EnrollmentRunner {
         // on an arbitrary screen, which the remote answers differently.
         final session =
             await ref.read(rumadSessionProvider.notifier).reconnect();
-        await for (final update in session.runTransactions(
+        await for (final event in session.runTransactions(
           operations: operations,
           term: term,
           credentials: credentials,
           allowSectionChanges: allowSectionChanges,
         )) {
-          latest[update.operation] = update;
-          state = EnrollmentState(
-            status: EnrollmentStatus.running,
-            attempt: attempt,
-            progress: latest.values.toList(),
-          );
+          switch (event) {
+            // A broken run arrives as this final event — the call's own
+            // error is lost on the frb stream. Rethrow it so the catch
+            // below handles it like any thrown SessionError.
+            case TransactionEvent_Failed(:final error):
+              throw error;
+            case TransactionEvent_Progress(:final update):
+              latest[update.operation] = update;
+              state = EnrollmentState(
+                status: EnrollmentStatus.running,
+                attempt: attempt,
+                progress: latest.values.toList(),
+              );
+          }
         }
         state = EnrollmentState(
           status: EnrollmentStatus.done,

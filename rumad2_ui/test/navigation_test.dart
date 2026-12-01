@@ -75,7 +75,7 @@ class _FakeSession extends RumadSession {
   }) async {}
 
   @override
-  Stream<OperationProgress> runTransactions({
+  Stream<TransactionEvent> runTransactions({
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,

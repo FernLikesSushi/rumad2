@@ -113,7 +113,7 @@ abstract class RustLibApi extends BaseApi {
     Credentials? credentials,
   });
 
-  Stream<OperationProgress> crateApiSessionRumadSessionRunTransactions({
+  Stream<TransactionEvent> crateApiSessionRumadSessionRunTransactions({
     required RumadSession that,
     required List<Transaction> operations,
     required Term term,
@@ -438,14 +438,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Stream<OperationProgress> crateApiSessionRumadSessionRunTransactions({
+  Stream<TransactionEvent> crateApiSessionRumadSessionRunTransactions({
     required RumadSession that,
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
     required bool allowSectionChanges,
   }) {
-    final onProgress = RustStreamSink<OperationProgress>();
+    final onProgress = RustStreamSink<TransactionEvent>();
     unawaited(
       handler.executeNormal(
         NormalTask(
@@ -459,10 +459,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             sse_encode_term(term, serializer);
             sse_encode_box_autoadd_credentials(credentials, serializer);
             sse_encode_bool(allowSectionChanges, serializer);
-            sse_encode_StreamSink_operation_progress_Sse(
-              onProgress,
-              serializer,
-            );
+            sse_encode_StreamSink_transaction_event_Sse(onProgress, serializer);
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
@@ -472,7 +469,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           },
           codec: SseCodec(
             decodeSuccessData: sse_decode_unit,
-            decodeErrorData: sse_decode_session_error,
+            decodeErrorData: null,
           ),
           constMeta: kCrateApiSessionRumadSessionRunTransactionsConstMeta,
           argValues: [
@@ -686,8 +683,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RustStreamSink<OperationProgress>
-  dco_decode_StreamSink_operation_progress_Sse(dynamic raw) {
+  RustStreamSink<TransactionEvent> dco_decode_StreamSink_transaction_event_Sse(
+    dynamic raw,
+  ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
   }
@@ -769,9 +767,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  OperationProgress dco_decode_box_autoadd_operation_progress(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_operation_progress(raw);
+  }
+
+  @protected
   SearchScreen dco_decode_box_autoadd_search_screen(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_search_screen(raw);
+  }
+
+  @protected
+  SessionError dco_decode_box_autoadd_session_error(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_session_error(raw);
   }
 
   @protected
@@ -1377,6 +1387,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TransactionEvent dco_decode_transaction_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return TransactionEvent_Progress(
+          update: dco_decode_box_autoadd_operation_progress(raw[1]),
+        );
+      case 1:
+        return TransactionEvent_Failed(
+          error: dco_decode_box_autoadd_session_error(raw[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
   TransactionKind dco_decode_transaction_kind(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return TransactionKind.values[raw as int];
@@ -1527,8 +1554,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RustStreamSink<OperationProgress>
-  sse_decode_StreamSink_operation_progress_Sse(SseDeserializer deserializer) {
+  RustStreamSink<TransactionEvent> sse_decode_StreamSink_transaction_event_Sse(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     throw UnimplementedError('Unreachable ()');
   }
@@ -1621,11 +1649,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  OperationProgress sse_decode_box_autoadd_operation_progress(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_operation_progress(deserializer));
+  }
+
+  @protected
   SearchScreen sse_decode_box_autoadd_search_screen(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_search_screen(deserializer));
+  }
+
+  @protected
+  SessionError sse_decode_box_autoadd_session_error(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_session_error(deserializer));
   }
 
   @protected
@@ -2349,6 +2393,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TransactionEvent sse_decode_transaction_event(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_update = sse_decode_box_autoadd_operation_progress(
+          deserializer,
+        );
+        return TransactionEvent_Progress(update: var_update);
+      case 1:
+        var var_error = sse_decode_box_autoadd_session_error(deserializer);
+        return TransactionEvent_Failed(error: var_error);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
   TransactionKind sse_decode_transaction_kind(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
@@ -2514,15 +2577,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_StreamSink_operation_progress_Sse(
-    RustStreamSink<OperationProgress> self,
+  void sse_encode_StreamSink_transaction_event_Sse(
+    RustStreamSink<TransactionEvent> self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(
       self.setupAndSerialize(
         codec: SseCodec(
-          decodeSuccessData: sse_decode_operation_progress,
+          decodeSuccessData: sse_decode_transaction_event,
           decodeErrorData: sse_decode_AnyhowException,
         ),
       ),
@@ -2630,12 +2693,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_operation_progress(
+    OperationProgress self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_operation_progress(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_search_screen(
     SearchScreen self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_search_screen(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_session_error(
+    SessionError self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_session_error(self, serializer);
   }
 
   @protected
@@ -3255,6 +3336,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_transaction_event(
+    TransactionEvent self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case TransactionEvent_Progress(update: final update):
+        sse_encode_i_32(0, serializer);
+        sse_encode_box_autoadd_operation_progress(update, serializer);
+      case TransactionEvent_Failed(error: final error):
+        sse_encode_i_32(1, serializer);
+        sse_encode_box_autoadd_session_error(error, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_transaction_kind(
     TransactionKind self,
     SseSerializer serializer,
@@ -3408,10 +3505,11 @@ class RumadSessionImpl extends RustOpaque implements RumadSession {
 
   /// Opens Matricula and runs every profile transaction, pushing each
   /// status change to `on_progress` as it happens; the stream ends when
-  /// the last operation resolves. `allow_section_changes` lets adds of
+  /// the last operation resolves, or right after a final
+  /// [`TransactionEvent::Failed`]. `allow_section_changes` lets adds of
   /// courses enrolled in another section go through as section changes;
   /// otherwise those operations are reported `SectionConflict` untouched.
-  Stream<OperationProgress> runTransactions({
+  Stream<TransactionEvent> runTransactions({
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,

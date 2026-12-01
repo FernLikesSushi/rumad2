@@ -128,7 +128,8 @@ impl RumadSession {
 
     /// Opens Matricula and runs every profile transaction, pushing each
     /// status change to `on_progress` as it happens; the stream ends when
-    /// the last operation resolves. `allow_section_changes` lets adds of
+    /// the last operation resolves, or right after a final
+    /// [`TransactionEvent::Failed`]. `allow_section_changes` lets adds of
     /// courses enrolled in another section go through as section changes;
     /// otherwise those operations are reported `SectionConflict` untouched.
     pub async fn run_transactions(
@@ -137,25 +138,34 @@ impl RumadSession {
         term: Term,
         credentials: Credentials,
         allow_section_changes: bool,
-        on_progress: StreamSink<OperationProgress>,
-    ) -> Result<(), SessionError> {
-        self.run(async |p| {
-            librumad2::transactions::run(
-                p,
-                &operations,
-                term,
-                &credentials,
-                allow_section_changes,
-                |item| {
-                    // A dropped Dart receiver just stops the feed; the batch
-                    // itself does not depend on the stream.
-                    let _ = on_progress.add(item.clone());
-                },
-            )
-            .await
-            .map(drop)
-        })
-        .await
+        on_progress: StreamSink<TransactionEvent>,
+    ) {
+        let outcome = self
+            .run(async |p| {
+                librumad2::transactions::run(
+                    p,
+                    &operations,
+                    term,
+                    &credentials,
+                    allow_section_changes,
+                    |item| {
+                        // A dropped Dart receiver just stops the feed; the batch
+                        // itself does not depend on the stream.
+                        let _ = on_progress.add(TransactionEvent::Progress {
+                            update: item.clone(),
+                        });
+                    },
+                )
+                .await
+                .map(drop)
+            })
+            .await;
+        // The generated Dart awaits only the stream, never this call's own
+        // `Err`, so a failure -- e.g. the term never leaving `SelectPeriod`
+        // -- travels as the stream's last event instead.
+        if let Err(error) = outcome {
+            let _ = on_progress.add(TransactionEvent::Failed { error });
+        }
     }
 
     /// Logs out and closes the connection; the stream then sends
@@ -190,6 +200,18 @@ impl Default for ConnectOptions {
 }
 
 /// Why a command failed. Thrown on the Dart side.
+/// One message on [`RumadSession::run_transactions`]'s stream.
+#[derive(Debug)]
+pub enum TransactionEvent {
+    /// A step's latest status.
+    Progress { update: OperationProgress },
+    /// The batch ended without finishing, as the stream's final event.
+    /// A session error travels this way because the generated Dart side
+    /// awaits the stream only -- an `Err` from the call itself would go
+    /// nowhere but an unhandled rejection.
+    Failed { error: SessionError },
+}
+
 #[derive(Debug)]
 pub enum SessionError {
     /// The session has ended.

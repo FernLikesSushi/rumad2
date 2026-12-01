@@ -55,8 +55,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RustStreamSink<OperationProgress>
-  dco_decode_StreamSink_operation_progress_Sse(dynamic raw);
+  RustStreamSink<TransactionEvent> dco_decode_StreamSink_transaction_event_Sse(
+    dynamic raw,
+  );
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -97,7 +98,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MenuScreen dco_decode_box_autoadd_menu_screen(dynamic raw);
 
   @protected
+  OperationProgress dco_decode_box_autoadd_operation_progress(dynamic raw);
+
+  @protected
   SearchScreen dco_decode_box_autoadd_search_screen(dynamic raw);
+
+  @protected
+  SessionError dco_decode_box_autoadd_session_error(dynamic raw);
 
   @protected
   UnknownScreen dco_decode_box_autoadd_unknown_screen(dynamic raw);
@@ -273,6 +280,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Transaction dco_decode_transaction(dynamic raw);
 
   @protected
+  TransactionEvent dco_decode_transaction_event(dynamic raw);
+
+  @protected
   TransactionKind dco_decode_transaction_kind(dynamic raw);
 
   @protected
@@ -326,8 +336,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RustStreamSink<OperationProgress>
-  sse_decode_StreamSink_operation_progress_Sse(SseDeserializer deserializer);
+  RustStreamSink<TransactionEvent> sse_decode_StreamSink_transaction_event_Sse(
+    SseDeserializer deserializer,
+  );
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
@@ -378,7 +389,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MenuScreen sse_decode_box_autoadd_menu_screen(SseDeserializer deserializer);
 
   @protected
+  OperationProgress sse_decode_box_autoadd_operation_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   SearchScreen sse_decode_box_autoadd_search_screen(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SessionError sse_decode_box_autoadd_session_error(
     SseDeserializer deserializer,
   );
 
@@ -576,6 +597,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Transaction sse_decode_transaction(SseDeserializer deserializer);
 
   @protected
+  TransactionEvent sse_decode_transaction_event(SseDeserializer deserializer);
+
+  @protected
   TransactionKind sse_decode_transaction_kind(SseDeserializer deserializer);
 
   @protected
@@ -638,8 +662,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_StreamSink_operation_progress_Sse(
-    RustStreamSink<OperationProgress> self,
+  void sse_encode_StreamSink_transaction_event_Sse(
+    RustStreamSink<TransactionEvent> self,
     SseSerializer serializer,
   );
 
@@ -707,8 +731,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_operation_progress(
+    OperationProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_search_screen(
     SearchScreen self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_session_error(
+    SessionError self,
     SseSerializer serializer,
   );
 
@@ -972,6 +1008,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_transaction(Transaction self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_transaction_event(
+    TransactionEvent self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_transaction_kind(

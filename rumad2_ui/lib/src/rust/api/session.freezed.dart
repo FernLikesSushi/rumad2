@@ -420,4 +420,309 @@ as String,
 
 }
 
+/// @nodoc
+mixin _$TransactionEvent {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'TransactionEvent()';
+}
+
+
+}
+
+/// @nodoc
+class $TransactionEventCopyWith<$Res>  {
+$TransactionEventCopyWith(TransactionEvent _, $Res Function(TransactionEvent) __);
+}
+
+
+/// Adds pattern-matching-related methods to [TransactionEvent].
+extension TransactionEventPatterns on TransactionEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TransactionEvent_Progress value)?  progress,TResult Function( TransactionEvent_Failed value)?  failed,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case TransactionEvent_Progress() when progress != null:
+return progress(_that);case TransactionEvent_Failed() when failed != null:
+return failed(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TransactionEvent_Progress value)  progress,required TResult Function( TransactionEvent_Failed value)  failed,}){
+final _that = this;
+switch (_that) {
+case TransactionEvent_Progress():
+return progress(_that);case TransactionEvent_Failed():
+return failed(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TransactionEvent_Progress value)?  progress,TResult? Function( TransactionEvent_Failed value)?  failed,}){
+final _that = this;
+switch (_that) {
+case TransactionEvent_Progress() when progress != null:
+return progress(_that);case TransactionEvent_Failed() when failed != null:
+return failed(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( OperationProgress update)?  progress,TResult Function( SessionError error)?  failed,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case TransactionEvent_Progress() when progress != null:
+return progress(_that.update);case TransactionEvent_Failed() when failed != null:
+return failed(_that.error);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( OperationProgress update)  progress,required TResult Function( SessionError error)  failed,}) {final _that = this;
+switch (_that) {
+case TransactionEvent_Progress():
+return progress(_that.update);case TransactionEvent_Failed():
+return failed(_that.error);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( OperationProgress update)?  progress,TResult? Function( SessionError error)?  failed,}) {final _that = this;
+switch (_that) {
+case TransactionEvent_Progress() when progress != null:
+return progress(_that.update);case TransactionEvent_Failed() when failed != null:
+return failed(_that.error);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class TransactionEvent_Progress extends TransactionEvent {
+  const TransactionEvent_Progress({required this.update}): super._();
+  
+
+ final  OperationProgress update;
+
+/// Create a copy of TransactionEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionEvent_ProgressCopyWith<TransactionEvent_Progress> get copyWith => _$TransactionEvent_ProgressCopyWithImpl<TransactionEvent_Progress>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionEvent_Progress&&(identical(other.update, update) || other.update == update));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,update);
+}
+
+@override
+String toString() {
+    return 'TransactionEvent.progress(update: $update)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransactionEvent_ProgressCopyWith<$Res> implements $TransactionEventCopyWith<$Res> {
+  factory $TransactionEvent_ProgressCopyWith(TransactionEvent_Progress value, $Res Function(TransactionEvent_Progress) _then) = _$TransactionEvent_ProgressCopyWithImpl;
+@useResult
+$Res call({
+ OperationProgress update
+});
+
+
+
+
+}
+/// @nodoc
+class _$TransactionEvent_ProgressCopyWithImpl<$Res>
+    implements $TransactionEvent_ProgressCopyWith<$Res> {
+  _$TransactionEvent_ProgressCopyWithImpl(this._self, this._then);
+
+  final TransactionEvent_Progress _self;
+  final $Res Function(TransactionEvent_Progress) _then;
+
+/// Create a copy of TransactionEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? update = null,}) {
+  return _then(TransactionEvent_Progress(
+update: null == update ? _self.update : update // ignore: cast_nullable_to_non_nullable
+as OperationProgress,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class TransactionEvent_Failed extends TransactionEvent {
+  const TransactionEvent_Failed({required this.error}): super._();
+  
+
+ final  SessionError error;
+
+/// Create a copy of TransactionEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionEvent_FailedCopyWith<TransactionEvent_Failed> get copyWith => _$TransactionEvent_FailedCopyWithImpl<TransactionEvent_Failed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionEvent_Failed&&(identical(other.error, error) || other.error == error));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,error);
+}
+
+@override
+String toString() {
+    return 'TransactionEvent.failed(error: $error)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransactionEvent_FailedCopyWith<$Res> implements $TransactionEventCopyWith<$Res> {
+  factory $TransactionEvent_FailedCopyWith(TransactionEvent_Failed value, $Res Function(TransactionEvent_Failed) _then) = _$TransactionEvent_FailedCopyWithImpl;
+@useResult
+$Res call({
+ SessionError error
+});
+
+
+$SessionErrorCopyWith<$Res> get error;
+
+}
+/// @nodoc
+class _$TransactionEvent_FailedCopyWithImpl<$Res>
+    implements $TransactionEvent_FailedCopyWith<$Res> {
+  _$TransactionEvent_FailedCopyWithImpl(this._self, this._then);
+
+  final TransactionEvent_Failed _self;
+  final $Res Function(TransactionEvent_Failed) _then;
+
+/// Create a copy of TransactionEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? error = null,}) {
+  return _then(TransactionEvent_Failed(
+error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as SessionError,
+  ));
+}
+
+/// Create a copy of TransactionEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SessionErrorCopyWith<$Res> get error {
+  
+  return $SessionErrorCopyWith<$Res>(_self.error, (value) {
+    return _then(_self.copyWith(error: value));
+  });
+}
+}
+
 // dart format on
