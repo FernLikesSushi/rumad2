@@ -3,7 +3,7 @@
 | Platform | Certificate |
 | --- | --- |
 | macOS direct download (.dmg, notarized) | **Developer ID Application** |
-| iOS TestFlight / App Store (CI job currently commented out) | **Apple Distribution** and an App Store Connect provisioning profile |
+| iOS TestFlight / App Store | **Apple Distribution** and an App Store Connect provisioning profile |
 
 ## One-time setup
 
@@ -30,7 +30,18 @@
   key-value storage (the app claims `Runner/Runner.entitlements`)
 - `APPLE_TEAM_ID`: shared with macOS
 
-The workflow doesn't upload to TestFlight yet.
+### TestFlight secrets
+
+Tag builds upload the signed IPA to TestFlight with an App Store Connect API
+key. Create a key with the Developer role in Users and Access -> Keys, then set:
+
+- `APP_STORE_CONNECT_KEY_ID`: the key ID shown next to the key
+- `APP_STORE_CONNECT_ISSUER_ID`: the issuer ID from the same page
+- `APP_STORE_CONNECT_API_KEY_BASE64`: `base64 -i AuthKey_<key ID>.p8`
+
+Uploading makes the build available in App Store Connect. After Apple finishes
+processing, select the build in TestFlight for internal or external testers.
+The workflow does not submit for review or change tester groups.
 
 ## CloudKit
 

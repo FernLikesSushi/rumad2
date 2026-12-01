@@ -66,11 +66,11 @@ and `src-tauri/` paths below are the removed originals; find them in git history
 
 ## Packaging and distribution
 
-- [x] CI packages and `v*` tag releases via [the packaging workflow](../.github/workflows/flutter-packaging.yml): Linux DEB/RPM/AppImage, Windows EXE/MSI/MSIX/ZIP, macOS DMG, Android APK. Signing is wired up but untested; iOS is disabled.
+- [x] CI packages and `v*` tag releases via [the packaging workflow](../.github/workflows/flutter-packaging.yml): Linux DEB/RPM/AppImage, Windows EXE/MSI/MSIX/ZIP, macOS DMG, Android APK and an iOS IPA uploaded to TestFlight. Signing is wired up but untested.
 - [ ] Linux: install-test `.deb`, `.rpm` and AppImage; evaluate Flatpak and Snap
 - [ ] Windows: install-test EXE and MSI; sign the MSIX
 - [ ] macOS: install-test the signed, notarized `.dmg`
 - [ ] Android: raise the version code above 1000, produce a Play Store AAB, decide on armv7
-- [ ] iOS: re-enable the build and add TestFlight upload
+- [x] iOS: re-enable the build and add TestFlight upload
 - [ ] Web: build and document hosting, if web remains a target
 - [ ] Real app icons
