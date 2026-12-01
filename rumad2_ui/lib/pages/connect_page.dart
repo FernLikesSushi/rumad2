@@ -103,17 +103,15 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     final h2 = text.titleLarge;
     final lokiMode = ref.watch(preferencesProvider.select((p) => p.lokiMode));
 
-    return SingleChildScrollView(
-      child: Column(
-        spacing: Spacing.sm,
-        children: [
-          if (lokiMode) _lokiBadge(context),
-          Text(l10n.connectTagline1, style: h1, textAlign: TextAlign.center),
-          Text(l10n.connectTagline2, style: h2, textAlign: TextAlign.center),
-          Text(l10n.connectTagline3, style: h2, textAlign: TextAlign.center),
-          FadingText(texts: _quotes, style: h2),
-        ],
-      ),
+    return Column(
+      spacing: Spacing.sm,
+      children: [
+        if (lokiMode) _lokiBadge(context),
+        Text(l10n.connectTagline1, style: h1, textAlign: TextAlign.center),
+        Text(l10n.connectTagline2, style: h2, textAlign: TextAlign.center),
+        Text(l10n.connectTagline3, style: h2, textAlign: TextAlign.center),
+        FadingText(texts: _quotes, style: h2),
+      ],
     );
   }
 
