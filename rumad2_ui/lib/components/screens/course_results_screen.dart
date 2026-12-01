@@ -58,15 +58,21 @@ class CourseResultsScreenView extends ConsumerWidget {
         const SizedBox(height: Spacing.md),
         CourseTable<CourseSection>(
           rows: screen.sections,
+          stretch: true,
           columns: [
             CourseColumn(
               l10n.courseResultsColumnsSection,
               (s) => Text(s.section),
             ),
-            CourseColumn(l10n.courseResultsColumnsRoom, (s) => Text(s.room)),
+            CourseColumn(
+              l10n.courseResultsColumnsRoom,
+              (s) => Text(s.room),
+              flex: 2,
+            ),
             CourseColumn(
               l10n.courseResultsColumnsSchedule,
               (s) => Text(s.schedule),
+              flex: 3,
             ),
             CourseColumn(
               l10n.courseResultsColumnsCredits,
@@ -76,6 +82,7 @@ class CourseResultsScreenView extends ConsumerWidget {
             CourseColumn(
               l10n.courseResultsColumnsProfessor,
               (s) => Text(s.professor),
+              flex: 4,
             ),
             CourseColumn(
               l10n.courseResultsColumnsCapacity,

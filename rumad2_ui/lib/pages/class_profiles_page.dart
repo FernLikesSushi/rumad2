@@ -636,6 +636,7 @@ class _CoursesTable extends ConsumerWidget {
     final l10n = context.l10n;
     return CourseTable<Course>(
       rows: courses,
+      stretch: true,
       columns: [
         CourseColumn(
           l10n.classProfileColumnsCourse,
@@ -645,8 +646,13 @@ class _CoursesTable extends ConsumerWidget {
         CourseColumn(
           l10n.classProfileColumnsRoom,
           (c) => RoomLink(room: c.room),
+          flex: 2,
         ),
-        CourseColumn(l10n.classProfileColumnsSchedule, (c) => Text(c.schedule)),
+        CourseColumn(
+          l10n.classProfileColumnsSchedule,
+          (c) => Text(c.schedule),
+          flex: 3,
+        ),
         CourseColumn(
           l10n.classProfileColumnsCredits,
           (c) => Text('${c.credits}'),
@@ -655,6 +661,7 @@ class _CoursesTable extends ConsumerWidget {
         CourseColumn(
           l10n.classProfileColumnsProfessor,
           (c) => Text(c.professor ?? ''),
+          flex: 3,
         ),
       ],
       card: (c, action) => CourseSectionCard(

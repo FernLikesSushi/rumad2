@@ -4,11 +4,20 @@ import 'layout.dart';
 
 /// One [CourseTable] column: its header and how to show a row's value.
 class CourseColumn<T> {
-  const CourseColumn(this.label, this.cell, {this.numeric = false});
+  const CourseColumn(
+    this.label,
+    this.cell, {
+    this.numeric = false,
+    this.flex = 1,
+  });
 
   final String label;
   final Widget Function(T row) cell;
   final bool numeric;
+
+  /// Share of the leftover width this column gets in a [CourseTable.stretch]
+  /// table, where text columns flex instead of taking their natural width.
+  final int flex;
 }
 
 /// Rows of sections: cards below [Breakpoint.sm], a table from there up.
@@ -38,7 +47,8 @@ class CourseTable<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = this.action;
 
-    if (MediaQuery.sizeOf(context).width < Breakpoint.md) {
+    // slightly larger than medium
+    if (MediaQuery.sizeOf(context).width < (Breakpoint.md)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Spacing.sm,
@@ -46,7 +56,17 @@ class CourseTable<T> extends StatelessWidget {
       );
     }
 
-    if (stretch) return _stretchedTable(context);
+    if (stretch) {
+      // The flexed Table needs a bounded width, and it fills whatever it
+      // gets, so it can never exceed the screen: long content (schedules,
+      // professor names) wraps inside its column instead of overflowing.
+      return LayoutBuilder(
+        builder: (context, constraints) => ConstrainedBox(
+          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          child: _stretchedTable(context),
+        ),
+      );
+    }
 
     final zebra = Theme.of(context).colorScheme.surfaceContainerLow;
     final table = DataTable(
@@ -111,7 +131,14 @@ class CourseTable<T> extends StatelessWidget {
         ),
         child: Align(
           alignment: numeric ? Alignment.centerRight : Alignment.centerLeft,
-          child: DefaultTextStyle.merge(style: cellStyle, child: child),
+          // Text in a flexed column wraps within its share of the width;
+          // merge the cell style so it also inherits the table's defaults.
+          child: DefaultTextStyle.merge(
+            softWrap: true,
+            overflow: TextOverflow.visible,
+            style: cellStyle,
+            child: child,
+          ),
         ),
       ),
     );
@@ -119,7 +146,9 @@ class CourseTable<T> extends StatelessWidget {
     return Table(
       columnWidths: {
         for (final (i, c) in columns.indexed)
-          i: c.numeric ? const IntrinsicColumnWidth() : const FlexColumnWidth(),
+          i: c.numeric
+              ? const IntrinsicColumnWidth()
+              : FlexColumnWidth(c.flex.toDouble()),
         if (action != null) columns.length: const IntrinsicColumnWidth(),
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -131,8 +160,7 @@ class CourseTable<T> extends StatelessWidget {
       children: [
         TableRow(
           children: [
-            for (final c in columns)
-              headerCell(c.label, numeric: c.numeric),
+            for (final c in columns) headerCell(c.label, numeric: c.numeric),
             if (action != null) headerCell(''),
           ],
         ),
