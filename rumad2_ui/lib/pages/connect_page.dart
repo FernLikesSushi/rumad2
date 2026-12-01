@@ -86,10 +86,27 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
           padding: const EdgeInsets.all(Spacing.md),
           child: Column(
             children: [
-              Expanded(child: Center(child: _intro(context))),
+              // The intro gets the bulk of the height and the button sits
+              // low, where the thumb already is on a phone.
+              Expanded(flex: 3, child: _introArea(context)),
               Expanded(child: Center(child: _connectButton(context))),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// The intro, shrunk to fit short windows (mobile, landscape) instead of
+  /// overflowing. Text still wraps at the available width; only when the
+  /// wrapped block is taller than the slot does it scale down.
+  Widget _introArea(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: box.maxWidth),
+          child: _intro(context),
         ),
       ),
     );
