@@ -38,7 +38,7 @@ class CourseTable<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = this.action;
 
-    if (MediaQuery.sizeOf(context).width < Breakpoint.sm) {
+    if (MediaQuery.sizeOf(context).width < Breakpoint.md) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Spacing.sm,
