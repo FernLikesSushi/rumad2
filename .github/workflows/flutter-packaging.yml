@@ -454,13 +454,18 @@ jobs:
           }
           ipa="dist/$PACKAGE_VERSION/rumad-2_ios.ipa"
           [ -f "$ipa" ] || { echo "::error::missing $ipa"; exit 1; }
-          key="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          # altool only searches ./private_keys, ~/private_keys,
+          # ~/.private_keys and ~/.appstoreconnect/private_keys unless
+          # API_PRIVATE_KEYS_DIR points elsewhere.
+          key_dir="$RUNNER_TEMP/private_keys"
+          mkdir -p "$key_dir"
+          key="$key_dir/AuthKey_$KEY_ID.p8"
           trap 'rm -f "$key"' EXIT
           printf '%s' "$KEY_P8" > "$key"
           chmod 600 "$key"
+          export API_PRIVATE_KEYS_DIR="$key_dir"
           export APPSTORE_APIKEY="$KEY_ID"
           export APPSTORE_APIISSUER="$ISSUER_ID"
-          export APP_STORE_CONNECT_KEY_PATH="$key"
           dart pub global run fastforge:main --no-version-check publish --path "$ipa" --target appstore
 
       - name: Upload packages
