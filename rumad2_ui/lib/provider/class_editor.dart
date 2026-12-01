@@ -11,7 +11,12 @@ import 'preferences.dart';
 
 part 'class_editor.g.dart';
 
-const _jsonFiles = XTypeGroup(label: 'JSON', extensions: ['json']);
+const _jsonFiles = XTypeGroup(
+  label: 'JSON',
+  extensions: ['json'],
+  // iOS ignores [extensions] and requires a UTI, or the picker throws.
+  uniformTypeIdentifiers: ['public.json'],
+);
 
 /// Saved class profiles, persisted on every change.
 @Riverpod(keepAlive: true)
