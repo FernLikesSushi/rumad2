@@ -154,6 +154,11 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
 
   Future<void> _connect(BuildContext context) async {
     await hapticLight();
+    // The button only reads "Resume session" when one is already alive; that
+    // session's TUI screen is the destination, so skip the launcher. The
+    // launcher is a fresh-connect step — sessions made by the enrollment
+    // runner never saw it, and resuming one shouldn't start there.
+    final resuming = ref.read(rumadSessionProvider) != null;
     try {
       await RumadSessionNotifier.connectMutation.run(
         ref,
@@ -164,6 +169,6 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
       return;
     }
     if (!context.mounted) return;
-    context.go(Routes.simple);
+    context.go(resuming ? Routes.session : Routes.simple);
   }
 }
