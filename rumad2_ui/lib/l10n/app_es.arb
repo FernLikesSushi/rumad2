@@ -175,6 +175,17 @@
   "enrollDialogStatusSectionConflict": "Ya está en otra sección",
   "enrollDialogStatusFailed": "Falló",
   "enrollDialogAllowSectionChanges": "Permitir cambio de sección",
+  "enrollDialogProgress": "{resolved, plural, =1{{resolved} de {total} curso procesado} other{{resolved} de {total} cursos procesados}}",
+  "@enrollDialogProgress": {
+    "placeholders": {
+      "resolved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "newProfileDialogTitle": "Nuevo perfil de clases",
   "newProfileDialogNamePlaceholder": "Nombre del perfil",
   "newProfileDialogCreate": "Crear",

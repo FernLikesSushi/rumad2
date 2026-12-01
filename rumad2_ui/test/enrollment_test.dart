@@ -224,6 +224,36 @@ void main() {
     expect(state.progress.single.status, OperationStatus.done);
   });
 
+  test('the overall bar waits indeterminate until the first event', () {
+    expect(const EnrollmentState().showsOverallProgress, isFalse);
+    expect(const EnrollmentState().overallProgress, isNull);
+
+    // Running, but the remote has not reached Matricula yet: every row
+    // is still Pending, so there is no honest fraction to show.
+    final waiting = EnrollmentState(
+      status: EnrollmentStatus.running,
+      progress: [
+        step(hist, OperationStatus.pending),
+        step(biol, OperationStatus.pending),
+      ],
+    );
+    expect(waiting.showsOverallProgress, isTrue);
+    expect(waiting.overallProgress, isNull);
+
+    // The first event left Pending: the bar now carries the real
+    // fraction, counting only settled operations.
+    final state = EnrollmentState(
+      status: EnrollmentStatus.running,
+      progress: [
+        step(hist, OperationStatus.done),
+        step(biol, OperationStatus.running),
+      ],
+    );
+    expect(state.started, isTrue);
+    expect(state.resolvedCount, 1);
+    expect(state.overallProgress, 0.5);
+  });
+
   test('a terminal Failed event fails the run like a thrown error', () async {
     // What the Rust side sends when the chosen term never gets past
     // SelectPeriod: the call itself cannot carry the error across the

@@ -27,6 +27,41 @@ class EnrollmentState {
   final List<OperationProgress> progress;
 
   bool get isRunning => status == EnrollmentStatus.running;
+
+  /// Operations with a final status — everything but Pending and Running.
+  int get resolvedCount => progress
+      .where(
+        (item) =>
+            item.status != OperationStatus.pending &&
+            item.status != OperationStatus.running,
+      )
+      .length;
+
+  /// Whether the batch has begun: the remote reached Matricula and at
+  /// least one operation left Pending. Before that the overall bar has
+  /// nothing honest to show yet.
+  bool get started => progress.any(
+    (item) => item.status != OperationStatus.pending,
+  );
+
+  /// Whether the dialog shows the overall bar at all. A credentials
+  /// rejection happens before any operation runs, so it shows no bar.
+  bool get showsOverallProgress => switch (status) {
+    EnrollmentStatus.running ||
+    EnrollmentStatus.done ||
+    EnrollmentStatus.failed => progress.isNotEmpty,
+    EnrollmentStatus.idle ||
+    EnrollmentStatus.credentialsRejected => false,
+  };
+
+  /// Fraction of the batch settled, for the dialog's overall bar. Null
+  /// while running before [started] — the bar then animates
+  /// indeterminate through the remote's navigation phase — and while
+  /// there is nothing on the board.
+  double? get overallProgress =>
+      progress.isEmpty || (status == EnrollmentStatus.running && !started)
+      ? null
+      : resolvedCount / progress.length;
 }
 
 @Riverpod(keepAlive: true)

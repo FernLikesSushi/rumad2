@@ -469,6 +469,26 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
           _credentialsSection(context, l10n, enrollment, hasCredentials),
           if (_statusMessage(l10n, enrollment) case final message?)
             Text(message),
+          // Overall bar: indeterminate while the remote is still
+          // navigating toward Matricula (no operation left Pending yet),
+          // then the settled fraction as updates land. Restarts with
+          // each attempt, whose number the status message above shows.
+          if (enrollment.showsOverallProgress)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Spacing.xs,
+              children: [
+                if (enrollment.overallProgress != null)
+                  Text(
+                    l10n.enrollDialogProgress(
+                      enrollment.resolvedCount,
+                      enrollment.progress.length,
+                    ),
+                    textAlign: TextAlign.right,
+                  ),
+                LinearProgressIndicator(value: enrollment.overallProgress),
+              ],
+            ),
           ..._progressRows(context, l10n, enrollment.progress),
         ],
       ),

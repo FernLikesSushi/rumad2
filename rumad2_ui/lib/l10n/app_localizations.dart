@@ -1148,6 +1148,12 @@ abstract class AppLocalizations {
   /// **'Allow section changes'**
   String get enrollDialogAllowSectionChanges;
 
+  /// No description provided for @enrollDialogProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{resolved, plural, =1{1 of {total} course processed} other{{resolved} of {total} courses processed}}'**
+  String enrollDialogProgress(int resolved, int total);
+
   /// No description provided for @newProfileDialogTitle.
   ///
   /// In en, this message translates to:

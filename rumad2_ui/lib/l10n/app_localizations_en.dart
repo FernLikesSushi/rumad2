@@ -569,6 +569,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enrollDialogAllowSectionChanges => 'Allow section changes';
 
   @override
+  String enrollDialogProgress(int resolved, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      resolved,
+      locale: localeName,
+      other: '$resolved of $total courses processed',
+      one: '1 of $total course processed',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get newProfileDialogTitle => 'New class profile';
 
   @override
