@@ -51,7 +51,7 @@ class CourseResultsScreenView extends ConsumerWidget {
           ),
         ),
         Text(
-          screen.term,
+          l10n.remoteTerm(screen.term),
           style: theme.textTheme.bodySmall,
           textAlign: TextAlign.center,
         ),

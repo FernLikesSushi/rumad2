@@ -87,7 +87,7 @@ class CurriculumScreenView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            year,
+            l10n.curriculumYear(year),
             style: theme.textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
@@ -186,7 +186,7 @@ class _CurriculumCourseTable extends StatelessWidget {
               DataCell(Text(_section(c.status))),
               DataCell(_gradeCell(context, c.status)),
               DataCell(Text(_honorPoints(c.status))),
-              DataCell(Text(_term(c.status))),
+              DataCell(Text(l10n.remoteTerm(_term(c.status)))),
             ],
           ),
       ],

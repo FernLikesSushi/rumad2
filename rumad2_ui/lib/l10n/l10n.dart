@@ -9,6 +9,11 @@ extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 }
 
+/// A remote term string with a year: an ordinal period ("1er"/"2do"), an
+/// optional "Sem"/"Ver" abbreviation, and whatever year follows
+/// ("2026-2027", or a bare "'24" in the curriculum's term column).
+final _remoteTermPattern = RegExp(r'^(1er|2do)(?: (Sem|Ver))? (\S+)$');
+
 extension L10nHelpers on AppLocalizations {
   /// Translates a button label that comes from the remote TUI (Matricula's
   /// actions, term codes, menu options). Unlisted labels come back unchanged.
@@ -18,6 +23,38 @@ extension L10nHelpers on AppLocalizations {
       if (hit != null) return hit;
     }
     return label;
+  }
+
+  /// The name of a curriculum year page ("PRIMER ANO" -> "1st Year"), or the
+  /// raw heading if it isn't a known one.
+  String curriculumYear(String heading) => switch (heading) {
+    'PRIMER ANO' => curriculumYearsFirst,
+    'SEGUNDO ANO' => curriculumYearsSecond,
+    'TERCER ANO' => curriculumYearsThird,
+    'CUARTO ANO' => curriculumYearsFourth,
+    'QUINTO ANO' => curriculumYearsFifth,
+    'SEXTO ANO' => curriculumYearsSixth,
+    _ => heading,
+  };
+
+  /// Translates a remote term string that carries a year — the results
+  /// headers' "1er Sem 2026-2027", the curriculum term column's "1er 24" —
+  /// which no lookup table keys exactly. Anything unmatched comes back
+  /// unchanged.
+  String remoteTerm(String term) {
+    final match = _remoteTermPattern.firstMatch(term);
+    if (match == null) return term;
+    final parts = [
+      match[1] == '1er' ? remoteTermOrdinalFirst : remoteTermOrdinalSecond,
+      switch (match[2]) {
+        'Sem' => remoteTermPeriodSemester,
+        'Ver' => remoteTermPeriodSummer,
+        _ => null,
+      },
+      // "24" is the remote's abbreviation of "'24"; keep it readable.
+      match[3]!.length == 2 ? "'${match[3]}" : match[3],
+    ];
+    return parts.nonNulls.join(' ');
   }
 
   /// The name of a curriculum legend marker ("^", "+", ...), or null if the

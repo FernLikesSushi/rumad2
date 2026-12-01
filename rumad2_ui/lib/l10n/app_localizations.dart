@@ -632,6 +632,42 @@ abstract class AppLocalizations {
   /// **'Second Semester'**
   String get curriculumSemestersSecond;
 
+  /// No description provided for @curriculumYearsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'1st Year'**
+  String get curriculumYearsFirst;
+
+  /// No description provided for @curriculumYearsSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd Year'**
+  String get curriculumYearsSecond;
+
+  /// No description provided for @curriculumYearsThird.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd Year'**
+  String get curriculumYearsThird;
+
+  /// No description provided for @curriculumYearsFourth.
+  ///
+  /// In en, this message translates to:
+  /// **'4th Year'**
+  String get curriculumYearsFourth;
+
+  /// No description provided for @curriculumYearsFifth.
+  ///
+  /// In en, this message translates to:
+  /// **'5th Year'**
+  String get curriculumYearsFifth;
+
+  /// No description provided for @curriculumYearsSixth.
+  ///
+  /// In en, this message translates to:
+  /// **'6th Year'**
+  String get curriculumYearsSixth;
+
   /// No description provided for @curriculumPagesNotUsed.
   ///
   /// In en, this message translates to:
@@ -799,6 +835,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language elective'**
   String get curriculumCategoryLanguageElective;
+
+  /// No description provided for @remoteTermOrdinalFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'1st'**
+  String get remoteTermOrdinalFirst;
+
+  /// No description provided for @remoteTermOrdinalSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd'**
+  String get remoteTermOrdinalSecond;
+
+  /// No description provided for @remoteTermPeriodSemester.
+  ///
+  /// In en, this message translates to:
+  /// **'Semester'**
+  String get remoteTermPeriodSemester;
+
+  /// No description provided for @remoteTermPeriodSummer.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer'**
+  String get remoteTermPeriodSummer;
 
   /// No description provided for @syncQuotaExceeded.
   ///

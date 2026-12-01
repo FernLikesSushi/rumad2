@@ -18,6 +18,18 @@ void main() {
     expect(en.remoteLabel('NotARealLabel'), 'NotARealLabel');
   });
 
+  test('curriculum years and term strings with a year translate', () {
+    expect(en.curriculumYear('PRIMER ANO'), '1st Year');
+    expect(es.curriculumYear('TERCER ANO'), '3er Año');
+    expect(en.curriculumYear('NotARealHeading'), 'NotARealHeading');
+    expect(en.remoteTerm('1er Sem 2026-2027'), '1st Semester 2026-2027');
+    expect(en.remoteTerm('2do Ver 2026'), '2nd Summer 2026');
+    expect(en.remoteTerm('1er 24'), "1st '24");
+    expect(es.remoteTerm('1er Sem 2026-2027'), '1er Semestre 2026-2027');
+    expect(en.remoteTerm('NotARealTerm'), 'NotARealTerm');
+    expect(en.remoteTerm(''), '');
+  });
+
   test('curriculum markers, weekdays and terms', () {
     expect(es.curriculumCategory('^'), 'Curso de Especialidad');
     expect(en.curriculumCategory('x'), isNull);

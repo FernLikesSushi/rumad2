@@ -288,6 +288,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get curriculumSemestersSecond => 'Segundo Semestre';
 
   @override
+  String get curriculumYearsFirst => '1er Año';
+
+  @override
+  String get curriculumYearsSecond => '2do Año';
+
+  @override
+  String get curriculumYearsThird => '3er Año';
+
+  @override
+  String get curriculumYearsFourth => '4to Año';
+
+  @override
+  String get curriculumYearsFifth => '5to Año';
+
+  @override
+  String get curriculumYearsSixth => '6to Año';
+
+  @override
   String get curriculumPagesNotUsed =>
       'Cursos que no se usaron en el currículo';
 
@@ -371,6 +389,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get curriculumCategoryLanguageElective => 'Electiva Idiomas';
+
+  @override
+  String get remoteTermOrdinalFirst => '1er';
+
+  @override
+  String get remoteTermOrdinalSecond => '2do';
+
+  @override
+  String get remoteTermPeriodSemester => 'Semestre';
+
+  @override
+  String get remoteTermPeriodSummer => 'Verano';
 
   @override
   String get syncQuotaExceeded =>
