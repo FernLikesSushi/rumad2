@@ -440,7 +440,9 @@ jobs:
 
       # Fastforge 0.6.14 uploads IPAs with altool and the API key below.
       - name: Upload IPA to TestFlight
-        if: matrix.platform == 'ios' && steps.ios-signing.outputs.export-options && github.ref_type == 'tag'
+        if: >-
+          matrix.platform == 'ios' && steps.ios-signing.outputs.export-options &&
+          (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
         shell: bash
         working-directory: rumad2_ui
         env:
