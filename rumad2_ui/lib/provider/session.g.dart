@@ -54,7 +54,7 @@ final class RumadSessionNotifierProvider
 }
 
 String _$rumadSessionNotifierHash() =>
-    r'274d6d6ba26eeeb3b8b99634f86c333e612c6999';
+    r'16683bf75f6f1a5f2251fe939627d4b0113663c2';
 
 /// The live SSH session, or null when disconnected. Connects lazily, on the
 /// first action that needs it. Owns the single [RumadSession.screens]
@@ -128,6 +128,77 @@ final class RumadScreensProvider
 }
 
 String _$rumadScreensHash() => r'd0e808bedbea044efd91e0cd3fa9ad936a08b7ac';
+
+/// True once the backend ends a session on its own — a dropped connection
+/// or a remote logout — as opposed to the user logging out, which never
+/// raises it. Kept raised until the connection-lost dialog acknowledges
+/// it, so repeated drops don't stack dialogs.
+
+@ProviderFor(ConnectionLostNotifier)
+final connectionLostProvider = ConnectionLostNotifierProvider._();
+
+/// True once the backend ends a session on its own — a dropped connection
+/// or a remote logout — as opposed to the user logging out, which never
+/// raises it. Kept raised until the connection-lost dialog acknowledges
+/// it, so repeated drops don't stack dialogs.
+final class ConnectionLostNotifierProvider
+    extends $NotifierProvider<ConnectionLostNotifier, bool> {
+  /// True once the backend ends a session on its own — a dropped connection
+  /// or a remote logout — as opposed to the user logging out, which never
+  /// raises it. Kept raised until the connection-lost dialog acknowledges
+  /// it, so repeated drops don't stack dialogs.
+  ConnectionLostNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'connectionLostProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$connectionLostNotifierHash();
+
+  @$internal
+  @override
+  ConnectionLostNotifier create() => ConnectionLostNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$connectionLostNotifierHash() =>
+    r'1204d57fdf390c38c6275ee341bc38a6747f2f76';
+
+/// True once the backend ends a session on its own — a dropped connection
+/// or a remote logout — as opposed to the user logging out, which never
+/// raises it. Kept raised until the connection-lost dialog acknowledges
+/// it, so repeated drops don't stack dialogs.
+
+abstract class _$ConnectionLostNotifier extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// True while any session action is pending — used to disable controls and
 /// show a spinner. Tracks a counter so nested calls stay busy until the

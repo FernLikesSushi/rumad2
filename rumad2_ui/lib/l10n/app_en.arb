@@ -16,6 +16,8 @@
   "lokiModeToast": "Loki mode enabled.",
   "disconnectedTitle": "Session ended",
   "disconnectedHint": "The remote system ended the session (PROCESO CONCLUIDO).",
+  "connectionLostTitle": "Connection lost",
+  "connectionLostHint": "The connection to the student system was interrupted. Connect again to continue.",
   "reconnect": "Reconnect",
   "unknownHint": "Screen not recognized yet:",
   "sendPlaceholder": "Send text...",

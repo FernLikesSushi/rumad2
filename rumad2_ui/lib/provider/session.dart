@@ -94,11 +94,22 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
   void _onClosed(RumadSession session) {
     // Guard against a late event from an older session.
     if (state != session) return;
+    bool alreadyNull = state == null;
     state = null;
     launcherSeen = false;
     _screenSub?.cancel();
     _screenSub = null;
     _screenReplayerStream.clearLatest();
+
+    // TODO: Check if necessary
+    if (alreadyNull) return;
+
+
+    // Reaching here means the remote ended the session or the channel
+    // dropped: a user-initiated logout cancels the subscription first and
+    // trips the guard above. Tell the app so it can notify the user.
+  
+    ref.read(connectionLostProvider.notifier).reportLost();
   }
 
   /// Drives the session to [flow]'s screen; see [RumadSession.runFlow].
@@ -134,6 +145,20 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
 @Riverpod(keepAlive: true)
 Stream<ClassifiedScreen> rumadScreens(Ref ref) =>
     ref.watch(rumadSessionProvider.notifier).screenStream;
+
+/// True once the backend ends a session on its own — a dropped connection
+/// or a remote logout — as opposed to the user logging out, which never
+/// raises it. Kept raised until the connection-lost dialog acknowledges
+/// it, so repeated drops don't stack dialogs.
+@Riverpod(keepAlive: true)
+class ConnectionLostNotifier extends _$ConnectionLostNotifier {
+  @override
+  bool build() => false;
+
+  void reportLost() => state = true;
+
+  void acknowledge() => state = false;
+}
 
 /// True while any session action is pending — used to disable controls and
 /// show a spinner. Tracks a counter so nested calls stay busy until the

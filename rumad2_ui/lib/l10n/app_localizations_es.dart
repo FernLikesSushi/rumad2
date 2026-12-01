@@ -62,6 +62,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'El sistema remoto terminó la sesión (PROCESO CONCLUIDO).';
 
   @override
+  String get connectionLostTitle => 'Conexión perdida';
+
+  @override
+  String get connectionLostHint =>
+      'La conexión con el sistema estudiantil se interrumpió. Conéctate de nuevo para continuar.';
+
+  @override
   String get reconnect => 'Reconectar';
 
   @override

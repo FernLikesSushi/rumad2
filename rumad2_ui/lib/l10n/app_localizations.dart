@@ -194,6 +194,18 @@ abstract class AppLocalizations {
   /// **'The remote system ended the session (PROCESO CONCLUIDO).'**
   String get disconnectedHint;
 
+  /// No description provided for @connectionLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost'**
+  String get connectionLostTitle;
+
+  /// No description provided for @connectionLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the student system was interrupted. Connect again to continue.'**
+  String get connectionLostHint;
+
   /// No description provided for @reconnect.
   ///
   /// In en, this message translates to:

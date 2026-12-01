@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rumad2_ui/components/connection_lost_notice.dart';
 import 'package:rumad2_ui/components/sync_notices.dart';
 import 'package:rumad2_ui/l10n/l10n.dart';
 import 'package:rumad2_ui/provider/preferences.dart';
@@ -32,7 +33,9 @@ class MyApp extends ConsumerWidget {
       locale: locale == null ? null : Locale(locale),
       routerConfig: ref.watch(routerProvider),
       // TODO: move to app shell?
-      builder: (context, child) => SyncNotices(child: child!),
+      builder: (context, child) => SyncNotices(
+        child: ConnectionLostNotice(child: child!),
+      ),
       themeMode: ThemeMode.system,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
