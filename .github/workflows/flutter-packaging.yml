@@ -172,6 +172,16 @@ jobs:
           echo "PACKAGE_VERSION=$version" >> "$GITHUB_ENV"
           echo "Package version: $version"
 
+      # Fastforge takes its dist directory, artifact names and package metadata
+      # from pubspec.yaml. --flutter-build-args only overrides flutter build.
+      - name: Apply package version to pubspec
+        shell: bash
+        run: |
+          awk -v v="$PACKAGE_VERSION" \
+            '/^version:/{print "version: " v; next} {print}' \
+            rumad2_ui/pubspec.yaml > rumad2_ui/pubspec.yaml.tmp
+          mv rumad2_ui/pubspec.yaml.tmp rumad2_ui/pubspec.yaml
+
       # Signing secrets are described in docs/api-keys/.
       # Pull request builds never get them. Unset secrets skip signing.
       - name: Restore Android signing key
