@@ -535,6 +535,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String enrollDialogTermUnavailable(String term) {
+    return 'Registration is not open for $term right now. Try again later, or pick another term.';
+  }
+
+  @override
+  String get enrollDialogErrorDetails => 'Show full error';
+
+  @override
+  String enrollDialogError(String course) {
+    return 'Error: $course';
+  }
+
+  @override
   String get enrollDialogStatusPending => 'Pending';
 
   @override
@@ -547,7 +560,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enrollDialogStatusSkipped => 'Already enrolled';
 
   @override
+  String get enrollDialogStatusSectionConflict => 'Already in other section';
+
+  @override
   String get enrollDialogStatusFailed => 'Failed';
+
+  @override
+  String get enrollDialogAllowSectionChanges => 'Allow section changes';
 
   @override
   String get newProfileDialogTitle => 'New class profile';

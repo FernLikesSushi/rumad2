@@ -54,7 +54,7 @@ final class RumadSessionNotifierProvider
 }
 
 String _$rumadSessionNotifierHash() =>
-    r'16683bf75f6f1a5f2251fe939627d4b0113663c2';
+    r'3d7e7f559ae6a9a2f18329d1b0a67235460a8005';
 
 /// The live SSH session, or null when disconnected. Connects lazily, on the
 /// first action that needs it. Owns the single [RumadSession.screens]

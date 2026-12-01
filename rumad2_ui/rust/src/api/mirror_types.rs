@@ -326,6 +326,7 @@ pub enum _OperationStatus {
     Done,
     Skipped,
     Failed,
+    SectionConflict,
 }
 
 #[frb(mirror(OperationProgress))]

@@ -1088,6 +1088,24 @@ abstract class AppLocalizations {
   /// **'Failed: {reason}'**
   String enrollDialogFailed(String reason);
 
+  /// No description provided for @enrollDialogTermUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration is not open for {term} right now. Try again later, or pick another term.'**
+  String enrollDialogTermUnavailable(String term);
+
+  /// No description provided for @enrollDialogErrorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full error'**
+  String get enrollDialogErrorDetails;
+
+  /// No description provided for @enrollDialogError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {course}'**
+  String enrollDialogError(String course);
+
   /// No description provided for @enrollDialogStatusPending.
   ///
   /// In en, this message translates to:
@@ -1112,11 +1130,23 @@ abstract class AppLocalizations {
   /// **'Already enrolled'**
   String get enrollDialogStatusSkipped;
 
+  /// No description provided for @enrollDialogStatusSectionConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in other section'**
+  String get enrollDialogStatusSectionConflict;
+
   /// No description provided for @enrollDialogStatusFailed.
   ///
   /// In en, this message translates to:
   /// **'Failed'**
   String get enrollDialogStatusFailed;
+
+  /// No description provided for @enrollDialogAllowSectionChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow section changes'**
+  String get enrollDialogAllowSectionChanges;
 
   /// No description provided for @newProfileDialogTitle.
   ///

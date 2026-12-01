@@ -104,11 +104,10 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
     // TODO: Check if necessary
     if (alreadyNull) return;
 
-
     // Reaching here means the remote ended the session or the channel
     // dropped: a user-initiated logout cancels the subscription first and
     // trips the guard above. Tell the app so it can notify the user.
-  
+
     ref.read(connectionLostProvider.notifier).reportLost();
   }
 

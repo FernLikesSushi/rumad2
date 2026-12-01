@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../models/class_profile.dart';
 import '../src/rust/api/mirror_types.dart';
 import '../src/rust/api/session.dart';
+import '../util/session_error.dart';
 import 'credentials.dart';
 import 'session.dart';
 
@@ -51,66 +52,86 @@ class EnrollmentRunner extends _$EnrollmentRunner {
     );
   }
 
-  Future<void> enrollAll(Term term) async {
+  Future<void> enrollAll(Term term, {bool allowSectionChanges = false}) async {
     final credentials = ref.read(studentCredentialsProvider);
     if (credentials == null || state.isRunning || state.progress.isEmpty) {
       return;
     }
 
     final operations = [for (final item in state.progress) item.operation];
-    final pending = [
-      for (final operation in operations)
-        OperationProgress(
-          operation: operation,
-          status: OperationStatus.pending,
-        ),
-    ];
 
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      // Latest status per operation, in the requested order. Streamed
+      // updates land here, so an operation that already finished keeps its
+      // real status when the attempt later fails, instead of being
+      // rewritten as failed.
+      final latest = {
+        for (final operation in operations)
+          operation: OperationProgress(
+            operation: operation,
+            status: OperationStatus.pending,
+          ),
+      };
       state = EnrollmentState(
         status: EnrollmentStatus.running,
         attempt: attempt,
-        progress: pending,
+        progress: latest.values.toList(),
       );
       try {
         final session = await ref.read(rumadSessionProvider.notifier).connect();
-        final progress = await session.runTransactions(
+        await for (final update in session.runTransactions(
           operations: operations,
           term: term,
           credentials: credentials,
-        );
+          allowSectionChanges: allowSectionChanges,
+        )) {
+          latest[update.operation] = update;
+          state = EnrollmentState(
+            status: EnrollmentStatus.running,
+            attempt: attempt,
+            progress: latest.values.toList(),
+          );
+        }
         state = EnrollmentState(
           status: EnrollmentStatus.done,
           attempt: attempt,
-          progress: progress,
+          progress: latest.values.toList(),
         );
         return;
       } catch (error) {
+        final message = errorMessage(error);
         if (error is SessionError_CredentialsRejected) {
           ref.read(studentCredentialsProvider.notifier).forget();
           state = EnrollmentState(
             status: EnrollmentStatus.credentialsRejected,
             attempt: attempt,
-            message: error.toString(),
-            progress: pending,
+            message: message,
+            progress: latest.values.toList(),
           );
           return;
         }
 
+        // Operations the failure never reached count as failed with its
+        // message; ones that resolved keep their own status.
+        List<OperationProgress> markedFailed() => [
+          for (final item in latest.values)
+            if (item.status == OperationStatus.pending ||
+                item.status == OperationStatus.running)
+              OperationProgress(
+                operation: item.operation,
+                status: OperationStatus.failed,
+                message: message,
+              )
+            else
+              item,
+        ];
+
         if (attempt == maxAttempts) {
-          final message = '$error';
           state = EnrollmentState(
             status: EnrollmentStatus.failed,
             attempt: attempt,
             message: message,
-            progress: [
-              for (final operation in operations)
-                OperationProgress(
-                  operation: operation,
-                  status: OperationStatus.failed,
-                  message: message,
-                ),
-            ],
+            progress: markedFailed(),
           );
           return;
         }
@@ -121,15 +142,8 @@ class EnrollmentRunner extends _$EnrollmentRunner {
           state = EnrollmentState(
             status: EnrollmentStatus.failed,
             attempt: attempt,
-            message: '$error; reconnect failed: $disconnectError',
-            progress: [
-              for (final operation in operations)
-                OperationProgress(
-                  operation: operation,
-                  status: OperationStatus.failed,
-                  message: '$error; reconnect failed: $disconnectError',
-                ),
-            ],
+            message: '$message; reconnect failed: $disconnectError',
+            progress: markedFailed(),
           );
           return;
         }

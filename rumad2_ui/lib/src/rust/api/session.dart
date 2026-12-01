@@ -51,12 +51,16 @@ abstract class RumadSession implements RustOpaqueInterface {
     Credentials? credentials,
   });
 
-  /// Opens Matricula and runs every profile transaction, returning one
-  /// final status per operation.
-  Future<List<OperationProgress>> runTransactions({
+  /// Opens Matricula and runs every profile transaction, pushing each
+  /// status change to `on_progress` as it happens; the stream ends when
+  /// the last operation resolves. `allow_section_changes` lets adds of
+  /// courses enrolled in another section go through as section changes;
+  /// otherwise those operations are reported `SectionConflict` untouched.
+  Stream<OperationProgress> runTransactions({
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
+    required bool allowSectionChanges,
   });
 
   /// Every screen from now on, starting with the current one; ends after

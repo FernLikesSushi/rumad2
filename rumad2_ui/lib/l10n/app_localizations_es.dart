@@ -535,6 +535,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String enrollDialogTermUnavailable(String term) {
+    return 'La matrícula no está abierta para $term en este momento. Intenta de nuevo más tarde, o escoge otro término.';
+  }
+
+  @override
+  String get enrollDialogErrorDetails => 'Ver el error completo';
+
+  @override
+  String enrollDialogError(String course) {
+    return 'Error: $course';
+  }
+
+  @override
   String get enrollDialogStatusPending => 'Pendiente';
 
   @override
@@ -547,7 +560,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enrollDialogStatusSkipped => 'Ya estaba';
 
   @override
+  String get enrollDialogStatusSectionConflict => 'Ya está en otra sección';
+
+  @override
   String get enrollDialogStatusFailed => 'Falló';
+
+  @override
+  String get enrollDialogAllowSectionChanges => 'Permitir cambio de sección';
 
   @override
   String get newProfileDialogTitle => 'Nuevo perfil de clases';

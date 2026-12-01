@@ -29,7 +29,10 @@ Future<void> pumpApp(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs), ...overrides],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        ...overrides,
+      ],
       child: const MyApp(),
     ),
   );
@@ -72,11 +75,12 @@ class _FakeSession extends RumadSession {
   }) async {}
 
   @override
-  Future<List<OperationProgress>> runTransactions({
+  Stream<OperationProgress> runTransactions({
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
-  }) async => [];
+    required bool allowSectionChanges,
+  }) => Stream.empty();
 
   @override
   Stream<ClassifiedScreen> screens() => Stream.value(_menuScreen);
@@ -168,9 +172,7 @@ void main() {
         expect(find.byType(SettingsModal), findsNothing);
       });
 
-      testWidgets('the session flow has no back button at all', (
-        tester,
-      ) async {
+      testWidgets('the session flow has no back button at all', (tester) async {
         await pumpConnected(tester, size);
         expect(find.byType(BackButton), findsNothing);
 
@@ -220,7 +222,10 @@ void main() {
         // Re-entering via Connect (no logout) bounces straight back to
         // the session view; the launcher is gone for this session.
         await tapTab(tester, 'Home');
-        expect(find.widgetWithText(OutlinedButton, 'Resume session'), findsOneWidget);
+        expect(
+          find.widgetWithText(OutlinedButton, 'Resume session'),
+          findsOneWidget,
+        );
         await tester.tap(find.widgetWithText(OutlinedButton, 'Resume session'));
         await tester.pumpAndSettle();
         expect(find.byType(SessionPage), findsOneWidget);
@@ -266,7 +271,10 @@ void main() {
 
     await openSessionView(tester);
     await tapTab(tester, 'Home'); // resets to Connect, session still alive
-    expect(find.widgetWithText(OutlinedButton, 'Resume session'), findsOneWidget);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Resume session'),
+      findsOneWidget,
+    );
     expect(find.byTooltip('Log out'), findsOneWidget);
     expect(find.byType(BackButton), findsNothing);
 

@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
-import '../src/rust/api/session.dart';
+import '../util/session_error.dart';
+
+// Re-exported so callers showing errors reach the message mapper too.
+export '../util/session_error.dart' show errorMessage;
 
 Future<void> showNoticeDialog({
   required BuildContext context,
@@ -29,11 +32,3 @@ Future<void> showErrorDialog(BuildContext context, Object error) =>
       title: context.l10n.errorTitle,
       message: errorMessage(error),
     );
-
-String errorMessage(Object error) => switch (error) {
-  SessionError_Unavailable(:final field0) ||
-  SessionError_CredentialsRejected(:final field0) ||
-  SessionError_Failed(:final field0) => field0,
-  SessionError_NotConnected() => error.toString(),
-  _ => error.toString(),
-};

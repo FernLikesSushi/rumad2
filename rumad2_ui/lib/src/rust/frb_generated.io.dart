@@ -53,6 +53,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<OperationProgress>
+  dco_decode_StreamSink_operation_progress_Sse(dynamic raw);
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
@@ -172,9 +176,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MenuOption> dco_decode_list_menu_option(dynamic raw);
-
-  @protected
-  List<OperationProgress> dco_decode_list_operation_progress(dynamic raw);
 
   @protected
   List<PanelSection> dco_decode_list_panel_section(dynamic raw);
@@ -323,6 +324,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<OperationProgress>
+  sse_decode_StreamSink_operation_progress_Sse(SseDeserializer deserializer);
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
@@ -466,11 +471,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MenuOption> sse_decode_list_menu_option(SseDeserializer deserializer);
-
-  @protected
-  List<OperationProgress> sse_decode_list_operation_progress(
-    SseDeserializer deserializer,
-  );
 
   @protected
   List<PanelSection> sse_decode_list_panel_section(
@@ -632,6 +632,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_StreamSink_classified_screen_Sse(
     RustStreamSink<ClassifiedScreen> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_operation_progress_Sse(
+    RustStreamSink<OperationProgress> self,
     SseSerializer serializer,
   );
 
@@ -827,12 +833,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_menu_option(
     List<MenuOption> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_operation_progress(
-    List<OperationProgress> self,
     SseSerializer serializer,
   );
 

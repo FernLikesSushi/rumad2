@@ -481,7 +481,14 @@ class OperationProgress {
           message == other.message;
 }
 
-enum OperationStatus { pending, running, done, skipped, failed }
+enum OperationStatus {
+  pending,
+  running,
+  done,
+  skipped,
+  failed,
+  sectionConflict,
+}
 
 class PanelSection {
   final String section;

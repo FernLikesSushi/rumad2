@@ -126,16 +126,36 @@ impl RumadSession {
         .await
     }
 
-    /// Opens Matricula and runs every profile transaction, returning one
-    /// final status per operation.
+    /// Opens Matricula and runs every profile transaction, pushing each
+    /// status change to `on_progress` as it happens; the stream ends when
+    /// the last operation resolves. `allow_section_changes` lets adds of
+    /// courses enrolled in another section go through as section changes;
+    /// otherwise those operations are reported `SectionConflict` untouched.
     pub async fn run_transactions(
         &self,
         operations: Vec<Transaction>,
         term: Term,
         credentials: Credentials,
-    ) -> Result<Vec<OperationProgress>, SessionError> {
-        self.run(async |p| librumad2::transactions::run(p, &operations, term, &credentials).await)
+        allow_section_changes: bool,
+        on_progress: StreamSink<OperationProgress>,
+    ) -> Result<(), SessionError> {
+        self.run(async |p| {
+            librumad2::transactions::run(
+                p,
+                &operations,
+                term,
+                &credentials,
+                allow_section_changes,
+                |item| {
+                    // A dropped Dart receiver just stops the feed; the batch
+                    // itself does not depend on the stream.
+                    let _ = on_progress.add(item.clone());
+                },
+            )
             .await
+            .map(drop)
+        })
+        .await
     }
 
     /// Logs out and closes the connection; the stream then sends

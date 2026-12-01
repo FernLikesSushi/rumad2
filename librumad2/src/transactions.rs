@@ -46,6 +46,9 @@ pub enum OperationStatus {
     Skipped,
     /// Rejected or not applied successfully.
     Failed,
+    /// An add of a course already enrolled in a different section; left
+    /// untouched unless section changes are allowed.
+    SectionConflict,
 }
 
 /// Final or intermediate status for one [`Transaction`].
@@ -109,12 +112,22 @@ async fn to_actions(p: &mut Puppet) -> Result<Vec<ScheduleCourse>> {
     bail!("couldn't get back to Matricula's actions");
 }
 
-/// Runs all transactions and returns one final progress item per operation.
+/// Runs all transactions and returns one final status per operation.
+/// [on_update] sees every status change as it happens (Running, then the
+/// final Skipped/SectionConflict/Done/Failed), so callers can show live
+/// progress without waiting for the whole batch.
+///
+/// An add of a course already enrolled in another section would be rejected
+/// by the remote (a course takes one section), so it is left untouched and
+/// reported as [`OperationStatus::SectionConflict`] — unless
+/// `allow_section_changes`, which turns such adds into section changes.
 pub async fn run(
     p: &mut Puppet,
     operations: &[Transaction],
     term: Term,
     credentials: &Credentials,
+    allow_section_changes: bool,
+    mut on_update: impl FnMut(&OperationProgress),
 ) -> Result<Vec<OperationProgress>> {
     flows::run(p, crate::flows::Flow::Matriculate, term, Some(credentials)).await?;
 
@@ -132,7 +145,26 @@ pub async fn run(
         let before = to_actions(p).await?;
         if is_in_effect(&before, &item.operation) {
             item.status = OperationStatus::Skipped;
+            on_update(item);
             continue;
+        }
+
+        // Past the skip check, so a found course means another section.
+        let enrolled_section = if item.operation.kind == TransactionKind::Add {
+            before
+                .iter()
+                .find(|c| same_course(&c.course, &item.operation.course_code))
+                .map(|c| c.section.clone())
+        } else {
+            None
+        };
+        if let Some(section) = enrolled_section.clone() {
+            if !allow_section_changes {
+                item.status = OperationStatus::SectionConflict;
+                item.message = Some(format!("already enrolled in section {section}"));
+                on_update(item);
+                continue;
+            }
         }
 
         if item.operation.kind != TransactionKind::Add
@@ -142,13 +174,22 @@ pub async fn run(
         {
             item.status = OperationStatus::Failed;
             item.message = Some(format!("not enrolled in {}", item.operation.course_code));
+            on_update(item);
             continue;
         }
 
+        // The remote changes an enrolled course through its change action;
+        // an opted-in add of an enrolled course travels that path.
+        let effective_kind = match (item.operation.kind, enrolled_section.is_some()) {
+            (TransactionKind::Add, true) => TransactionKind::Change,
+            (kind, _) => kind,
+        };
+
         item.status = OperationStatus::Running;
+        on_update(item);
         let op = &item.operation;
         let result: Result<()> = async {
-            p.act(async |m: &MatriculaScreen, s| match op.kind {
+            p.act(async |m: &MatriculaScreen, s| match effective_kind {
                 TransactionKind::Add => m.start_add(s).await,
                 TransactionKind::Drop => m.start_drop(s).await,
                 TransactionKind::Change => m.start_change(s).await,
@@ -182,11 +223,21 @@ pub async fn run(
                     item.status = OperationStatus::Failed;
                     item.message = Some(format!("{} wasn't applied", op.course_code));
                 }
+                on_update(item);
             }
             Err(e) => {
-                item.status = OperationStatus::Failed;
-                item.message = Some(format!("{e:#}"));
-                let _ = to_actions(p).await;
+                // The step errored, but the remote may still have applied
+                // the change — e.g. entering a course it already has shows
+                // a notice and returns to Actions, which the step reads as
+                // "wasn't accepted". The course list is the last word.
+                match to_actions(p).await {
+                    Ok(after) if is_in_effect(&after, op) => item.status = OperationStatus::Done,
+                    Ok(_) | Err(_) => {
+                        item.status = OperationStatus::Failed;
+                        item.message = Some(format!("{e:#}"));
+                    }
+                }
+                on_update(item);
             }
         }
     }

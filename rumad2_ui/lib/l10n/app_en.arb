@@ -206,11 +206,30 @@
       }
     }
   },
+  "enrollDialogTermUnavailable": "Registration is not open for {term} right now. Try again later, or pick another term.",
+  "@enrollDialogTermUnavailable": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "enrollDialogErrorDetails": "Show full error",
+  "enrollDialogError": "Error: {course}",
+  "@enrollDialogError": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
   "enrollDialogStatusPending": "Pending",
   "enrollDialogStatusRunning": "In progress",
   "enrollDialogStatusDone": "Enrolled",
   "enrollDialogStatusSkipped": "Already enrolled",
+  "enrollDialogStatusSectionConflict": "Already in other section",
   "enrollDialogStatusFailed": "Failed",
+  "enrollDialogAllowSectionChanges": "Allow section changes",
   "newProfileDialogTitle": "New class profile",
   "newProfileDialogNamePlaceholder": "Profile name",
   "newProfileDialogCreate": "Create",

@@ -113,11 +113,12 @@ abstract class RustLibApi extends BaseApi {
     Credentials? credentials,
   });
 
-  Future<List<OperationProgress>> crateApiSessionRumadSessionRunTransactions({
+  Stream<OperationProgress> crateApiSessionRumadSessionRunTransactions({
     required RumadSession that,
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
+    required bool allowSectionChanges,
   });
 
   Stream<ClassifiedScreen> crateApiSessionRumadSessionScreens({
@@ -437,45 +438,69 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<List<OperationProgress>> crateApiSessionRumadSessionRunTransactions({
+  Stream<OperationProgress> crateApiSessionRumadSessionRunTransactions({
     required RumadSession that,
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
+    required bool allowSectionChanges,
   }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRumadSession(
+    final onProgress = RustStreamSink<OperationProgress>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRumadSession(
+              that,
+              serializer,
+            );
+            sse_encode_list_transaction(operations, serializer);
+            sse_encode_term(term, serializer);
+            sse_encode_box_autoadd_credentials(credentials, serializer);
+            sse_encode_bool(allowSectionChanges, serializer);
+            sse_encode_StreamSink_operation_progress_Sse(
+              onProgress,
+              serializer,
+            );
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 9,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_session_error,
+          ),
+          constMeta: kCrateApiSessionRumadSessionRunTransactionsConstMeta,
+          argValues: [
             that,
-            serializer,
-          );
-          sse_encode_list_transaction(operations, serializer);
-          sse_encode_term(term, serializer);
-          sse_encode_box_autoadd_credentials(credentials, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 9,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_operation_progress,
-          decodeErrorData: sse_decode_session_error,
+            operations,
+            term,
+            credentials,
+            allowSectionChanges,
+            onProgress,
+          ],
+          apiImpl: this,
         ),
-        constMeta: kCrateApiSessionRumadSessionRunTransactionsConstMeta,
-        argValues: [that, operations, term, credentials],
-        apiImpl: this,
       ),
     );
+    return onProgress.stream;
   }
 
   TaskConstMeta get kCrateApiSessionRumadSessionRunTransactionsConstMeta =>
       const TaskConstMeta(
         debugName: "RumadSession_run_transactions",
-        argNames: ["that", "operations", "term", "credentials"],
+        argNames: [
+          "that",
+          "operations",
+          "term",
+          "credentials",
+          "allowSectionChanges",
+          "onProgress",
+        ],
       );
 
   @override
@@ -656,6 +681,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RustStreamSink<ClassifiedScreen> dco_decode_StreamSink_classified_screen_Sse(
     dynamic raw,
   ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<OperationProgress>
+  dco_decode_StreamSink_operation_progress_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
   }
@@ -1025,12 +1057,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<MenuOption> dco_decode_list_menu_option(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_menu_option).toList();
-  }
-
-  @protected
-  List<OperationProgress> dco_decode_list_operation_progress(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_operation_progress).toList();
   }
 
   @protected
@@ -1501,6 +1527,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustStreamSink<OperationProgress>
+  sse_decode_StreamSink_operation_progress_Sse(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
@@ -1951,20 +1984,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <MenuOption>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_menu_option(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
-  List<OperationProgress> sse_decode_list_operation_progress(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <OperationProgress>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_operation_progress(deserializer));
     }
     return ans_;
   }
@@ -2495,6 +2514,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_StreamSink_operation_progress_Sse(
+    RustStreamSink<OperationProgress> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_operation_progress,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
@@ -2904,18 +2940,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_menu_option(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_list_operation_progress(
-    List<OperationProgress> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_operation_progress(item, serializer);
     }
   }
 
@@ -3382,17 +3406,22 @@ class RumadSessionImpl extends RustOpaque implements RumadSession {
     credentials: credentials,
   );
 
-  /// Opens Matricula and runs every profile transaction, returning one
-  /// final status per operation.
-  Future<List<OperationProgress>> runTransactions({
+  /// Opens Matricula and runs every profile transaction, pushing each
+  /// status change to `on_progress` as it happens; the stream ends when
+  /// the last operation resolves. `allow_section_changes` lets adds of
+  /// courses enrolled in another section go through as section changes;
+  /// otherwise those operations are reported `SectionConflict` untouched.
+  Stream<OperationProgress> runTransactions({
     required List<Transaction> operations,
     required Term term,
     required Credentials credentials,
+    required bool allowSectionChanges,
   }) => RustLib.instance.api.crateApiSessionRumadSessionRunTransactions(
     that: this,
     operations: operations,
     term: term,
     credentials: credentials,
+    allowSectionChanges: allowSectionChanges,
   );
 
   /// Every screen from now on, starting with the current one; ends after

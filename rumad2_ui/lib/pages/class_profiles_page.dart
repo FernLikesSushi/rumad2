@@ -318,6 +318,7 @@ class _EnrollDialog extends ConsumerStatefulWidget {
 
 class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
   Term _term = Term.firstSemester;
+  bool _allowSectionChanges = false;
   final _id = TextEditingController();
   final _accessCode = TextEditingController();
   final _ssn = TextEditingController();
@@ -369,10 +370,32 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
       OperationStatus.running => (l10n.enrollDialogStatusRunning, Colors.blue),
       OperationStatus.done => (l10n.enrollDialogStatusDone, Colors.green),
       OperationStatus.skipped => (l10n.enrollDialogStatusSkipped, null),
+      OperationStatus.sectionConflict => (
+        l10n.enrollDialogStatusSectionConflict,
+        Colors.orange,
+      ),
       OperationStatus.failed => (l10n.enrollDialogStatusFailed, Colors.red),
     };
     return Chip(
-      label: Text(label),
+      label: status == OperationStatus.running
+          // A live batch feeds Running updates as the remote works, so the
+          // spinner marks the operation being enrolled right now.
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Spacing.xs,
+              children: [
+                SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: color,
+                  ),
+                ),
+                Text(label),
+              ],
+            )
+          : Text(label),
       side: color == null ? null : BorderSide(color: color),
     );
   }
@@ -383,12 +406,38 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
     final enrollment = ref.watch(enrollmentRunnerProvider);
     final hasCredentials = ref.watch(studentCredentialsProvider) != null;
 
+    // A failed run's message gets a dialog too: the per-row lines are easy
+    // to miss, and an unexplained "everything failed" deserves a voice.
+    ref.listen(enrollmentRunnerProvider, (_, next) {
+      if (next.status != EnrollmentStatus.failed) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showNoticeDialog(
+          context: context,
+          title: l10n.errorTitle,
+          message: _failureReason(l10n, next),
+        );
+      });
+    });
+
     return AlertDialog(
       title: Text(l10n.enrollDialogTitle),
       scrollable: true,
       content: _dialogContent(context, l10n, enrollment, hasCredentials),
       actions: _dialogActions(l10n, hasCredentials, enrollment.isRunning),
     );
+  }
+
+  /// The failure text for [enrollment], phrased when the cause is known.
+  /// The flow gives up with "still on SelectPeriod..." when the chosen
+  /// term isn't in the remote's period menu at all — the term simply isn't
+  /// offered for enrollment right now.
+  String _failureReason(AppLocalizations l10n, EnrollmentState enrollment) {
+    final message = enrollment.message ?? '';
+    if (message.contains('still on SelectPeriod')) {
+      return l10n.enrollDialogTermUnavailable(_termLabel(l10n, _term));
+    }
+    return message;
   }
 
   Widget _dialogContent(
@@ -404,10 +453,23 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
         spacing: Spacing.sm,
         children: [
           _termSelector(l10n, enrollment.isRunning),
+          // Section conflicts (an add of a course already enrolled in
+          // another section) stay untouched unless this is on.
+          Row(
+            children: [
+              Expanded(child: Text(l10n.enrollDialogAllowSectionChanges)),
+              Switch(
+                value: _allowSectionChanges,
+                onChanged: enrollment.isRunning
+                    ? null
+                    : (value) => setState(() => _allowSectionChanges = value),
+              ),
+            ],
+          ),
           _credentialsSection(context, l10n, enrollment, hasCredentials),
           if (_statusMessage(l10n, enrollment) case final message?)
             Text(message),
-          ..._progressRows(l10n, enrollment.progress),
+          ..._progressRows(context, l10n, enrollment.progress),
         ],
       ),
     );
@@ -422,7 +484,7 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
       ),
       EnrollmentStatus.done => l10n.enrollDialogDone,
       EnrollmentStatus.failed => l10n.enrollDialogFailed(
-        enrollment.message ?? '',
+        _failureReason(l10n, enrollment),
       ),
       EnrollmentStatus.credentialsRejected =>
         l10n.enrollDialogCredentialsRejected,
@@ -582,6 +644,7 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
   }
 
   List<Widget> _progressRows(
+    BuildContext context,
     AppLocalizations l10n,
     List<OperationProgress> progress,
   ) {
@@ -595,8 +658,32 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
-            if (item.message != null)
-              Expanded(child: Text(item.message!, textAlign: TextAlign.right)),
+            // A failure's reason, or a conflict's detail, opens on demand:
+            // remote messages are longer than a row can show. A conflict
+            // gets a warning triangle — the course was left untouched.
+            if (item.message != null &&
+                (item.status == OperationStatus.failed ||
+                    item.status == OperationStatus.sectionConflict))
+              IconButton(
+                icon: Icon(
+                  item.status == OperationStatus.sectionConflict
+                      ? LucideIcons.triangleAlert
+                      : LucideIcons.info,
+                  color: item.status == OperationStatus.sectionConflict
+                      ? Colors.orange
+                      : null,
+                ),
+                tooltip: l10n.enrollDialogErrorDetails,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => showNoticeDialog(
+                  context: context,
+                  title: item.status == OperationStatus.sectionConflict
+                      ? '${item.operation.courseCode} · '
+                            '${item.operation.section}'
+                      : l10n.enrollDialogError(item.operation.courseCode),
+                  message: item.message!,
+                ),
+              ),
             _statusBadge(l10n, item.status),
           ],
         ),
@@ -616,8 +703,9 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
       FilledButton(
         onPressed: !hasCredentials || running
             ? null
-            : () =>
-                  ref.read(enrollmentRunnerProvider.notifier).enrollAll(_term),
+            : () => ref
+                  .read(enrollmentRunnerProvider.notifier)
+                  .enrollAll(_term, allowSectionChanges: _allowSectionChanges),
         child: Text(l10n.enrollDialogStart),
       ),
     ];

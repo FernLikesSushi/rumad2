@@ -525,6 +525,11 @@ fn wire__crate__api__session__RumadSession_run_transactions_impl(
             let api_term = <crate::api::mirror_types::Term>::sse_decode(&mut deserializer);
             let api_credentials =
                 <crate::api::mirror_types::Credentials>::sse_decode(&mut deserializer);
+            let api_allow_section_changes = <bool>::sse_decode(&mut deserializer);
+            let api_on_progress = <StreamSink<
+                crate::api::mirror_types::OperationProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::session::SessionError>(
@@ -551,6 +556,8 @@ fn wire__crate__api__session__RumadSession_run_transactions_impl(
                             api_operations,
                             api_term,
                             api_credentials,
+                            api_allow_section_changes,
+                            api_on_progress,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)
@@ -1054,6 +1061,19 @@ impl SseDecode
     }
 }
 
+impl SseDecode
+    for StreamSink<
+        crate::api::mirror_types::OperationProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
 impl SseDecode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1465,20 +1485,6 @@ impl SseDecode for Vec<crate::api::mirror_types::MenuOption> {
     }
 }
 
-impl SseDecode for Vec<crate::api::mirror_types::OperationProgress> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::mirror_types::OperationProgress>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<crate::api::mirror_types::PanelSection> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1709,6 +1715,7 @@ impl SseDecode for crate::api::mirror_types::OperationStatus {
             2 => crate::api::mirror_types::OperationStatus::Done,
             3 => crate::api::mirror_types::OperationStatus::Skipped,
             4 => crate::api::mirror_types::OperationStatus::Failed,
+            5 => crate::api::mirror_types::OperationStatus::SectionConflict,
             _ => unreachable!("Invalid variant for OperationStatus: {}", inner),
         };
     }
@@ -2712,6 +2719,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::Oper
             crate::api::mirror_types::OperationStatus::Done => 2.into_dart(),
             crate::api::mirror_types::OperationStatus::Skipped => 3.into_dart(),
             crate::api::mirror_types::OperationStatus::Failed => 4.into_dart(),
+            crate::api::mirror_types::OperationStatus::SectionConflict => 5.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -3147,6 +3155,18 @@ impl SseEncode
     }
 }
 
+impl SseEncode
+    for StreamSink<
+        crate::api::mirror_types::OperationProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
 impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3460,16 +3480,6 @@ impl SseEncode for Vec<crate::api::mirror_types::MenuOption> {
     }
 }
 
-impl SseEncode for Vec<crate::api::mirror_types::OperationProgress> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <crate::api::mirror_types::OperationProgress>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<crate::api::mirror_types::PanelSection> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3645,6 +3655,7 @@ impl SseEncode for crate::api::mirror_types::OperationStatus {
                 crate::api::mirror_types::OperationStatus::Done => 2,
                 crate::api::mirror_types::OperationStatus::Skipped => 3,
                 crate::api::mirror_types::OperationStatus::Failed => 4,
+                crate::api::mirror_types::OperationStatus::SectionConflict => 5,
                 _ => {
                     unimplemented!("");
                 }
