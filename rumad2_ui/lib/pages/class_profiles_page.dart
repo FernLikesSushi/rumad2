@@ -262,10 +262,14 @@ class _Toolbar extends ConsumerWidget {
                 .selectedProfile
                 ?.courses;
             if (courses == null || courses.isEmpty) return;
+            // Seed the runner here, not in the dialog's initState: dialog
+            // routes build during the frame's build phase, and modifying a
+            // provider then trips Riverpod's build-phase assertion.
+            ref.read(enrollmentRunnerProvider.notifier).prepare(courses);
             await showDialog<void>(
               context: context,
               barrierDismissible: false,
-              builder: (_) => _EnrollDialog(courses: courses),
+              builder: (_) => const _EnrollDialog(),
             );
           },
           icon: const Icon(LucideIcons.graduationCap),
@@ -303,10 +307,10 @@ class _Courses extends ConsumerWidget {
   }
 }
 
+/// Shows the runner state seeded by the caller's `prepare` and drives
+/// `enrollAll`; it needs no course list of its own.
 class _EnrollDialog extends ConsumerStatefulWidget {
-  const _EnrollDialog({required this.courses});
-
-  final List<Course> courses;
+  const _EnrollDialog();
 
   @override
   ConsumerState<_EnrollDialog> createState() => _EnrollDialogState();
@@ -319,12 +323,6 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
   final _ssn = TextEditingController();
   DateTime? _birthDate;
   bool _editingCredentials = false;
-
-  @override
-  void initState() {
-    super.initState();
-    ref.read(enrollmentRunnerProvider.notifier).prepare(widget.courses);
-  }
 
   @override
   void dispose() {
