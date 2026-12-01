@@ -11,8 +11,7 @@ name: Flutter packaging
 #
 # Optional repo config: secret CODEBERG_TOKEN (repository write scope; without
 # it the Codeberg upload is skipped) and variable CODEBERG_REPO ("owner/name").
-# TestFlight needs APP_STORE_CONNECT_API_KEY_BASE64, APP_STORE_CONNECT_KEY_ID
-# and APP_STORE_CONNECT_ISSUER_ID.
+# TestFlight needs APPLE_API_KEY_ID, APPLE_API_ISSUER and APPLE_API_KEY_P8.
 on:
   workflow_dispatch:
   push:
@@ -443,11 +442,11 @@ jobs:
         shell: bash
         working-directory: rumad2_ui
         env:
-          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_API_ISSUER }}
+          KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
         run: |
-          [ -n "$KEY_ID" ] && [ -n "$ISSUER_ID" ] && [ -n "$KEY_B64" ] || {
+          [ -n "$KEY_ID" ] && [ -n "$ISSUER_ID" ] && [ -n "$KEY_P8" ] || {
             echo "::error::App Store Connect secrets not set -- can't upload to TestFlight."
             exit 1
           }
@@ -455,7 +454,7 @@ jobs:
           [ -f "$ipa" ] || { echo "::error::missing $ipa"; exit 1; }
           key="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
           trap 'rm -f "$key"' EXIT
-          printf '%s' "$KEY_B64" | base64 --decode > "$key"
+          printf '%s' "$KEY_P8" > "$key"
           chmod 600 "$key"
           export APPSTORE_APIKEY="$KEY_ID"
           export APPSTORE_APIISSUER="$ISSUER_ID"

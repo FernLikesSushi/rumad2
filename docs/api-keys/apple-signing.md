@@ -32,16 +32,17 @@
 
 ### TestFlight secrets
 
-Tag builds upload the signed IPA to TestFlight with an App Store Connect API
-key. Create a key with the Developer role in Users and Access -> Keys, then set:
+Tag builds upload the signed IPA to TestFlight with the App Store Connect API
+key already used by the old Tauri workflow:
 
-- `APP_STORE_CONNECT_KEY_ID`: the key ID shown next to the key
-- `APP_STORE_CONNECT_ISSUER_ID`: the issuer ID from the same page
-- `APP_STORE_CONNECT_API_KEY_BASE64`: `base64 -i AuthKey_<key ID>.p8`
+- `APPLE_API_KEY_ID`: the key ID
+- `APPLE_API_ISSUER`: the issuer ID
+- `APPLE_API_KEY_P8`: the raw contents of `AuthKey_<key ID>.p8` (not base64)
 
-Uploading makes the build available in App Store Connect. After Apple finishes
-processing, select the build in TestFlight for internal or external testers.
-The workflow does not submit for review or change tester groups.
+The key needs the Developer role and access to this app. Uploading makes the
+build available in App Store Connect. After Apple finishes processing, select
+the build in TestFlight for internal or external testers. The workflow does not
+submit for review or change tester groups.
 
 ## CloudKit
 
