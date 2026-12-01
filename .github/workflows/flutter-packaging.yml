@@ -144,7 +144,7 @@ jobs:
         working-directory: rumad2_ui
         run: flutter pub get
 
-      # Invoked as `dart pub global run fastforge:fastforge` below: the Windows
+      # Invoked as `dart pub global run fastforge:main` below: the Windows
       # .bat shim isn't reliably visible to Git Bash via GITHUB_PATH.
       - name: Install Fastforge
         run: dart pub global activate fastforge 0.6.14
@@ -323,7 +323,7 @@ jobs:
         run: |
           args="build-name=${PACKAGE_VERSION%%+*},build-number=${PACKAGE_VERSION#*+}"
           [ -z "$IOS_EXPORT_OPTIONS" ] || args="$args,export-options-plist=$IOS_EXPORT_OPTIONS"
-          dart pub global run fastforge:fastforge --no-version-check package \
+          dart pub global run fastforge:main --no-version-check package \
             --platform "${{ matrix.platform }}" \
             --targets "${{ matrix.targets }}" \
             --artifact-name "rumad2-{{build_name}}-{{platform}}{{#is_installer}}-setup{{/is_installer}}.{{ext}}" \
@@ -451,7 +451,7 @@ jobs:
           export APPSTORE_APIKEY="$KEY_ID"
           export APPSTORE_APIISSUER="$ISSUER_ID"
           export APP_STORE_CONNECT_KEY_PATH="$key"
-          dart pub global run fastforge:fastforge --no-version-check publish --path "$ipa" --target appstore
+          dart pub global run fastforge:main --no-version-check publish --path "$ipa" --target appstore
 
       - name: Upload packages
         if: matrix.platform != 'ios' || steps.ios-signing.outputs.export-options
