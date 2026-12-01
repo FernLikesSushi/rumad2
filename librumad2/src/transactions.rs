@@ -77,15 +77,18 @@ fn same_course(a: &str, b: &str) -> bool {
 }
 
 /// Tests whether a transaction is already reflected in Matricula's course list.
+/// Sections are compared on their bare numbers: a transaction section kept
+/// with the search screen's decorations ("015L*") names the same section
+/// the schedule table lists as "015".
 fn is_in_effect(listed: &[ScheduleCourse], op: &Transaction) -> bool {
     let entry = listed
         .iter()
         .find(|c| same_course(&c.course, &op.course_code));
     match op.kind {
         TransactionKind::Drop => entry.is_none(),
-        TransactionKind::Add | TransactionKind::Change => {
-            entry.map(|c| c.section == op.section).unwrap_or(false)
-        }
+        TransactionKind::Add | TransactionKind::Change => entry
+            .map(|c| typed_section(&c.section) == typed_section(&op.section))
+            .unwrap_or(false),
     }
 }
 
@@ -183,17 +186,10 @@ pub async fn run(
     let mut progress = operations
         .iter()
         .cloned()
-        .map(|mut operation| {
-            // Everything below -- the already-in-effect comparisons and
-            // the section prompt -- speaks bare numbers, so a profile
-            // section kept with the search screen's decorations
-            // ("015L*") is normalized once, here.
-            operation.section = typed_section(&operation.section);
-            OperationProgress {
-                operation,
-                status: OperationStatus::Pending,
-                message: None,
-            }
+        .map(|operation| OperationProgress {
+            operation,
+            status: OperationStatus::Pending,
+            message: None,
         })
         .collect::<Vec<_>>();
 
@@ -353,17 +349,16 @@ pub async fn run(
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        is_in_effect, typed_section, with_remote_notice, Transaction, TransactionKind,
-    };
+    use super::{is_in_effect, with_remote_notice, Transaction, TransactionKind};
     use crate::screens::{classify, ScheduleCourse};
     use anyhow::anyhow;
 
     #[test]
     fn a_decorated_section_matches_the_list_on_its_number() {
         // A profile section straight from the search screen ("015L*")
-        // still matches the course list's "015" once typed the way `run`
-        // types it.
+        // names the section the course list carries as "015" -- the
+        // decorations are real remote data, so they're kept right up
+        // until the prompt gets its bare number.
         let listed = vec![ScheduleCourse {
             slot: "1".into(),
             course: "BIOL 3011L".into(),
@@ -374,7 +369,7 @@ mod tests {
         let op = Transaction {
             kind: TransactionKind::Add,
             course_code: "BIOL 3011L".into(),
-            section: typed_section("015L*"),
+            section: "015L*".into(),
         };
         assert!(is_in_effect(&listed, &op));
     }

@@ -197,35 +197,27 @@ void main() {
     ]);
   });
 
-  test('prepare types decorated sections down to bare numbers', () async {
-    // A profile section from the search screen ("015L*") must enroll and
-    // echo as the plain number, so the streamed update matches the
-    // progress row instead of opening a second one.
+  test('profile sections round-trip with their decorations', () async {
+    // The search screen's "015L*" is what the profile shows and what the
+    // progress rows keep and echo; only the value typed into the TUI is
+    // stripped to a bare number, which the library guarantees.
     const lab = Transaction(
       kind: TransactionKind.add,
       courseCode: 'BIOL 3011L',
-      section: '015',
+      section: '015L*',
     );
     final session = _ScriptedSession([
       () => Stream.fromIterable([step(lab, OperationStatus.done)]),
     ]);
     final c = _container(session);
     final runner = c.read(enrollmentRunnerProvider.notifier);
-    runner.prepare([
-      courseOf(
-        const Transaction(
-          kind: TransactionKind.add,
-          courseCode: 'BIOL 3011L',
-          section: '015L*',
-        ),
-      ),
-    ]);
+    runner.prepare([courseOf(lab)]);
 
     await runner.enrollAll(Term.firstSemester);
 
     final state = c.read(enrollmentRunnerProvider);
     expect(state.status, EnrollmentStatus.done);
-    expect(state.progress.single.operation.section, '015');
+    expect(state.progress.single.operation.section, '015L*');
     expect(state.progress.single.status, OperationStatus.done);
   });
 
