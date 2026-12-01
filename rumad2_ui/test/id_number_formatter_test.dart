@@ -27,7 +27,8 @@ void main() {
 
   test('keeps the caret at the end', () {
     final value = type('12345');
+    expect(value.text, '123-45');
     expect(value.selection.baseOffset, value.text.length);
-    expect(value.selection, const TextSelection.collapsed(offset: 7));
+    expect(value.selection, const TextSelection.collapsed(offset: 6));
   });
 }
