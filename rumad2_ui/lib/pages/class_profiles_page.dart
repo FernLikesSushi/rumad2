@@ -20,6 +20,7 @@ import '../provider/class_editor.dart';
 import '../provider/credentials.dart';
 import '../provider/enrollment.dart';
 import '../src/rust/api/mirror_types.dart';
+import '../util/id_number_formatter.dart';
 
 enum _View { table, calendar }
 
@@ -574,12 +575,14 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
           controller: _id,
           enabled: !running,
           keyboardType: TextInputType.number,
+          inputFormatters: [IdNumberFormatter()],
           decoration: InputDecoration(labelText: l10n.loginFieldsIdNumberLabel),
         ),
         TextField(
           controller: _accessCode,
           enabled: !running,
           obscureText: true,
+          keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: l10n.loginFieldsAccessCodeLabel,
           ),

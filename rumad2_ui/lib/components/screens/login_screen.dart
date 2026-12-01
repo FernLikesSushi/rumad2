@@ -8,6 +8,7 @@ import '../../provider/credentials.dart';
 import '../../provider/session.dart';
 import '../../src/rust/api/mirror_types.dart';
 import '../../src/rust/api/session.dart';
+import '../../util/id_number_formatter.dart';
 import '../layout.dart';
 import '_actions.dart';
 
@@ -139,7 +140,7 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
         border: const OutlineInputBorder(),
       ),
       keyboardType: TextInputType.number,
-      inputFormatters: [_IdNumberFormatter()],
+      inputFormatters: [IdNumberFormatter()],
       textInputAction: TextInputAction.next,
     );
   }
@@ -224,32 +225,5 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
     _accessCode.clear();
     _ssnLast4.clear();
     setState(() => _birthDate = null);
-  }
-}
-
-/// Live "xxx-xx-xxxx" formatter — re-derives groupings from raw digits on
-/// every edit so backspace/paste land cleanly instead of leaving dashes.
-class _IdNumberFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final digits = newValue.text
-        .replaceAll(RegExp(r'\D'), '')
-        .substring(
-          0,
-          newValue.text.replaceAll(RegExp(r'\D'), '').length.clamp(0, 9),
-        );
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i == 3 || i == 5) buffer.write('-');
-      buffer.write(digits[i]);
-    }
-    final formatted = buffer.toString();
-    return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
   }
 }
