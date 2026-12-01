@@ -100,6 +100,7 @@ pub use curriculum::{
 pub use interact::{RumadScreen, Screen};
 pub use login::{LoginField, LoginScreen};
 pub use matricula::{MatriculaMode, MatriculaScreen, PanelSection, ScheduleCourse};
+pub(crate) use matricula::typed_section;
 pub use menu::{MenuKind, MenuScreen, Term};
 pub use scrape::Meeting;
 pub use search::{SearchKind, SearchScreen};

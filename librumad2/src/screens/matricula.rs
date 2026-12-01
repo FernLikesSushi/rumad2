@@ -131,7 +131,10 @@ impl MatriculaScreen {
 
     /// On the `Section` prompt: submits one of the listed open sections as
     /// an Enter-terminated line, e.g. "096" -- both this prompt and the
-    /// course-code prompt before it expect a line, confirmed live.
+    /// course-code prompt before it expect a line, confirmed live. The
+    /// prompt only knows bare numbers, so a section carried in with the
+    /// search screen's decorations ("015L*") is matched and typed as what
+    /// `typed_section` leaves of it, "015".
     pub async fn choose_section(
         &self,
         session: &mut TuiSession,
@@ -140,6 +143,7 @@ impl MatriculaScreen {
         let MatriculaMode::Section { sections, .. } = &self.mode else {
             anyhow::bail!("not on the section prompt; enter_course first");
         };
+        let section = typed_section(section);
         match sections.iter().find(|s| s.section == section) {
             Some(s) if s.open => {}
             Some(_) => anyhow::bail!("section {section:?} is closed"),
@@ -151,7 +155,7 @@ impl MatriculaScreen {
                 );
             }
         }
-        self.line(session, section).await
+        self.line(session, &section).await
     }
 
     /// On the `[Altas]`/`[Bajas]`/`[Cambio]` prompt ("Abreviatura y numero
@@ -189,6 +193,14 @@ impl MatriculaScreen {
 /// stripped, so both "HIST 3455" and "HIST3455" type as "HIST3455".
 fn typed_course_code(course: &str) -> String {
     course.split_whitespace().collect()
+}
+
+/// The form of a section for the section prompt and for comparing against
+/// the course list: digits only. The search screens decorate sections --
+/// "101 *" marks a closed one, "015L*" a lab -- but Matricula's section
+/// prompt and schedule table only ever carry the number itself.
+pub(crate) fn typed_section(section: &str) -> String {
+    section.chars().filter(|c| c.is_ascii_digit()).collect()
 }
 
 /// This screen has been seen wearing two title headers: the `screens/`
@@ -493,6 +505,15 @@ mod tests {
         assert_eq!(typed_course_code("HIST 3455"), "HIST3455");
         assert_eq!(typed_course_code("  FILO  3001  "), "FILO3001");
         assert_eq!(typed_course_code("SOHU****"), "SOHU****");
+    }
+
+    #[test]
+    fn sections_are_typed_as_bare_numbers() {
+        // The search screen's "*" and lab "L" decorations are never part
+        // of the section the remote knows.
+        assert_eq!(typed_section("101 *"), "101");
+        assert_eq!(typed_section("015L*"), "015");
+        assert_eq!(typed_section("060"), "060");
     }
 
     #[test]

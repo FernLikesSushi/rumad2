@@ -10,7 +10,8 @@ use anyhow::{anyhow, bail, Result};
 use crate::flows::{self, Credentials};
 use crate::puppet::Puppet;
 use crate::screens::{
-    ClassifiedScreen, Dialog, MatriculaMode, MatriculaScreen, ScheduleCourse, Term, TuiScreen,
+    typed_section, ClassifiedScreen, Dialog, MatriculaMode, MatriculaScreen, ScheduleCourse, Term,
+    TuiScreen,
 };
 
 /// One kind of change made through Matricula.
@@ -182,10 +183,17 @@ pub async fn run(
     let mut progress = operations
         .iter()
         .cloned()
-        .map(|operation| OperationProgress {
-            operation,
-            status: OperationStatus::Pending,
-            message: None,
+        .map(|mut operation| {
+            // Everything below -- the already-in-effect comparisons and
+            // the section prompt -- speaks bare numbers, so a profile
+            // section kept with the search screen's decorations
+            // ("015L*") is normalized once, here.
+            operation.section = typed_section(&operation.section);
+            OperationProgress {
+                operation,
+                status: OperationStatus::Pending,
+                message: None,
+            }
         })
         .collect::<Vec<_>>();
 
@@ -345,9 +353,31 @@ pub async fn run(
 
 #[cfg(test)]
 mod tests {
-    use super::with_remote_notice;
-    use crate::screens::classify;
+    use super::{
+        is_in_effect, typed_section, with_remote_notice, Transaction, TransactionKind,
+    };
+    use crate::screens::{classify, ScheduleCourse};
     use anyhow::anyhow;
+
+    #[test]
+    fn a_decorated_section_matches_the_list_on_its_number() {
+        // A profile section straight from the search screen ("015L*")
+        // still matches the course list's "015" once typed the way `run`
+        // types it.
+        let listed = vec![ScheduleCourse {
+            slot: "1".into(),
+            course: "BIOL 3011L".into(),
+            section: "015".into(),
+            credits: "1".into(),
+            status: "S".into(),
+        }];
+        let op = Transaction {
+            kind: TransactionKind::Add,
+            course_code: "BIOL 3011L".into(),
+            section: typed_section("015L*"),
+        };
+        assert!(is_in_effect(&listed, &op));
+    }
 
     #[test]
     fn the_remote_notice_shown_with_a_rejected_step_joins_the_error() {

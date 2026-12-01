@@ -13,6 +13,15 @@ part 'enrollment.g.dart';
 
 enum EnrollmentStatus { idle, running, done, failed, credentialsRejected }
 
+/// Matricula's section prompt and course list only ever carry bare
+/// numbers, so the search screen's decorations on a saved section
+/// ("015L*") are stripped here — mirroring the library's `typed_section`,
+/// which types the same value when it enters it. Keeping both sides on
+/// the plain number also keeps these progress rows keyed to (and showing)
+/// exactly what the remote is given.
+String _typedSection(String section) =>
+    section.replaceAll(RegExp(r'[^0-9]'), '');
+
 class EnrollmentState {
   const EnrollmentState({
     this.status = EnrollmentStatus.idle,
@@ -44,7 +53,7 @@ class EnrollmentRunner extends _$EnrollmentRunner {
             operation: Transaction(
               kind: TransactionKind.add,
               courseCode: course.courseCode,
-              section: course.section,
+              section: _typedSection(course.section),
             ),
             status: OperationStatus.pending,
           ),

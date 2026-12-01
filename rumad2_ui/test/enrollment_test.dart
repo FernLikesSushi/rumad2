@@ -197,6 +197,38 @@ void main() {
     ]);
   });
 
+  test('prepare types decorated sections down to bare numbers', () async {
+    // A profile section from the search screen ("015L*") must enroll and
+    // echo as the plain number, so the streamed update matches the
+    // progress row instead of opening a second one.
+    const lab = Transaction(
+      kind: TransactionKind.add,
+      courseCode: 'BIOL 3011L',
+      section: '015',
+    );
+    final session = _ScriptedSession([
+      () => Stream.fromIterable([step(lab, OperationStatus.done)]),
+    ]);
+    final c = _container(session);
+    final runner = c.read(enrollmentRunnerProvider.notifier);
+    runner.prepare([
+      courseOf(
+        const Transaction(
+          kind: TransactionKind.add,
+          courseCode: 'BIOL 3011L',
+          section: '015L*',
+        ),
+      ),
+    ]);
+
+    await runner.enrollAll(Term.firstSemester);
+
+    final state = c.read(enrollmentRunnerProvider);
+    expect(state.status, EnrollmentStatus.done);
+    expect(state.progress.single.operation.section, '015');
+    expect(state.progress.single.status, OperationStatus.done);
+  });
+
   test('rejected credentials clear them and stop without retrying', () async {
     final session = _ScriptedSession([
       () =>
