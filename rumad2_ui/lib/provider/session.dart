@@ -75,6 +75,22 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
     return session;
   }
 
+  /// Ends the current session, if any, and connects a completely fresh
+  /// one. Enrollment uses this instead of [connect]: a resumed session
+  /// would drive the remote from wherever the user last left it, and the
+  /// enrollment flow expects to start from the menus. The close is best
+  /// effort; [disconnect] clears state before its logout finishes, so a
+  /// close that fails leaves nothing to clean up.
+  Future<RumadSession> reconnect() async {
+    try {
+      await disconnect();
+    } catch (_) {
+      // The old session is gone from state either way; the fresh
+      // connect below is what the caller waits for.
+    }
+    return connect();
+  }
+
   /// Subscribes to the session's screen stream once; forwards every screen
   /// to [_screenReplayerStream] and clears [state] when the backend ends the session.
   void _watchScreens(RumadSession session) {

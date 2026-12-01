@@ -78,7 +78,11 @@ class EnrollmentRunner extends _$EnrollmentRunner {
         progress: latest.values.toList(),
       );
       try {
-        final session = await ref.read(rumadSessionProvider.notifier).connect();
+        // Every attempt drives a brand-new session: [reconnect] closes
+        // whatever session exists first, instead of resuming one parked
+        // on an arbitrary screen, which the remote answers differently.
+        final session =
+            await ref.read(rumadSessionProvider.notifier).reconnect();
         await for (final update in session.runTransactions(
           operations: operations,
           term: term,
