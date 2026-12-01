@@ -5,11 +5,13 @@
 //! skips operations already in effect, and returns a final progress item for
 //! each requested operation.
 
-use anyhow::{bail, Result};
+use anyhow::{anyhow, bail, Result};
 
 use crate::flows::{self, Credentials};
 use crate::puppet::Puppet;
-use crate::screens::{Dialog, MatriculaMode, MatriculaScreen, ScheduleCourse, Term, TuiScreen};
+use crate::screens::{
+    ClassifiedScreen, Dialog, MatriculaMode, MatriculaScreen, ScheduleCourse, Term, TuiScreen,
+};
 
 /// One kind of change made through Matricula.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,6 +114,52 @@ async fn to_actions(p: &mut Puppet) -> Result<Vec<ScheduleCourse>> {
     bail!("couldn't get back to Matricula's actions");
 }
 
+/// A rejected step leaves its real reason on screen as a notice overlay --
+/// "*** Curso incorrecto ***" and friends, on top of the prompt that got
+/// the input. Append it to the step's own error text so callers (and the
+/// user) see the remote's reason, not only our local summary of the step.
+fn with_remote_notice(error: anyhow::Error, screen: &ClassifiedScreen) -> anyhow::Error {
+    match &screen.dialog {
+        Some(Dialog::Notice { message, .. }) => anyhow!("{error:#}: {message}"),
+        _ => error,
+    }
+}
+
+fn mode_label(mode: &MatriculaMode) -> &'static str {
+    match mode {
+        MatriculaMode::Actions { .. } => "the actions prompt",
+        MatriculaMode::Altas => "the [Altas] course prompt",
+        MatriculaMode::Bajas => "the [Bajas] course prompt",
+        MatriculaMode::Cambio => "the [Cambio] course prompt",
+        MatriculaMode::Section { .. } => "the section prompt",
+    }
+}
+
+/// Lines newly drawn between two reads of the same screen. Rejections the
+/// `*** ... ***` / `<< ... >>` patterns don't cover still reach the
+/// terminal, and when dialog detection misses them this diff is the only
+/// way their wording survives into the error.
+fn newly_drawn_lines(before: &str, after: &str) -> String {
+    // The VT pads columns and re-renders lines with shifted spacing:
+    // compare (and report) on whitespace-collapsed text so a footer that
+    // merely re-padded doesn't read as new output.
+    let collapse = |line: &str| line.split_whitespace().collect::<Vec<_>>().join(" ");
+    let seen: std::collections::HashSet<String> = before
+        .lines()
+        .map(collapse)
+        .filter(|line| !line.is_empty())
+        .collect();
+    let fresh: Vec<String> = after
+        .lines()
+        .map(collapse)
+        .filter(|line| !line.is_empty() && !seen.contains(line))
+        .take(6)
+        .collect();
+    (!fresh.is_empty())
+        .then(|| format!("; remote printed: {}", fresh.join(" | ")))
+        .unwrap_or_default()
+}
+
 /// Runs all transactions and returns one final status per operation.
 /// [on_update] sees every status change as it happens (Running, then the
 /// final Skipped/SectionConflict/Done/Failed), so callers can show live
@@ -189,26 +237,69 @@ pub async fn run(
         on_update(item);
         let op = &item.operation;
         let result: Result<()> = async {
-            p.act(async |m: &MatriculaScreen, s| match effective_kind {
-                TransactionKind::Add => m.start_add(s).await,
-                TransactionKind::Drop => m.start_drop(s).await,
-                TransactionKind::Change => m.start_change(s).await,
-            })
-            .await?;
+            let started = p
+                .act(async |m: &MatriculaScreen, s| match effective_kind {
+                    TransactionKind::Add => m.start_add(s).await,
+                    TransactionKind::Drop => m.start_drop(s).await,
+                    TransactionKind::Change => m.start_change(s).await,
+                })
+                .await
+                .map(drop);
+            started.map_err(|e| with_remote_notice(e, p.screen()))?;
 
-            p.act(async |m: &MatriculaScreen, s| m.enter_course(s, &op.course_code).await)
-                .await?;
+            // Snapshot the screen before submitting the code: whatever the
+            // remote newly draws in response is the rejection wording,
+            // whatever style it wears.
+            let before_course = p.session().screen_text();
+            let entered = p
+                .act(async |m: &MatriculaScreen, s| m.enter_course(s, &op.course_code).await)
+                .await
+                .map(drop);
+            entered.map_err(|e| with_remote_notice(e, p.screen()))?;
 
-            let screen = p.wait_ready().await?;
+            // The answer's raw text, captured before any refresh can redraw
+            // the transient rejection away.
+            let after_course = p.session().screen_text();
+            let mut screen = p.wait_ready().await?;
+            // A settled screen that is neither the section prompt nor a
+            // rejection can be a redraw beat early: the footer still reads
+            // the course prompt while the section panel is in flight. One
+            // refresh costs little and decides it.
+            if matches!(&screen.screen, TuiScreen::Matricula(m)
+                if !matches!(m.mode, MatriculaMode::Section { .. }))
+                && !matches!(screen.dialog, Some(Dialog::Notice { .. }))
+            {
+                screen = p.refresh().await?;
+            }
             if let TuiScreen::Matricula(m) = &screen.screen {
                 if matches!(m.mode, MatriculaMode::Section { .. }) {
-                    p.act(async |m: &MatriculaScreen, s| m.choose_section(s, &op.section).await)
-                        .await?;
+                    let chosen = p
+                        .act(async |m: &MatriculaScreen, s| m.choose_section(s, &op.section).await)
+                        .await
+                        .map(drop);
+                    chosen.map_err(|e| with_remote_notice(e, p.screen()))?;
                 } else if op.kind != TransactionKind::Drop {
-                    bail!("{} wasn't accepted", op.course_code);
+                    return Err(with_remote_notice(
+                        anyhow!(
+                            "{} wasn't accepted (remote stayed on {}{})",
+                            op.course_code,
+                            mode_label(&m.mode),
+                            newly_drawn_lines(&before_course, &after_course),
+                        ),
+                        screen,
+                    ));
                 }
             } else {
-                bail!("expected Matricula after entering {}", op.course_code);
+                let kind = format!("{:?}", screen.screen);
+                let kind = kind.split(['(', ' ']).next().unwrap_or("another screen");
+                return Err(with_remote_notice(
+                    anyhow!(
+                        "expected Matricula after entering {}, got {kind}{}",
+                        op.course_code,
+                        newly_drawn_lines(&before_course, &after_course),
+                    ),
+                    screen,
+                ));
             }
             Ok(())
         }
@@ -220,8 +311,16 @@ pub async fn run(
                 if is_in_effect(&after, op) {
                     item.status = OperationStatus::Done;
                 } else {
+                    // The list says the change did not take; a notice on
+                    // the current screen says why.
                     item.status = OperationStatus::Failed;
-                    item.message = Some(format!("{} wasn't applied", op.course_code));
+                    item.message = Some(format!(
+                        "{:#}",
+                        with_remote_notice(
+                            anyhow!("{} wasn't applied", op.course_code),
+                            p.screen(),
+                        )
+                    ));
                 }
                 on_update(item);
             }
@@ -242,4 +341,58 @@ pub async fn run(
         }
     }
     Ok(progress)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::with_remote_notice;
+    use crate::screens::classify;
+    use anyhow::anyhow;
+
+    #[test]
+    fn the_remote_notice_shown_with_a_rejected_step_joins_the_error() {
+        // Live behavior: a course code the remote rejects leaves a
+        // "*** ... ***" rejection on top of the course prompt; that text
+        // is the reason the user needs to see.
+        let screen = classify(
+            "SELECCION DE SECCIONES 2do Sem 2026-2027   ESTUDIANTE\n\
+             Abreviatura y numero de curso  o  FIN   [Altas]\n\
+             *** Curso incorrecto ***\n",
+        );
+        let error = with_remote_notice(anyhow!("CIIC 4656 wasn't accepted"), &screen);
+        assert_eq!(
+            format!("{error:#}"),
+            "CIIC 4656 wasn't accepted: Curso incorrecto"
+        );
+    }
+
+    #[test]
+    fn errors_without_a_notice_on_screen_are_left_alone() {
+        let screen = classify("SELECCION DE SECCIONES 2do Sem 2026-2027   ESTUDIANTE\n");
+        let error = with_remote_notice(anyhow!("CIIC 4656 wasn't accepted"), &screen);
+        assert_eq!(format!("{error:#}"), "CIIC 4656 wasn't accepted");
+    }
+
+    #[test]
+    fn text_the_dialog_patterns_miss_survives_as_newly_drawn_lines() {
+        // A rejection phrased without the `*** ... ***` / `<< ... >>`
+        // markers, VT-padded and double-spaced: dialog detection can't see
+        // it, the screen diff can — collapsed to readable spacing. The
+        // footer re-rendered with different padding must not count as new.
+        let before = "  SELECCION DE SECCIONES 2do Sem 2026-2027\n\
+                      Abreviatura y numero de curso  o  FIN   [Altas]\n";
+        let after = "  SELECCION DE SECCIONES 2do Sem 2026-2027\n\
+                     Curso NO se ofrece:  HIST 3455\n\
+                     Abreviatura y numero de curso o FIN    [Altas]\n";
+        assert_eq!(
+            super::newly_drawn_lines(before, after),
+            "; remote printed: Curso NO se ofrece: HIST 3455"
+        );
+    }
+
+    #[test]
+    fn an_unchanged_screen_contributes_no_newly_drawn_lines() {
+        let raw = "SELECCION DE SECCIONES 2do Sem 2026-2027\n";
+        assert_eq!(super::newly_drawn_lines(raw, raw), "");
+    }
 }

@@ -156,6 +156,11 @@ impl MatriculaScreen {
 
     /// On the `[Altas]`/`[Bajas]`/`[Cambio]` prompt ("Abreviatura y numero
     /// de curso o FIN"): submits the course code, e.g. "FILO3001".
+    ///
+    /// The prompt reads compact codes ("HIST3455"); codes carried with the
+    /// table's display spacing ("HIST 3455") are rejected outright --
+    /// observed live: typing "HIST 3455" for a course that exists answers
+    /// "Curso NO se ofrece: HIST 3455" -- so the spacing is stripped here.
     pub async fn enter_course(&self, session: &mut TuiSession, course: &str) -> anyhow::Result<()> {
         if matches!(
             self.mode,
@@ -166,7 +171,7 @@ impl MatriculaScreen {
         if course.trim().eq_ignore_ascii_case("FIN") {
             anyhow::bail!("\"FIN\" leaves the prompt; use exit() for that");
         }
-        self.line(session, course).await
+        self.line(session, &typed_course_code(course)).await
     }
 
     async fn select_action(&self, session: &mut TuiSession, key: &str) -> anyhow::Result<()> {
@@ -178,6 +183,12 @@ impl MatriculaScreen {
         };
         select_listed(self, session, options, key).await
     }
+}
+
+/// The compact form of a course code for the course prompt: all whitespace
+/// stripped, so both "HIST 3455" and "HIST3455" type as "HIST3455".
+fn typed_course_code(course: &str) -> String {
+    course.split_whitespace().collect()
 }
 
 /// This screen has been seen wearing two title headers: the `screens/`
@@ -474,6 +485,14 @@ mod tests {
                 ],
             }
         );
+    }
+
+    #[test]
+    fn course_codes_are_typed_compactly() {
+        // The course prompt rejects the table's spaced display form.
+        assert_eq!(typed_course_code("HIST 3455"), "HIST3455");
+        assert_eq!(typed_course_code("  FILO  3001  "), "FILO3001");
+        assert_eq!(typed_course_code("SOHU****"), "SOHU****");
     }
 
     #[test]

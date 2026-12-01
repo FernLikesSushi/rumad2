@@ -244,7 +244,29 @@ impl Puppet {
         if let Some(observer) = &mut self.observer {
             observer(&self.screen);
         }
+        self.debug_dump();
     }
+
+    /// Debug builds (a `flutter run` console, `cargo test` output): print
+    /// the raw text of every recorded screen and its classification. The
+    /// remote's exact output around a rejected action is what scraping
+    /// bugs hinge on, and some of it escapes dialog detection entirely.
+    #[cfg(debug_assertions)]
+    fn debug_dump(&self) {
+        eprintln!("\n┌── librumad2 screen ──────────────────────────");
+        for line in self.session.screen_text().lines() {
+            // The VT pads every column; collapse runs of spacing so the
+            // text is what's readable.
+            eprintln!("│{}", line.split_whitespace().collect::<Vec<_>>().join(" "));
+        }
+        eprintln!(
+            "└── {:?} dialog={:?}",
+            self.screen.screen, self.screen.dialog
+        );
+    }
+
+    #[cfg(not(debug_assertions))]
+    fn debug_dump(&self) {}
 }
 
 async fn settle(session: &mut TuiSession, timeout: Duration) -> Result<ClassifiedScreen> {

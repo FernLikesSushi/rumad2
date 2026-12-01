@@ -15,7 +15,8 @@ Future<void> showNoticeDialog({
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
-      content: Text(message),
+      // Remote rejection texts can run long (and now carry screen diffs).
+      content: SingleChildScrollView(child: Text(message)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
