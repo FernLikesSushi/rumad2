@@ -234,7 +234,8 @@ fn summary(raw: &str) -> Option<CurriculumSummary> {
     let count_pattern = regex(&COUNT, r"([A-Z][A-Z ]*?)\s*=\s*(\d+)");
     let index_pattern = regex(
         &INDEX,
-        r"(?m)^\s*\^?([A-Z]+)\s*:\s+(\d+)\s+(\d+)\s+(\d+\.\d+)\s*$",
+        // An empty index prints its promedio as ".00", without a leading zero.
+        r"(?m)^\s*\^?([A-Z]+)\s*:\s+(\d+)\s+(\d+)\s+(\d*\.\d+)\s*$",
     );
 
     let count = |label: &str| {
@@ -319,6 +320,8 @@ mod tests {
     const NOT_USED: &str = include_str!("../../../screens/menu_despliegue/016.txt");
     const NOT_TAKEN: &str = include_str!("../../../screens/menu_despliegue/017.txt");
     const SUMMARY: &str = include_str!("../../../screens/menu_despliegue/018.txt");
+    const SUMMARY_EMPTY_MAJOR: &str =
+        include_str!("../../../screens/menu_despliegue/resumen_sin_especialidad.txt");
 
     fn page(raw: &str) -> CurriculumPage {
         let classified = classify(raw);
@@ -452,6 +455,32 @@ mod tests {
         assert_eq!(summary.indices.major.honor_points, 73);
         assert!((summary.indices.graduation.gpa - 3.99).abs() < 1e-6);
         assert!((summary.indices.general.gpa - 2.74).abs() < 1e-6);
+    }
+
+    #[test]
+    fn summary_index_printed_without_a_leading_zero() {
+        let CurriculumPage::Summary(summary) = page(SUMMARY_EMPTY_MAJOR) else {
+            panic!("expected Summary");
+        };
+        assert_eq!(
+            summary.credits,
+            SummaryCredits {
+                curriculum: 152,
+                approved: 56,
+                remaining: 81,
+                enrolled: 15,
+            }
+        );
+        assert_eq!(
+            summary.indices.major,
+            SummaryIndex {
+                credits: 0,
+                honor_points: 0,
+                gpa: 0.0,
+            }
+        );
+        assert!((summary.indices.graduation.gpa - 3.42).abs() < 1e-6);
+        assert!((summary.indices.general.gpa - 3.38).abs() < 1e-6);
     }
 
     #[test]

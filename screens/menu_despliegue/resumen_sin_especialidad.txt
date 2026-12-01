@@ -1,0 +1,22 @@
+(811)29-1111   X           INGENIERIA CIVIL
+--------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+ CREDITOS:  CURRICULO  =  152
+            APROBADOS  =   56
+            LE FALTAN  =   81
+         MATRICULADOS  =   15
+
+     Indice           Creditos            Puntos de Honor       Promedio
+  ^ESPECIALIDAD:          0                       0                .00
+   GRADUACION  :         56                     192               3.42
+   GENERAL     :         62                     210               3.38
+
+Indique Pantalla: Proxima (P), Anterior (A), Ultima (U) o Finalizar (F)
