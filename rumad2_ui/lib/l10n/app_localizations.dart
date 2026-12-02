@@ -494,6 +494,12 @@ abstract class AppLocalizations {
   /// **'Closed'**
   String get sectionClosed;
 
+  /// No description provided for @matriculaNoSections.
+  ///
+  /// In en, this message translates to:
+  /// **'No sections available'**
+  String get matriculaNoSections;
+
   /// No description provided for @matriculaSectionPrompt.
   ///
   /// In en, this message translates to:

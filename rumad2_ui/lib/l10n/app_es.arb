@@ -66,6 +66,7 @@
   "processingTitle": "Programa en Proceso",
   "matriculaTitle": "M A T R I C U L A",
   "sectionClosed": "Cerrada",
+  "matriculaNoSections": "No hay secciones disponibles",
   "matriculaSectionPrompt": "Sección para {course}",
   "matriculaColumnsCourse": "Curso",
   "matriculaColumnsSection": "Sección",

@@ -66,6 +66,7 @@
   "processingTitle": "Still processing...",
   "matriculaTitle": "E N R O L L M E N T",
   "sectionClosed": "Closed",
+  "matriculaNoSections": "No sections available",
   "matriculaSectionPrompt": "Section for {course}",
   "@matriculaSectionPrompt": {
     "placeholders": {

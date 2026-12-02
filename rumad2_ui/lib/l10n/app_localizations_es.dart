@@ -217,6 +217,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sectionClosed => 'Cerrada';
 
   @override
+  String get matriculaNoSections => 'No hay secciones disponibles';
+
+  @override
   String matriculaSectionPrompt(String course) {
     return 'Sección para $course';
   }
