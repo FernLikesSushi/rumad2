@@ -8,6 +8,9 @@ import '../course_link.dart';
 import '../layout.dart';
 import '../menu_icons.dart';
 import '../option_buttons.dart';
+import '../scrollable_table.dart';
+import '../stat_tile.dart';
+import '../tag.dart';
 import '_actions.dart';
 
 /// Faithful port of Solid's Curriculum screen: year grid / not used / not
@@ -23,17 +26,6 @@ class CurriculumScreenView extends ConsumerWidget {
     final l10n = context.l10n;
     final busy = ref.watch(rumadBusyProvider);
 
-    // "F" (Finalizar) is the shared exit control's job. Order: Previous,
-    // Next, Last (the remote footer lists Next first).
-    const order = ['A', 'P', 'U'];
-    int rank(String key) =>
-        order.contains(key) ? order.indexOf(key) : order.length;
-    final options = [
-      for (final o in screen.options)
-        if (o.key != 'F')
-          MenuOption(key: o.key, label: l10n.remoteLabel(o.label)),
-    ]..sort((a, b) => rank(a.key).compareTo(rank(b.key)));
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -46,7 +38,7 @@ class CurriculumScreenView extends ConsumerWidget {
         _pageBody(context, screen.page, l10n),
         const SizedBox(height: Spacing.md),
         OptionButtons(
-          options: options,
+          options: _options(l10n),
           busy: busy,
           onChoose: (key) =>
               runSession(context, ref, (s) => s.select(key: key)),
@@ -55,6 +47,19 @@ class CurriculumScreenView extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// The screen's footer options without "F" (the shared exit control) and
+  /// in the remote's order: Previous, Next, Last.
+  List<MenuOption> _options(AppLocalizations l10n) {
+    const order = ['A', 'P', 'U'];
+    int rank(String key) =>
+        order.contains(key) ? order.indexOf(key) : order.length;
+    return [
+      for (final o in screen.options)
+        if (o.key != 'F')
+          MenuOption(key: o.key, label: l10n.remoteLabel(o.label)),
+    ]..sort((a, b) => rank(a.key).compareTo(rank(b.key)));
   }
 
   Widget _semesterSection(
@@ -81,75 +86,98 @@ class CurriculumScreenView extends ConsumerWidget {
     CurriculumPage page,
     AppLocalizations l10n,
   ) {
-    final theme = Theme.of(context);
     return switch (page) {
-      CurriculumPage_Year(:final year, :final first, :final second) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.curriculumYear(year),
-            style: theme.textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: Spacing.sm),
-          // Side-by-side on wide windows (matches Solid's `lg:grid-cols-2`);
-          // stacked below.
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final semesters = [
-                (l10n.curriculumSemestersFirst, first),
-                (l10n.curriculumSemestersSecond, second),
-              ];
-              if (constraints.maxWidth < Breakpoint.lg) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (label, courses) in semesters) ...[
-                      _semesterSection(theme, label, courses),
-                      const SizedBox(height: Spacing.md),
-                    ],
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, (label, courses)) in semesters.indexed) ...[
-                    if (i > 0) const SizedBox(width: Spacing.md),
-                    Expanded(child: _semesterSection(theme, label, courses)),
-                  ],
-                ],
-              );
-            },
-          ),
-        ],
+      CurriculumPage_Year(:final year, :final first, :final second) =>
+        _yearPage(context, l10n, year, first, second),
+      CurriculumPage_NotUsed(:final courses) => _coursePage(
+        context,
+        l10n.curriculumPagesNotUsed,
+        _CurriculumCourseTable(courses: courses),
       ),
-      CurriculumPage_NotUsed(:final courses) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.curriculumPagesNotUsed,
-            style: theme.textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: Spacing.sm),
-          _CurriculumCourseTable(courses: courses),
-        ],
-      ),
-      CurriculumPage_NotTaken(:final courses) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.curriculumPagesNotTaken,
-            style: theme.textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: Spacing.sm),
-          _PendingCourseTable(courses: courses),
-        ],
+      CurriculumPage_NotTaken(:final courses) => _coursePage(
+        context,
+        l10n.curriculumPagesNotTaken,
+        _PendingCourseTable(courses: courses),
       ),
       CurriculumPage_Summary(:final field0) => _SummaryView(summary: field0),
     };
+  }
+
+  Widget _yearPage(
+    BuildContext context,
+    AppLocalizations l10n,
+    String year,
+    List<CurriculumCourse> first,
+    List<CurriculumCourse> second,
+  ) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.curriculumYear(year),
+          style: theme.textTheme.titleMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: Spacing.sm),
+        _semesters(context, l10n, first, second),
+      ],
+    );
+  }
+
+  /// Side-by-side on wide windows (matches Solid's `lg:grid-cols-2`);
+  /// stacked below.
+  Widget _semesters(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<CurriculumCourse> first,
+    List<CurriculumCourse> second,
+  ) {
+    final theme = Theme.of(context);
+    final semesters = [
+      (l10n.curriculumSemestersFirst, first),
+      (l10n.curriculumSemestersSecond, second),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < Breakpoint.lg) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (label, courses) in semesters) ...[
+                _semesterSection(theme, label, courses),
+                const SizedBox(height: Spacing.md),
+              ],
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (i, (label, courses)) in semesters.indexed) ...[
+              if (i > 0) const SizedBox(width: Spacing.md),
+              Expanded(child: _semesterSection(theme, label, courses)),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _coursePage(BuildContext context, String title, Widget table) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title,
+          style: theme.textTheme.titleMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: Spacing.sm),
+        table,
+      ],
+    );
   }
 }
 
@@ -191,15 +219,7 @@ class _CurriculumCourseTable extends StatelessWidget {
           ),
       ],
     );
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Center(child: table),
-        ),
-      ),
-    );
+    return ScrollableTable(fillWidth: true, table: table);
   }
 
   String _section(CourseStatus s) => switch (s) {
@@ -219,13 +239,21 @@ class _CurriculumCourseTable extends StatelessWidget {
   };
 
   Widget _gradeCell(BuildContext context, CourseStatus s) => switch (s) {
-    CourseStatus_Graded(:final grade) => _GradeChip(label: grade),
-    CourseStatus_Enrolled() => _EnrolledChip(
-      label: context.l10n.curriculumStatusEnrolled,
+    CourseStatus_Graded(:final grade) => Tag(
+      label: grade,
+      background: Theme.of(context).colorScheme.surfaceContainerHighest,
+      textStyle: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(fontWeight: FontWeight.w600),
     ),
-    CourseStatus_Pending() => Opacity(
-      opacity: 0.5,
-      child: Text(context.l10n.curriculumStatusPending),
+    CourseStatus_Enrolled() => Tag(
+      label: context.l10n.curriculumStatusEnrolled,
+      background: Theme.of(context).colorScheme.primaryContainer,
+      foreground: Theme.of(context).colorScheme.onPrimaryContainer,
+      textStyle: Theme.of(context).textTheme.labelSmall,
+    ),
+    CourseStatus_Pending() => Text(
+      context.l10n.curriculumStatusPending,
+      style: TextStyle(color: Theme.of(context).disabledColor),
     ),
     CourseStatus_Note(:final text) => Text(text),
   };
@@ -258,15 +286,7 @@ class _PendingCourseTable extends StatelessWidget {
           ),
       ],
     );
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Center(child: table),
-        ),
-      ),
-    );
+    return ScrollableTable(fillWidth: true, table: table);
   }
 }
 
@@ -302,15 +322,14 @@ class _SummaryView extends StatelessWidget {
           runSpacing: Spacing.sm,
           children: [
             for (final (label, value) in tiles)
-              _StatTile(label: label, value: '$value'),
+              StatTile(label: label, value: '$value'),
           ],
         ),
         const SizedBox(height: Spacing.md),
         Text(l10n.curriculumPagesIndices, style: theme.textTheme.titleMedium),
         const SizedBox(height: Spacing.sm),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
+        ScrollableTable(
+          table: DataTable(
             columns: [
               const DataColumn(label: Text('')),
               DataColumn(
@@ -342,82 +361,6 @@ class _SummaryView extends StatelessWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(Spacing.sm),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      constraints: const BoxConstraints(minWidth: 120),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: theme.textTheme.labelMedium),
-          const SizedBox(height: 4),
-          Text(value, style: theme.textTheme.headlineSmall),
-        ],
-      ),
-    );
-  }
-}
-
-class _GradeChip extends StatelessWidget {
-  const _GradeChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _EnrolledChip extends StatelessWidget {
-  const _EnrolledChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onPrimaryContainer,
-        ),
-      ),
-    );
-  }
-}
-
 class _CategoryMarker extends StatelessWidget {
   const _CategoryMarker({required this.category});
 
@@ -433,13 +376,12 @@ class _CategoryMarker extends StatelessWidget {
     final theme = Theme.of(context);
     return Tooltip(
       message: meaning,
-      child: Container(
+      child: Tag(
+        label: category,
+        background: theme.colorScheme.surfaceContainerHigh,
+        radius: 4,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Text(category, style: const TextStyle()),
+        textStyle: const TextStyle(),
       ),
     );
   }

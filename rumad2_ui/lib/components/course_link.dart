@@ -17,7 +17,9 @@ class CourseLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final url = ref.watch(syllabiProvider).value?[normalizeCourseCode(course)];
+    final url = ref.watch(
+      syllabiProvider.select((s) => s.value?[normalizeCourseCode(course)]),
+    );
     return TextLink(
       text: text ?? course,
       tooltip: url,

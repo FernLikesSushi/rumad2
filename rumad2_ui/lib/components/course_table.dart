@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
+import 'scrollable_table.dart';
 
 /// One [CourseTable] column: its header and how to show a row's value.
 class CourseColumn<T> {
@@ -87,15 +88,7 @@ class CourseTable<T> extends StatelessWidget {
       ],
     );
     // Center when it fits, scroll horizontally when it doesn't.
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Center(child: table),
-        ),
-      ),
-    );
+    return ScrollableTable(fillWidth: true, table: table);
   }
 
   Widget _stretchedTable(BuildContext context) {

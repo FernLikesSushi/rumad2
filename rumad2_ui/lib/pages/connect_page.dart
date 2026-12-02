@@ -78,7 +78,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
       // never a back arrow.
       appBar: PageAppBar(
         title: context.l10n.navConnect,
-        session: ref.watch(rumadSessionProvider) != null,
+        session: ref.watch(rumadSessionProvider.select((s) => s != null)),
       ),
       body: SafeArea(
         top: false,
@@ -146,7 +146,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     final connecting = ref
         .watch(RumadSessionNotifier.connectMutation)
         .isPending;
-    final connected = ref.watch(rumadSessionProvider) != null;
+    final connected = ref.watch(rumadSessionProvider.select((s) => s != null));
 
     final icon = !connecting
         ? const Icon(LucideIcons.pawPrint)

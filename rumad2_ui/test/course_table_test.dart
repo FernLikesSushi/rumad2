@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rumad2_ui/components/course_table.dart';
+import 'package:rumad2_ui/components/layout.dart';
 
 class _Section {
   const _Section({
@@ -50,10 +51,7 @@ Future<void> _pumpAtWidth(WidgetTester tester, double width) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      home: Padding(
-        padding: const EdgeInsets.all(16),
-        child: _resultsTable(),
-      ),
+      home: Padding(padding: const EdgeInsets.all(16), child: _resultsTable()),
     ),
   );
 }
@@ -73,7 +71,7 @@ void main() {
   }
 
   testWidgets('shows cards below the table breakpoint', (tester) async {
-    await _pumpAtWidth(tester, 940);
+    await _pumpAtWidth(tester, Breakpoint.md - 1);
 
     expect(find.byType(Table), findsNothing);
     expect(find.text('card 101 *'), findsOneWidget);

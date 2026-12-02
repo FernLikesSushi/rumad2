@@ -8,6 +8,7 @@ import '../components/app_toast.dart';
 import '../components/course_link.dart';
 import '../components/course_section_card.dart';
 import '../components/course_table.dart';
+import '../components/labeled_text_field.dart';
 import '../components/layout.dart';
 import '../components/notice_dialog.dart';
 import '../components/page_app_bar.dart';
@@ -294,17 +295,21 @@ class _Courses extends ConsumerWidget {
     );
     return switch (view) {
       _View.table => _CoursesTable(courses: courses),
-      _View.calendar => WeekCalendar(
-        events: [
-          for (final c in courses)
-            CalendarEvent(
-              label: '${c.courseCode} ${c.section}',
-              meetings: c.meetings,
-              onRemove: () => _removeCourse(context, ref, c),
-            ),
-        ],
-      ),
+      _View.calendar => _calendar(context, ref, courses),
     };
+  }
+
+  Widget _calendar(BuildContext context, WidgetRef ref, List<Course> courses) {
+    return WeekCalendar(
+      events: [
+        for (final c in courses)
+          CalendarEvent(
+            label: '${c.courseCode} ${c.section}',
+            meetings: c.meetings,
+            onRemove: () => _removeCourse(context, ref, c),
+          ),
+      ],
+    );
   }
 }
 
@@ -405,7 +410,9 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final enrollment = ref.watch(enrollmentRunnerProvider);
-    final hasCredentials = ref.watch(studentCredentialsProvider) != null;
+    final hasCredentials = ref.watch(
+      studentCredentialsProvider.select((c) => c != null),
+    );
 
     // A failed run's message gets a dialog too: the per-row lines are easy
     // to miss, and an unexplained "everything failed" deserves a voice.
@@ -447,6 +454,7 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
     EnrollmentState enrollment,
     bool hasCredentials,
   ) {
+    final statusMessage = _statusMessage(l10n, enrollment);
     return SizedBox(
       width: ContentWidth.page,
       child: Column(
@@ -454,45 +462,52 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
         spacing: Spacing.sm,
         children: [
           _termSelector(l10n, enrollment.isRunning),
-          // Section conflicts (an add of a course already enrolled in
-          // another section) stay untouched unless this is on.
-          Row(
-            children: [
-              Expanded(child: Text(l10n.enrollDialogAllowSectionChanges)),
-              Switch(
-                value: _allowSectionChanges,
-                onChanged: enrollment.isRunning
-                    ? null
-                    : (value) => setState(() => _allowSectionChanges = value),
-              ),
-            ],
-          ),
+          _sectionChangesToggle(l10n, enrollment.isRunning),
           _credentialsSection(context, l10n, enrollment, hasCredentials),
-          if (_statusMessage(l10n, enrollment) case final message?)
-            Text(message),
-          // Overall bar: indeterminate while the remote is still
-          // navigating toward Matricula (no operation left Pending yet),
-          // then the settled fraction as updates land. Restarts with
-          // each attempt, whose number the status message above shows.
+          if (statusMessage != null) Text(statusMessage),
           if (enrollment.showsOverallProgress)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Spacing.xs,
-              children: [
-                if (enrollment.overallProgress != null)
-                  Text(
-                    l10n.enrollDialogProgress(
-                      enrollment.resolvedCount,
-                      enrollment.progress.length,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                LinearProgressIndicator(value: enrollment.overallProgress),
-              ],
-            ),
+            _overallProgress(l10n, enrollment),
           ..._progressRows(context, l10n, enrollment.progress),
         ],
       ),
+    );
+  }
+
+  /// Section conflicts (an add of a course already enrolled in another
+  /// section) stay untouched unless this is on.
+  Widget _sectionChangesToggle(AppLocalizations l10n, bool running) {
+    return Row(
+      children: [
+        Expanded(child: Text(l10n.enrollDialogAllowSectionChanges)),
+        Switch(
+          value: _allowSectionChanges,
+          onChanged: running
+              ? null
+              : (value) => setState(() => _allowSectionChanges = value),
+        ),
+      ],
+    );
+  }
+
+  /// Overall bar: indeterminate while the remote is still navigating toward
+  /// Matricula (no operation left Pending yet), then the settled fraction as
+  /// updates land. Restarts with each attempt, whose number the status
+  /// message above shows.
+  Widget _overallProgress(AppLocalizations l10n, EnrollmentState enrollment) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.xs,
+      children: [
+        if (enrollment.overallProgress != null)
+          Text(
+            l10n.enrollDialogProgress(
+              enrollment.resolvedCount,
+              enrollment.progress.length,
+            ),
+            textAlign: TextAlign.right,
+          ),
+        LinearProgressIndicator(value: enrollment.overallProgress),
+      ],
     );
   }
 
@@ -571,28 +586,29 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
             l10n.enrollDialogCredentialsRejected,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
-        TextField(
+        LabeledTextField(
           controller: _id,
           enabled: !running,
+          label: l10n.loginFieldsIdNumberLabel,
           keyboardType: TextInputType.number,
           inputFormatters: [IdNumberFormatter()],
-          decoration: InputDecoration(labelText: l10n.loginFieldsIdNumberLabel),
+          border: null,
         ),
-        TextField(
+        LabeledTextField(
           controller: _accessCode,
           enabled: !running,
-          obscureText: true,
+          label: l10n.loginFieldsAccessCodeLabel,
+          obscure: true,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: l10n.loginFieldsAccessCodeLabel,
-          ),
+          border: null,
         ),
-        TextField(
+        LabeledTextField(
           controller: _ssn,
           enabled: !running,
-          obscureText: true,
+          label: l10n.loginFieldsSsnLast4Label,
+          obscure: true,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(labelText: l10n.loginFieldsSsnLast4Label),
+          border: null,
         ),
         _birthDateField(context, l10n, running),
         FilledButton(
@@ -671,46 +687,48 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
     AppLocalizations l10n,
     List<OperationProgress> progress,
   ) {
-    return [
-      for (final item in progress)
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${item.operation.courseCode} · ${item.operation.section}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-            // A failure's reason, or a conflict's detail, opens on demand:
-            // remote messages are longer than a row can show. A conflict
-            // gets a warning triangle — the course was left untouched.
-            if (item.message != null &&
-                (item.status == OperationStatus.failed ||
-                    item.status == OperationStatus.sectionConflict))
-              IconButton(
-                icon: Icon(
-                  item.status == OperationStatus.sectionConflict
-                      ? LucideIcons.triangleAlert
-                      : LucideIcons.info,
-                  color: item.status == OperationStatus.sectionConflict
-                      ? Colors.orange
-                      : null,
-                ),
-                tooltip: l10n.enrollDialogErrorDetails,
-                visualDensity: VisualDensity.compact,
-                onPressed: () => showNoticeDialog(
-                  context: context,
-                  title: item.status == OperationStatus.sectionConflict
-                      ? '${item.operation.courseCode} · '
-                            '${item.operation.section}'
-                      : l10n.enrollDialogError(item.operation.courseCode),
-                  message: item.message!,
-                ),
-              ),
-            _statusBadge(l10n, item.status),
-          ],
+    return [for (final item in progress) _progressRow(context, l10n, item)];
+  }
+
+  Widget _progressRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    OperationProgress item,
+  ) {
+    final conflict = item.status == OperationStatus.sectionConflict;
+    final details =
+        item.message != null &&
+        (item.status == OperationStatus.failed || conflict);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            '${item.operation.courseCode} · ${item.operation.section}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
         ),
-    ];
+        // A failure's reason, or a conflict's detail, opens on demand:
+        // remote messages are longer than a row can show. A conflict gets
+        // a warning triangle — the course was left untouched.
+        if (details)
+          IconButton(
+            icon: Icon(
+              conflict ? LucideIcons.triangleAlert : LucideIcons.info,
+              color: conflict ? Colors.orange : null,
+            ),
+            tooltip: l10n.enrollDialogErrorDetails,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => showNoticeDialog(
+              context: context,
+              title: conflict
+                  ? '${item.operation.courseCode} · ${item.operation.section}'
+                  : l10n.enrollDialogError(item.operation.courseCode),
+              message: item.message!,
+            ),
+          ),
+        _statusBadge(l10n, item.status),
+      ],
+    );
   }
 
   List<Widget> _dialogActions(
@@ -904,87 +922,6 @@ class _CustomSectionDialogState extends State<_CustomSectionDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final errorStyle = TextStyle(color: Theme.of(context).colorScheme.error);
-    String optional(String label) =>
-        '$label ${l10n.customSectionDialogOptional}';
-
-    // Text fields; each one writes its value back through setState.
-    TextField field(
-      String label,
-      ValueChanged<String> onChanged, {
-      bool autofocus = false,
-      TextCapitalization capitalization = TextCapitalization.none,
-    }) => TextField(
-      autofocus: autofocus,
-      textCapitalization: capitalization,
-      decoration: InputDecoration(labelText: label),
-      onChanged: (v) => setState(() => onChanged(v)),
-    );
-
-    final courseField = field(
-      l10n.classProfileColumnsCourse,
-      (v) => _courseCode = v,
-      autofocus: true,
-      capitalization: TextCapitalization.characters,
-    );
-    final sectionField = field(
-      l10n.classProfileColumnsSection,
-      (v) => _section = v,
-    );
-    // Starts filled in, so it's a form field with an initial value.
-    final creditsField = TextFormField(
-      initialValue: '$_defaultCredits',
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(labelText: l10n.customSectionDialogCredits),
-      onChanged: (v) =>
-          setState(() => _credits = math.max(0, int.tryParse(v) ?? 0)),
-    );
-    final roomField = field(
-      optional(l10n.classProfileColumnsRoom),
-      (v) => _room = v,
-    );
-    final professorField = field(
-      optional(l10n.classProfileColumnsProfessor),
-      (v) => _professor = v,
-    );
-
-    // One block per distinct time: a lecture MWF plus a lab on Tuesday is
-    // two blocks. The last one can't be removed.
-    final timeBlocks = [
-      for (final block in _blocks)
-        TimeBlockEditor(
-          block: block,
-          onChanged: () => setState(() {}),
-          onRemove: _blocks.length > 1
-              ? () => setState(() => _blocks.remove(block))
-              : null,
-        ),
-    ];
-    final addTime = Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton.icon(
-        onPressed: () => setState(() => _blocks.add(TimeBlock())),
-        icon: const Icon(LucideIcons.plus),
-        label: Text(l10n.customSectionDialogAddTime),
-      ),
-    );
-
-    // Duplicate only flagged once both course and section are filled in.
-    final errors = [
-      if (_code.isNotEmpty && _section.trim().isNotEmpty && _isDuplicate)
-        l10n.customSectionDialogDuplicateError,
-      if (_hasTimeError) l10n.customSectionDialogTimeError,
-    ];
-
-    final cancel = TextButton(
-      onPressed: () => Navigator.of(context).pop(),
-      child: Text(l10n.customSectionDialogCancel),
-    );
-    final add = FilledButton(
-      onPressed: _canAdd ? _submit : null,
-      child: Text(l10n.customSectionDialogAdd),
-    );
-
     return AlertDialog(
       title: Text(l10n.customSectionDialogTitle),
       scrollable: true,
@@ -993,19 +930,104 @@ class _CustomSectionDialogState extends State<_CustomSectionDialog> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Spacing.sm,
-          children: [
-            _Pair(courseField, sectionField),
-            _Pair(creditsField, roomField),
-            professorField,
-            ...timeBlocks,
-            addTime,
-            for (final e in errors) Text(e, style: errorStyle),
-          ],
+          children: _formChildren(context, l10n),
         ),
       ),
-      actions: [cancel, add],
+      actions: _actions(l10n),
     );
   }
+
+  List<Widget> _formChildren(BuildContext context, AppLocalizations l10n) {
+    final errorStyle = TextStyle(color: Theme.of(context).colorScheme.error);
+    return [
+      _Pair(_courseField(l10n), _sectionField(l10n)),
+      _Pair(_creditsField(l10n), _roomField(l10n)),
+      _professorField(l10n),
+      for (final block in _blocks) _timeBlockEditor(block),
+      _addTimeButton(l10n),
+      for (final error in _errors(l10n)) Text(error, style: errorStyle),
+    ];
+  }
+
+  // Text fields; each one writes its value back through setState.
+  Widget _field(
+    String label,
+    ValueChanged<String> onChanged, {
+    bool autofocus = false,
+    TextCapitalization capitalization = TextCapitalization.none,
+  }) => TextField(
+    autofocus: autofocus,
+    textCapitalization: capitalization,
+    decoration: InputDecoration(labelText: label),
+    onChanged: (v) => setState(() => onChanged(v)),
+  );
+
+  Widget _courseField(AppLocalizations l10n) => _field(
+    l10n.classProfileColumnsCourse,
+    (v) => _courseCode = v,
+    autofocus: true,
+    capitalization: TextCapitalization.characters,
+  );
+
+  Widget _sectionField(AppLocalizations l10n) =>
+      _field(l10n.classProfileColumnsSection, (v) => _section = v);
+
+  // Starts filled in, so it's a form field with an initial value.
+  Widget _creditsField(AppLocalizations l10n) => TextFormField(
+    initialValue: '$_defaultCredits',
+    keyboardType: TextInputType.number,
+    decoration: InputDecoration(labelText: l10n.customSectionDialogCredits),
+    onChanged: (v) =>
+        setState(() => _credits = math.max(0, int.tryParse(v) ?? 0)),
+  );
+
+  Widget _roomField(AppLocalizations l10n) =>
+      _field(_optional(l10n, l10n.classProfileColumnsRoom), (v) => _room = v);
+
+  Widget _professorField(AppLocalizations l10n) => _field(
+    _optional(l10n, l10n.classProfileColumnsProfessor),
+    (v) => _professor = v,
+  );
+
+  String _optional(AppLocalizations l10n, String label) =>
+      '$label ${l10n.customSectionDialogOptional}';
+
+  // One block per distinct time: a lecture MWF plus a lab on Tuesday is two
+  // blocks. The last one can't be removed.
+  Widget _timeBlockEditor(TimeBlock block) => TimeBlockEditor(
+    block: block,
+    onChanged: () => setState(() {}),
+    onRemove: _blocks.length > 1
+        ? () => setState(() => _blocks.remove(block))
+        : null,
+  );
+
+  Widget _addTimeButton(AppLocalizations l10n) => Align(
+    alignment: Alignment.centerLeft,
+    child: TextButton.icon(
+      onPressed: () => setState(() => _blocks.add(TimeBlock())),
+      icon: const Icon(LucideIcons.plus),
+      label: Text(l10n.customSectionDialogAddTime),
+    ),
+  );
+
+  // Duplicate only flagged once both course and section are filled in.
+  List<String> _errors(AppLocalizations l10n) => [
+    if (_code.isNotEmpty && _section.trim().isNotEmpty && _isDuplicate)
+      l10n.customSectionDialogDuplicateError,
+    if (_hasTimeError) l10n.customSectionDialogTimeError,
+  ];
+
+  List<Widget> _actions(AppLocalizations l10n) => [
+    TextButton(
+      onPressed: () => Navigator.of(context).pop(),
+      child: Text(l10n.customSectionDialogCancel),
+    ),
+    FilledButton(
+      onPressed: _canAdd ? _submit : null,
+      child: Text(l10n.customSectionDialogAdd),
+    ),
+  ];
 }
 
 /// Two fields side by side.

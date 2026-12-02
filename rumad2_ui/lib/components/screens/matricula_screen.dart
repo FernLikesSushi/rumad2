@@ -8,8 +8,10 @@ import '../course_link.dart';
 import '../course_section_card.dart';
 import '../course_table.dart';
 import '../layout.dart';
+import '../line_prompt.dart';
 import '../menu_icons.dart';
 import '../option_buttons.dart';
+import '../tag.dart';
 import '_actions.dart';
 
 /// Faithful port of Solid's Matricula: course list + mode-specific controls
@@ -139,7 +141,7 @@ class _MatriculaScreenViewState extends ConsumerState<MatriculaScreenView> {
             textAlign: TextAlign.center,
           )
         : _sectionButtons(context, sections, l10n, busy);
-        
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -192,28 +194,12 @@ class _MatriculaScreenViewState extends ConsumerState<MatriculaScreenView> {
   }
 
   Widget _coursePromptControls(AppLocalizations l10n, bool busy) {
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: _line,
-            decoration: InputDecoration(
-              hintText: l10n.sendPlaceholder,
-              border: const OutlineInputBorder(),
-            ),
-            textCapitalization: TextCapitalization.characters,
-            autocorrect: false,
-            textInputAction: TextInputAction.send,
-            enabled: !busy,
-            onSubmitted: (_) => _submitLine(busy),
-          ),
-        ),
-        const SizedBox(width: Spacing.sm),
-        FilledButton(
-          onPressed: busy ? null : () => _submitLine(busy),
-          child: Text(l10n.send),
-        ),
-      ],
+    return LinePrompt(
+      controller: _line,
+      hintText: l10n.sendPlaceholder,
+      sendLabel: l10n.send,
+      enabled: !busy,
+      onSubmit: () => _submitLine(busy),
     );
   }
 
@@ -233,18 +219,13 @@ class _ClosedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    return Tag(
+      label: label,
+      background: theme.colorScheme.errorContainer,
+      foreground: theme.colorScheme.onErrorContainer,
+      radius: 4,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onErrorContainer,
-        ),
-      ),
+      textStyle: theme.textTheme.labelSmall,
     );
   }
 }

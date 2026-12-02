@@ -9,6 +9,7 @@ import '../../provider/session.dart';
 import '../../src/rust/api/mirror_types.dart';
 import '../../src/rust/api/session.dart';
 import '../../util/id_number_formatter.dart';
+import '../labeled_text_field.dart';
 import '../layout.dart';
 import '_actions.dart';
 
@@ -45,46 +46,31 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final busy = ref.watch(rumadBusyProvider);
-    final twoCol = MediaQuery.sizeOf(context).width >= Breakpoint.md;
-
-    final fields = [
-      _idNumberField(context),
-      _maskedField(
-        label: l10n.loginFieldsAccessCodeLabel,
-        hint: l10n.loginFieldsAccessCodeHint,
-        controller: _accessCode,
-      ),
-      _maskedField(
-        label: l10n.loginFieldsSsnLast4Label,
-        hint: l10n.loginFieldsSsnLast4Hint,
-        controller: _ssnLast4,
-      ),
-      _birthDateField(context),
-    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(l10n.authTitle, style: text.titleLarge),
         const SizedBox(height: Spacing.md),
-        Center(
+        _form(context, l10n, busy),
+      ],
+    );
+  }
+
+  Widget _form(BuildContext context, AppLocalizations l10n, bool busy) {
+    final text = Theme.of(context).textTheme;
+    final fields = _fields(context, l10n);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoCol = constraints.maxWidth >= Breakpoint.md;
+        return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: ContentWidth.page),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (twoCol)
-                  _grid(fields)
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, w) in fields.indexed) ...[
-                        if (i > 0) const SizedBox(height: Spacing.sm),
-                        w,
-                      ],
-                    ],
-                  ),
+                if (twoCol) _grid(fields) else _fieldColumn(fields),
                 const SizedBox(height: Spacing.md),
                 Text(
                   l10n.loginPrivacyNotice,
@@ -102,7 +88,34 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
               ],
             ),
           ),
-        ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _fields(BuildContext context, AppLocalizations l10n) => [
+    _idNumberField(context),
+    _maskedField(
+      label: l10n.loginFieldsAccessCodeLabel,
+      hint: l10n.loginFieldsAccessCodeHint,
+      controller: _accessCode,
+    ),
+    _maskedField(
+      label: l10n.loginFieldsSsnLast4Label,
+      hint: l10n.loginFieldsSsnLast4Hint,
+      controller: _ssnLast4,
+    ),
+    _birthDateField(context),
+  ];
+
+  Widget _fieldColumn(List<Widget> fields) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, field) in fields.indexed) ...[
+          if (i > 0) const SizedBox(height: Spacing.sm),
+          field,
+        ],
       ],
     );
   }
@@ -132,13 +145,10 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
 
   Widget _idNumberField(BuildContext context) {
     final l10n = context.l10n;
-    return TextField(
+    return LabeledTextField(
       controller: _idNumber,
-      decoration: InputDecoration(
-        labelText: l10n.loginFieldsIdNumberLabel,
-        hintText: l10n.loginFieldsIdNumberHint,
-        border: const OutlineInputBorder(),
-      ),
+      label: l10n.loginFieldsIdNumberLabel,
+      hint: l10n.loginFieldsIdNumberHint,
       keyboardType: TextInputType.number,
       inputFormatters: [IdNumberFormatter()],
       textInputAction: TextInputAction.next,
@@ -150,14 +160,11 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
     required String hint,
     required TextEditingController controller,
   }) {
-    return TextField(
+    return LabeledTextField(
       controller: controller,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        border: const OutlineInputBorder(),
-      ),
-      obscureText: true,
+      label: label,
+      hint: hint,
+      obscure: true,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       textInputAction: TextInputAction.next,
@@ -166,22 +173,8 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
 
   Widget _birthDateField(BuildContext context) {
     final l10n = context.l10n;
-    final display = _birthDate == null
-        ? ''
-        : '${_birthDate!.year.toString().padLeft(4, '0')}-'
-              '${_birthDate!.month.toString().padLeft(2, '0')}-'
-              '${_birthDate!.day.toString().padLeft(2, '0')}';
     return InkWell(
-      onTap: () async {
-        final now = DateTime.now();
-        final picked = await showDatePicker(
-          context: context,
-          firstDate: DateTime(now.year - 100),
-          lastDate: now,
-          initialDate: _birthDate ?? DateTime(now.year - 20),
-        );
-        if (picked != null) setState(() => _birthDate = picked);
-      },
+      onTap: () => _pickBirthDate(context),
       child: InputDecorator(
         decoration: InputDecoration(
           labelText:
@@ -189,9 +182,28 @@ class _LoginScreenViewState extends ConsumerState<LoginScreenView> {
               ' (${l10n.loginFieldsBirthDateHint})',
           border: const OutlineInputBorder(),
         ),
-        child: Text(display),
+        child: Text(_birthDateLabel()),
       ),
     );
+  }
+
+  String _birthDateLabel() {
+    final birthDate = _birthDate;
+    if (birthDate == null) return '';
+    return '${birthDate.year.toString().padLeft(4, '0')}-'
+        '${birthDate.month.toString().padLeft(2, '0')}-'
+        '${birthDate.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _pickBirthDate(BuildContext context) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      firstDate: DateTime(now.year - 100),
+      lastDate: now,
+      initialDate: _birthDate ?? DateTime(now.year - 20),
+    );
+    if (picked != null) setState(() => _birthDate = picked);
   }
 
   Future<void> _submit() async {

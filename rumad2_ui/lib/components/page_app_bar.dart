@@ -81,7 +81,9 @@ class ScreenExitButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final canExit = ref.watch(rumadScreensProvider).value?.canExit ?? false;
+    final canExit = ref.watch(
+      rumadScreensProvider.select((s) => s.value?.canExit ?? false),
+    );
     if (!canExit) return const SizedBox.shrink();
     final busy = ref.watch(rumadBusyProvider);
     return IconButton(

@@ -6,6 +6,7 @@ import '../../provider/preferences.dart';
 import '../../provider/session.dart';
 import '../../src/rust/api/mirror_types.dart';
 import '../layout.dart';
+import '../line_prompt.dart';
 import '../menu_icons.dart';
 import '../option_buttons.dart';
 import '_actions.dart';
@@ -47,58 +48,46 @@ class _UnknownScreenViewState extends ConsumerState<UnknownScreenView> {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        if (devMode) ...[
-          const SizedBox(height: Spacing.sm),
-          Container(
-            padding: const EdgeInsets.all(Spacing.sm),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SelectableText(
-                widget.screen.raw,
-                style: const TextStyle(fontFamily: 'monospace'),
-              ),
-            ),
-          ),
-        ],
+        if (devMode) ...[const SizedBox(height: Spacing.sm), _rawText(theme)],
         if (widget.screen.options.isNotEmpty) ...[
           const SizedBox(height: Spacing.md),
-          OptionButtons(
-            options: widget.screen.options,
-            busy: busy,
-            onChoose: (key) =>
-                runSession(context, ref, (s) => s.select(key: key)),
-            menu: const IconMenu.unknown(),
-          ),
+          _options(context, l10n, busy),
         ],
         const SizedBox(height: Spacing.md),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _line,
-                decoration: InputDecoration(
-                  hintText: l10n.sendPlaceholder,
-                  border: const OutlineInputBorder(),
-                ),
-                textCapitalization: TextCapitalization.characters,
-                autocorrect: false,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _submit(busy),
-                enabled: !busy,
-              ),
-            ),
-            const SizedBox(width: Spacing.sm),
-            FilledButton(
-              onPressed: busy ? null : () => _submit(busy),
-              child: Text(l10n.send),
-            ),
-          ],
+        LinePrompt(
+          controller: _line,
+          hintText: l10n.sendPlaceholder,
+          sendLabel: l10n.send,
+          enabled: !busy,
+          onSubmit: () => _submit(busy),
         ),
       ],
+    );
+  }
+
+  Widget _rawText(ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.all(Spacing.sm),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SelectableText(
+          widget.screen.raw,
+          style: const TextStyle(fontFamily: 'monospace'),
+        ),
+      ),
+    );
+  }
+
+  Widget _options(BuildContext context, AppLocalizations l10n, bool busy) {
+    return OptionButtons(
+      options: widget.screen.options,
+      busy: busy,
+      onChoose: (key) => runSession(context, ref, (s) => s.select(key: key)),
+      menu: const IconMenu.unknown(),
     );
   }
 

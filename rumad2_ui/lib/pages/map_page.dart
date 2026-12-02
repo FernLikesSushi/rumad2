@@ -131,20 +131,18 @@ class _MapPageState extends State<MapPage> {
   Widget _mapView(LatLng? location) => Expanded(
     child: location == null
         ? const Center(child: Text('No location available'))
-        : MapView(
-            key: ValueKey(_roomCode),
-            center: location,
-            pins: [
-              for (final entry in roomCodes.entries)
-                if (entry.value.location case final pinLocation?)
-                  MapPin(
-                    id: entry.key,
-                    location: pinLocation,
-                    label: '${entry.key} · ${entry.value.name}',
-                  ),
-            ],
-          ),
+        : MapView(key: ValueKey(_roomCode), center: location, pins: _pins()),
   );
+
+  List<MapPin> _pins() => [
+    for (final entry in roomCodes.entries)
+      if (entry.value.location case final location?)
+        MapPin(
+          id: entry.key,
+          location: location,
+          label: '${entry.key} · ${entry.value.name}',
+        ),
+  ];
 
   Widget? _externalMapButtons(AppLocalizations l10n, RoomData? room) {
     if (!_isMobilePlatform || room?.location == null) return null;

@@ -130,34 +130,42 @@ class _ScreenView extends ConsumerWidget {
               child: _ScreenBody(screen: screen.screen),
             ),
           ),
-          // Always mounted so its space is reserved — nothing below jumps.
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
-            child: Center(
-              child: Spinner(show: busy, delay: _spinnerDelay),
-            ),
-          ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: Spacing.sm,
-            runSpacing: Spacing.sm,
-
-            children: [
-              if (screen.canContinue)
-                OutlinedButton.icon(
-                  icon: const Icon(LucideIcons.stepForward),
-                  label: Text(l10n.continueLabel),
-                  onPressed: busy
-                      ? null
-                      : () =>
-                            runSession(context, ref, (s) => s.continueScreen()),
-                ),
-            ],
-          ),
+          ..._bottomBar(context, ref, l10n, busy),
         ],
       ),
     );
   }
+
+  /// The session spinner and the shared Continue control. The spinner is
+  /// always mounted so its space is reserved — nothing below jumps.
+  List<Widget> _bottomBar(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    bool busy,
+  ) => [
+    Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+      child: Center(
+        child: Spinner(show: busy, delay: _spinnerDelay),
+      ),
+    ),
+    Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Spacing.sm,
+      runSpacing: Spacing.sm,
+      children: [
+        if (screen.canContinue)
+          OutlinedButton.icon(
+            icon: const Icon(LucideIcons.stepForward),
+            label: Text(l10n.continueLabel),
+            onPressed: busy
+                ? null
+                : () => runSession(context, ref, (s) => s.continueScreen()),
+          ),
+      ],
+    ),
+  ];
 }
 
 /// Selects the screen-specific widget for a classified TUI screen.
