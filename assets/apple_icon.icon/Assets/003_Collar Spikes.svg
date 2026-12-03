@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   version="1.2"
+   viewBox="0 0 478 445"
+   width="1028"
+   height="1028"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <style
+     id="style1">
+		.s0 { fill: #d29350;stroke: #d29350;stroke-miterlimit:10;stroke-width: 10 } 
+		.s1 { fill: #fcecda;stroke: #fcecda;stroke-miterlimit:10;stroke-width: 10 } 
+		.s2 { fill: #559f44;stroke: #559f44;stroke-miterlimit:10;stroke-width: 10 } 
+		.s3 { fill: #ffffff;stroke: #ffffff;stroke-miterlimit:10;stroke-width: 10 } 
+		.s4 { fill: none;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+		.s5 { fill: #000000;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+		.s6 { fill: #559f44;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+		.s7 { fill: none;stroke: #ffffff;stroke-miterlimit:10;stroke-width: 10 } 
+		.s8 { fill: #ffffff;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+	</style>
+  <g
+     id="Layer 1" />
+  <g
+     id="layer3"
+     style="display:inline">
+    <path
+       id="Shape 21"
+       fill-rule="evenodd"
+       class="s7"
+       d="m100.31 324.2l-12.93 12.8 19.26-6.41" />
+    <path
+       id="Shape 10"
+       fill-rule="evenodd"
+       class="s8"
+       d="m103.33 312.37l-31.22 32.5 49.45-8.99c0 0 9.9-27.94-18.23-23.51z" />
+    <path
+       id="Shape 10 copy"
+       fill-rule="evenodd"
+       class="s8"
+       d="m156.29 344.48l-22.43 39.08 45.81-20.68c0 0 2.84-29.51-23.38-18.4z" />
+    <path
+       id="Shape 10 copy 3"
+       fill-rule="evenodd"
+       class="s8"
+       d="m306.89 362.26l43.76 10.78-32.51-38.33c0 0-29.15 5.4-11.25 27.55z" />
+    <path
+       id="Shape 10 copy 2"
+       fill-rule="evenodd"
+       class="s8"
+       d="m231.32 368.46l24.64 37.73 2.37-50.21c0 0-25-15.93-27.01 12.48z" />
+    <path
+       id="Shape 22"
+       fill-rule="evenodd"
+       class="s7"
+       d="m101.22 325.12" />
+  </g>
+</svg>

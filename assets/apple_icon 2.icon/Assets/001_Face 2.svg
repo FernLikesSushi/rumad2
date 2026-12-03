@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   version="1.2"
+   viewBox="0 0 478 445"
+   width="1028"
+   height="1028"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <style
+     id="style1">
+		.s0 { fill: #d29350;stroke: #d29350;stroke-miterlimit:10;stroke-width: 10 } 
+		.s1 { fill: #fcecda;stroke: #fcecda;stroke-miterlimit:10;stroke-width: 10 } 
+		.s2 { fill: #559f44;stroke: #559f44;stroke-miterlimit:10;stroke-width: 10 } 
+		.s3 { fill: #ffffff;stroke: #ffffff;stroke-miterlimit:10;stroke-width: 10 } 
+		.s4 { fill: none;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+		.s5 { fill: #000000;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+		.s6 { fill: #559f44;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+		.s7 { fill: none;stroke: #ffffff;stroke-miterlimit:10;stroke-width: 10 } 
+		.s8 { fill: #ffffff;stroke: #000000;stroke-miterlimit:10;stroke-width: 10 } 
+	</style>
+  <g
+     id="Layer 1" />
+  <g
+     id="layer6"
+     style="display:inline">
+    <path
+       id="Shape 23"
+       fill-rule="evenodd"
+       class="s0"
+       d="m 261.34,71.35 -12.66,27.73 -10.85,15.68 -13.87,-1.21 c 0,0 -23.51,-3.01 -9.64,15.68 13.86,18.69 30.68,34.37 30.68,34.37 l 29.01,97.07 54.92,6.42 11.6,27.4 27.24,2.54 c 0,0 10.28,-13.52 9.47,-24.12 -0.82,-10.61 12.64,-39.17 12.64,-39.17 l -17.13,-19.99 -4.49,-16.31 56.41,10.95 c 0,0 26.5,-60.9 5.22,-67.93 -21.28,-7.03 -65.33,-47.13 -65.33,-47.13 l -34.39,3.75 z"
+       style="display:inline" />
+    <path
+       id="Shape 24"
+       fill-rule="evenodd"
+       class="s1"
+       d="m 153.94,132.9 c 0,0 58.91,-2.03 74.99,22.29 16.07,24.32 50.66,118.89 50.66,118.89 l 49.31,20.27 0.68,12.83 -52.06,22.6 -113.34,-9.79 -37.5,-35.06 -56.26,-94.58 33.43,-44.85 -5.71,-24.46 43.21,-48.92 21.2,-3.27 89.7,-1.63 17.93,33.43 -37.5,33.43 z"
+       style="display:inline" />
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+# dart run flutter_launcher_icons
+#
+# Sources live in the repo-root assets/ folder:
+# - composer/: Icon Composer exports of assets/apple_icon 2.icon
+# - generated/: Android adaptive layers, from assets/android_icon_layers.py
+flutter_launcher_icons:
+  image_path: "../assets/composer/apple_icon 2 Exports/apple_icon 2-iOS-Default-1024@1x.png"
+
+  android: true
+  min_sdk_android: 21
+  adaptive_icon_background: "../assets/generated/background.png"
+  adaptive_icon_foreground: "../assets/generated/foreground.png"
+  adaptive_icon_foreground_inset: 0 # foreground.png is already padded to the safe zone
+  adaptive_icon_monochrome: "../assets/generated/monochrome.png"
+
+  # iOS and macOS use the Icon Composer file ../assets/apple_icon 2.icon,
+  # referenced directly by both Xcode projects, not this tool.
+  ios: false
+  macos:
+    generate: false
+
+  web:
+    generate: true
+    background_color: "#fff8ee"
+    theme_color: "#abf6e3"
+
+  windows:
+    generate: true
+    icon_size: 256

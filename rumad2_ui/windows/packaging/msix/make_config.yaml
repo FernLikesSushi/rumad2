@@ -3,3 +3,4 @@ publisher_display_name: FernLikesSushi
 identity_name: me.fern.rumad2
 sign_msix: false
 install_certificate: false
+logo_path: "../assets/composer/apple_icon 2 Exports/apple_icon 2-iOS-Default-1024@1x.png"
