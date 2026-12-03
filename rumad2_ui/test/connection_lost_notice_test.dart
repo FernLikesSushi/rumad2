@@ -19,12 +19,17 @@ void main() {
   });
 
   Future<ProviderContainer> pumpNotice(WidgetTester tester) async {
+    // Mounted in `builder`, above the Navigator, as the app does.
+    final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
+          navigatorKey: navigatorKey,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ConnectionLostNotice(child: SizedBox()),
+          builder: (context, child) =>
+              ConnectionLostNotice(navigatorKey: navigatorKey, child: child!),
+          home: const SizedBox(),
         ),
       ),
     );

@@ -29,12 +29,16 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(preferencesProvider.select((p) => p.locale));
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       locale: locale == null ? null : Locale(locale),
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
       // TODO: move to app shell?
       builder: (context, child) => SyncNotices(
-        child: ConnectionLostNotice(child: child!),
+        child: ConnectionLostNotice(
+          navigatorKey: router.routerDelegate.navigatorKey,
+          child: child!,
+        ),
       ),
       themeMode: ThemeMode.system,
       theme: appTheme(Brightness.light),

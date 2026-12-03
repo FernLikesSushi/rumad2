@@ -10,8 +10,15 @@ import 'notice_dialog.dart';
 /// `MaterialApp.builder` like [SyncNotices]: the sudden loss redirects off
 /// the session page back to Connect, so it must live above the router.
 class ConnectionLostNotice extends ConsumerStatefulWidget {
-  const ConnectionLostNotice({super.key, required this.child});
+  const ConnectionLostNotice({
+    super.key,
+    required this.navigatorKey,
+    required this.child,
+  });
 
+  /// The app's root navigator. This widget sits above it, so its own
+  /// context can't show dialogs.
+  final GlobalKey<NavigatorState> navigatorKey;
   final Widget child;
 
   @override
@@ -34,12 +41,14 @@ class _ConnectionLostNoticeState extends ConsumerState<ConnectionLostNotice> {
 
   void _show() {
     if (_dialogShown) return;
+    final navContext = widget.navigatorKey.currentContext;
+    if (navContext == null) return;
     _dialogShown = true;
     final l10n = context.l10n;
     // Dismissing the barrier must acknowledge too, or the raised flag
     // silences the dialog for every later drop.
     showNoticeDialog(
-      context: context,
+      context: navContext,
       title: l10n.connectionLostTitle,
       message: l10n.connectionLostHint,
     ).whenComplete(() {
