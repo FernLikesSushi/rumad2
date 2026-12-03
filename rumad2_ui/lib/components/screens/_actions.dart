@@ -17,13 +17,13 @@ Future<bool> runSession(
 }) async {
   final session = ref.read(rumadSessionProvider);
   if (session == null) return false;
-  await hapticLight();
+  hapticLight();
   try {
     await ref.read(rumadBusyProvider.notifier).run(() => action(session));
-    await hapticNotify(HapticFeedbackType.success);
+    hapticNotify(HapticFeedbackType.success);
     return true;
   } catch (error) {
-    await hapticNotify(HapticFeedbackType.error);
+    hapticNotify(HapticFeedbackType.error);
     onError?.call(error);
     if (context.mounted) await showErrorDialog(context, error);
     return false;

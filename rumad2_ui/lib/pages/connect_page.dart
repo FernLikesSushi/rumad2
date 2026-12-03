@@ -177,7 +177,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
   }
 
   Future<void> _connect(BuildContext context) async {
-    await hapticLight();
+    hapticLight();
     // The button only reads "Resume session" when one is already alive; that
     // session's TUI screen is the destination, so skip the launcher. The
     // launcher is a fresh-connect step — sessions made by the enrollment
