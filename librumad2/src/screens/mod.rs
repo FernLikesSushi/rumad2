@@ -517,6 +517,18 @@ fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
         });
     }
 
+    // A course code refused on Matricula's course prompt, in plain text
+    // between the table and the prompt -- see the scraper's doc comment.
+    if matricula::detect(raw) {
+        if let Some(message) = matricula::scrape_course_prompt_message(raw) {
+            return Some(Dialog::Notice {
+                message,
+                raw: raw.to_string(),
+                input_required: awaits_enter(raw),
+            });
+        }
+    }
+
     // Pads every letter with spaces for a marquee effect too ("<<<
     // Programa  en  Proceso  >>>"). Triple-angle-bracket, like "PROCESO
     // CONCLUIDO" below -- `notice::extract_bracketed_or_boxed_notice`'s

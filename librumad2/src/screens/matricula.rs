@@ -269,6 +269,76 @@ pub(super) fn scrape_section_prompt(raw: &str) -> Option<MatriculaMode> {
     Some(MatriculaMode::Section { course, sections })
 }
 
+/// The remote's answer to a course code it refused, printed between the
+/// schedule table's last row ("12.") and the `[Altas]`/`[Bajas]`/`[Cambio]`
+/// course prompt it re-shows, e.g. "INEL4115 * Curso en expediente" (the
+/// course is already on the student's record, `alta_curso_en_expediente.txt`)
+/// or "Curso NO se ofrece: HIST 3455". Neither wears the `*** ... ***` /
+/// `<< ... >>` markers `notice` looks for, so without this the refusal
+/// reaches the app as a silent redraw of the same prompt.
+///
+/// A prerequisite refusal also lists the refused course's requirements in a
+/// side panel beside the table (`alta_prerrequisitos.txt`); those follow the
+/// refusal, one per line -- see `scrape_requisites`.
+pub(super) fn scrape_course_prompt_message(raw: &str) -> Option<String> {
+    const PROMPT: &str = "Abreviatura y numero de curso";
+    let lines: Vec<&str> = raw.lines().collect();
+    let prompt = lines.iter().position(|l| l.contains(PROMPT))?;
+    let last_row = lines[..prompt]
+        .iter()
+        .rposition(|l| l.trim_start().starts_with("12."))?;
+    let refusal = lines[last_row + 1..prompt]
+        .iter()
+        .map(|l| collapse(l))
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    if refusal.is_empty() {
+        return None;
+    }
+    let message = std::iter::once(refusal)
+        .chain(scrape_requisites(&lines[..=last_row]))
+        .collect::<Vec<_>>()
+        .join("\n");
+    Some(message)
+}
+
+/// The requirements side panel on the table rows: "Prerq.:", "Corrq.:" and
+/// "Otrrq.:" labels, all at one column, each followed by the requirement
+/// ("CIIC4082 O INEL4206 O DIR"). Text in that column on a later row with no
+/// label of its own continues the label above it. Labels the remote left
+/// empty (a bare "Otrrq.:") are dropped.
+fn scrape_requisites(rows: &[&str]) -> Vec<String> {
+    const LABELS: [&str; 3] = ["Prerq.:", "Corrq.:", "Otrrq.:"];
+    let Some(column) = rows
+        .iter()
+        .find_map(|l| LABELS.iter().find_map(|label| l.find(label)))
+    else {
+        return Vec::new();
+    };
+    let mut requisites: Vec<(String, String)> = Vec::new();
+    for row in rows {
+        let panel = row.get(column..).unwrap_or("").trim();
+        if let Some(label) = LABELS.iter().find(|label| panel.starts_with(**label)) {
+            requisites.push((label.to_string(), collapse(&panel[label.len()..])));
+        } else if let (Some((_, value)), false) = (requisites.last_mut(), panel.is_empty()) {
+            value.push(' ');
+            value.push_str(&collapse(panel));
+        }
+    }
+    requisites
+        .into_iter()
+        .filter(|(_, value)| !value.trim().is_empty())
+        .map(|(label, value)| format!("{label} {}", value.trim()))
+        .collect()
+}
+
+/// `line` with every run of whitespace collapsed to one space, the VT's
+/// column padding gone.
+fn collapse(line: &str) -> String {
+    line.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 pub(super) fn scrape_courses(raw: &str) -> Vec<ScheduleCourse> {
     course_pattern()
         .captures_iter(raw)
@@ -285,7 +355,7 @@ pub(super) fn scrape_courses(raw: &str) -> Vec<ScheduleCourse> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::screens::{classify, MatriculaScreen, TuiScreen};
+    use crate::screens::{classify, Dialog, MatriculaScreen, TuiScreen};
 
     const SELECT: &str = include_str!("../../../screens/matricula/select.txt");
     const BAJAS: &str = include_str!("../../../screens/matricula/bajas.txt");
@@ -297,6 +367,10 @@ mod tests {
     const SELECCION_ALTAS: &str = include_str!("../../../screens/matricula/seleccion_altas.txt");
     const SELECCION_SECCION: &str =
         include_str!("../../../screens/matricula/seleccion_seccion.txt");
+    const ALTA_CURSO_EN_EXPEDIENTE: &str =
+        include_str!("../../../screens/matricula/alta_curso_en_expediente.txt");
+    const ALTA_PRERREQUISITOS: &str =
+        include_str!("../../../screens/matricula/alta_prerrequisitos.txt");
 
     #[test]
     fn classifies_matricula_with_actions_mode() {
@@ -497,6 +571,110 @@ mod tests {
                 ],
             }
         );
+    }
+
+    #[test]
+    fn a_refused_course_code_surfaces_the_remotes_reason_as_a_notice() {
+        // The remote re-shows the same [Altas] prompt with a plain-text
+        // line under the table -- the course is already on the student's
+        // record -- and no section panel.
+        let result = classify(ALTA_CURSO_EN_EXPEDIENTE);
+        let TuiScreen::Matricula(MatriculaScreen { courses, mode }) = &result.screen else {
+            panic!("expected Matricula");
+        };
+        assert_eq!(courses.len(), 6);
+        assert_eq!(*mode, MatriculaMode::Altas);
+        let Some(Dialog::Notice {
+            message,
+            input_required,
+            ..
+        }) = &result.dialog
+        else {
+            panic!("expected a Notice, got {:?}", result.dialog);
+        };
+        assert_eq!(message, "FISI4071 * Curso en expediente");
+        assert!(!input_required);
+    }
+
+    #[test]
+    fn a_prerequisite_refusal_carries_the_side_panels_requisites() {
+        let result = classify(ALTA_PRERREQUISITOS);
+        let TuiScreen::Matricula(MatriculaScreen { courses, .. }) = &result.screen else {
+            panic!("expected Matricula");
+        };
+        // The panel shares rows with the course list without breaking it.
+        assert_eq!(courses.len(), 6);
+        assert_eq!(courses[0].course, "QUIM 4102");
+        assert_eq!(courses[0].status, "S");
+        let Some(Dialog::Notice { message, .. }) = &result.dialog else {
+            panic!("expected a Notice, got {:?}", result.dialog);
+        };
+        // The empty "Otrrq.:" is left out.
+        assert_eq!(
+            message,
+            "QUIM5045 * NO cumple con los prerrequisitos o correquisitos\n\
+             Prerq.: MATE4031 O FISI4022 O DIR\n\
+             Corrq.: MATE4057 O FISI4063"
+        );
+    }
+
+    #[test]
+    fn a_requisite_wrapped_onto_the_next_row_continues_its_label() {
+        let rows = [
+            " 1.  QUIM 4102      070     3    S      Prerq.:  MATE4031 O FISI4022 O",
+            " 2.  MATE 4031      020     3    S               QUIM3002 O DIR",
+            " 3.  GEOL 4015      050     3    S",
+            " 4.  ECON 3021      036     3    S      Corrq.:  MATE4057",
+        ];
+        assert_eq!(
+            scrape_requisites(&rows),
+            [
+                "Prerq.: MATE4031 O FISI4022 O QUIM3002 O DIR",
+                "Corrq.: MATE4057"
+            ]
+        );
+    }
+
+    #[test]
+    fn other_refusal_wordings_surface_as_notices_too() {
+        // Live-observed on the same spot under the table, with the remote's
+        // own spacing; the course codes are stand-ins.
+        let cases = [
+            (
+                "     MATE4031 *  NO  cumple con los prerrequisitos o correquisitos\n",
+                "MATE4031 * NO cumple con los prerrequisitos o correquisitos",
+            ),
+            (
+                "\n               Curso existe en matricula, NO se puede incluir\n",
+                "Curso existe en matricula, NO se puede incluir",
+            ),
+            ("     NO  es curso GRADO\n", "NO es curso GRADO"),
+        ];
+        for (line, expected) in cases {
+            let raw = ALTA_CURSO_EN_EXPEDIENTE
+                .replace("     FISI4071 * Curso en expediente\n", line);
+            let Some(Dialog::Notice { message, .. }) = classify(&raw).dialog else {
+                panic!("expected a Notice for:\n{raw}");
+            };
+            assert_eq!(message, expected);
+        }
+    }
+
+    #[test]
+    fn course_prompts_without_a_message_have_no_notice() {
+        for raw in [
+            ALTA,
+            BAJAS,
+            CAMBIOS,
+            SELECCION_ALTAS,
+            SELECT,
+            SELECCION_ACTIONS,
+            ALTA_SECCION,
+            SELECCION_SECCION,
+        ] {
+            assert_eq!(scrape_course_prompt_message(raw), None, "{raw}");
+            assert_eq!(classify(raw).dialog, None, "{raw}");
+        }
     }
 
     #[test]
