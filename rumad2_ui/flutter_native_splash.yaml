@@ -1,0 +1,17 @@
+# Native launch screen, shown until Flutter draws its first frame.
+# Images come from ../assets/splash_images.py. Regenerate with:
+#   dart run flutter_native_splash:create
+# Backgrounds match appTheme's surface: white, and #131313 in dark mode.
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#131313"
+  image: ../assets/splash/logo.png
+
+  android_12:
+    image: ../assets/splash/logo_android12.png
+    color: "#FFFFFF"
+    color_dark: "#131313"
+
+  android: true
+  ios: true
+  web: true
