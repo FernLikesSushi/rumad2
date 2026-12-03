@@ -278,6 +278,24 @@ abstract class AppLocalizations {
   /// **'Dev screens'**
   String get devScreens;
 
+  /// No description provided for @reportBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a bug'**
+  String get reportBug;
+
+  /// No description provided for @artCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo and assets by Paola Alessandra'**
+  String get artCredit;
+
+  /// No description provided for @artCreditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send them bird pics!'**
+  String get artCreditSubtitle;
+
   /// No description provided for @developerModeOff.
   ///
   /// In en, this message translates to:

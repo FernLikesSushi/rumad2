@@ -58,6 +58,7 @@ dependencies:
     path: packages/cloudkit_sync
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -92,6 +93,7 @@ flutter:
   # Course syllabus links, from scripts/find_syllabi.py.
   assets:
     - ../librumad2/data/syllabi.json
+    - assets/logo.svg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

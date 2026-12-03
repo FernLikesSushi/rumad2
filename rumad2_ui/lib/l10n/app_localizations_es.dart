@@ -105,6 +105,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get devScreens => 'Pantallas de prueba';
 
   @override
+  String get reportBug => 'Reportar un error';
+
+  @override
+  String get artCredit => 'Logo y arte por Paola Alessandra';
+
+  @override
+  String get artCreditSubtitle => '¡Envíale fotos de pájaros!';
+
+  @override
   String get developerModeOff => 'Modo desarrollador desactivado.';
 
   @override

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rumad2_ui/components/Icon.dart';
 
 import '../components/fading_text.dart';
 import '../components/app_toast.dart';
@@ -86,9 +87,11 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
           padding: const EdgeInsets.all(Spacing.md),
           child: Column(
             children: [
+              Expanded(child: iconCircle()),
+
               // The intro gets the bulk of the height and the button sits
               // low, where the thumb already is on a phone.
-              Expanded(flex: 3, child: _introArea(context)),
+              Expanded(flex: 4, child: _introArea(context)),
               Expanded(child: Center(child: _connectButton(context))),
             ],
           ),
@@ -96,6 +99,12 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
       ),
     );
   }
+
+  Widget iconCircle() => CircleAvatar(
+    radius: 64,
+    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+    child: const Padding(padding: EdgeInsets.all(2.0), child: RumadIcon()),
+  );
 
   /// The intro, shrunk to fit short windows (mobile, landscape) instead of
   /// overflowing. Text still wraps at the available width; only when the

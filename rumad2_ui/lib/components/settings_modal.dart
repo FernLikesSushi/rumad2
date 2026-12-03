@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../provider/preferences.dart';
@@ -157,6 +158,21 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
               selected: {locale},
               onSelectionChanged: (s) => notifier.setLocale(s.single),
             ),
+            ListTile(
+              leading: const Icon(LucideIcons.bug),
+              title: Text(l10n.reportBug),
+              trailing: const Icon(LucideIcons.externalLink),
+              // dense: true,
+              onTap: () => _open(_reportBugUrl),
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.paintbrush2),
+              title: Text(l10n.artCredit),
+              subtitle: Text(l10n.artCreditSubtitle),
+              trailing: const Icon(LucideIcons.externalLink),
+              // dense: true,
+              onTap: () => _open(_artistUrl),
+            ),
             const Divider(),
             SwitchListTile(
               title: Text(l10n.developerMode),
@@ -188,6 +204,12 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
     );
   }
 }
+
+const _reportBugUrl = 'https://codeberg.org/FernLikesSushi/rumad2/issues/new';
+const _artistUrl = 'https://paolaalessandra.art/';
+
+Future<void> _open(String url) =>
+    launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
 Widget _flag(String countryCode) => CountryFlag.fromCountryCode(
   countryCode,
