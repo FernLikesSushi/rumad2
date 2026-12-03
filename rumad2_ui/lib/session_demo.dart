@@ -76,6 +76,8 @@ String describe(ClassifiedScreen s) {
   final dialog = switch (s.dialog) {
     Dialog_Notice(:final message) => ' [notice: $message]',
     Dialog_Processing() => ' [processing...]',
+    Dialog_CourseRefusal(:final reasons) =>
+      ' [refused: ${reasons.join(' | ')}]',
     null => '',
   };
   return '$screen$dialog';

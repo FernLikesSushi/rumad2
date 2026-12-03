@@ -245,7 +245,7 @@ impl TuiSession {
         let msg = tokio::time::timeout(Duration::from_millis(50), self.channel.wait()).await;
         match msg {
             Ok(Some(ChannelMsg::Data { data })) => {
-                self.parser.process(&data);
+                feed(&mut self.parser, &data);
                 Ok(true)
             }
             // Not fed to the parser -- this app's own `send_text`/
@@ -305,5 +305,81 @@ impl TuiSession {
                 sleep(Duration::from_millis(50)).await;
             }
         }
+    }
+}
+
+/// DECCOLM: "ESC [ ? 3 h" switches a VT100 to 132 columns, "ESC [ ? 3 l"
+/// back to 80. The remote's schedule reports (HorEst's "Horario
+/// Matricula", `screens/matricula/horario_estimado.txt`) switch to 132 for
+/// their 132-column grid. `vt100` ignores the mode, so on an 80-column
+/// screen every row came out clipped at column 80 -- Thursday through
+/// Saturday lost, and nothing left that read as a grid.
+const DECCOLM_132: &[u8] = b"\x1b[?3h";
+const DECCOLM_80: &[u8] = b"\x1b[?3l";
+
+/// Feeds remote output to `parser`, resizing it at each DECCOLM switch the
+/// way a real terminal does: new width, screen cleared, cursor home. Output
+/// after the switch lands on the resized screen. A switch split across two
+/// reads isn't seen; the remote sends each in one write.
+fn feed(parser: &mut vt100::Parser, data: &[u8]) {
+    let mut rest = data;
+    while let Some((at, cols)) = rest
+        .windows(DECCOLM_132.len())
+        .enumerate()
+        .find_map(|(i, w)| {
+            (w == DECCOLM_132)
+                .then_some(132)
+                .or((w == DECCOLM_80).then_some(80))
+                .map(|cols| (i, cols))
+        })
+    {
+        parser.process(&rest[..at]);
+        let rows = parser.screen().size().0;
+        parser
+            .screen_mut()
+            .set_size(rows, std::num::NonZeroU16::new(cols).unwrap());
+        parser.process(b"\x1b[2J\x1b[H");
+        rest = &rest[at + DECCOLM_132.len()..];
+    }
+    parser.process(rest);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::num::NonZeroU16;
+
+    fn parser() -> vt100::Parser {
+        vt100::Parser::new(
+            NonZeroU16::new(24).unwrap(),
+            NonZeroU16::new(80).unwrap(),
+            0,
+        )
+    }
+
+    #[test]
+    fn a_132_column_switch_keeps_full_width_rows() {
+        let mut p = parser();
+        let row = format!("|{}|", "x".repeat(120));
+        feed(&mut p, format!("old text\x1b[?3h{row}\r\nnext").as_bytes());
+        assert_eq!(p.screen().size().1.get(), 132);
+        // Cleared by the switch: nothing from before it survives.
+        assert_eq!(p.screen().contents(), format!("{row}\nnext"));
+    }
+
+    #[test]
+    fn switching_back_returns_to_80_columns() {
+        let mut p = parser();
+        feed(&mut p, b"\x1b[?3hwide\x1b[?3lnarrow");
+        assert_eq!(p.screen().size().1.get(), 80);
+        assert_eq!(p.screen().contents(), "narrow");
+    }
+
+    #[test]
+    fn output_without_a_switch_is_unchanged() {
+        let mut p = parser();
+        feed(&mut p, b"hello\r\nworld");
+        assert_eq!(p.screen().size().1.get(), 80);
+        assert_eq!(p.screen().contents(), "hello\nworld");
     }
 }

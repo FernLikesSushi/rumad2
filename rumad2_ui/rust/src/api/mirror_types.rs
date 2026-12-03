@@ -18,9 +18,9 @@ pub use librumad2::screens::{
     ClassifiedScreen, ConfirmedCourse, ConfirmedScheduleScreen, CourseResultsScreen, CourseSection,
     CourseStatus, CurriculumCourse, CurriculumPage, CurriculumScreen, CurriculumSummary, Dialog,
     LoginField, LoginScreen, MatriculaMode, MatriculaScreen, Meeting, MenuKind, MenuOption,
-    MenuScreen, PanelSection, PendingCourse, ScheduleCourse, ScheduleRow, SearchKind, SearchScreen,
-    SummaryCredits, SummaryIndex, SummaryIndices, Term, TuiScreen, UnknownScreen,
-    WeeklyScheduleScreen,
+    MenuScreen, PanelSection, PendingCourse, Requisite, RequisiteKind, ScheduleCourse, ScheduleRow,
+    SearchKind, SearchScreen, SummaryCredits, SummaryIndex, SummaryIndices, Term, TuiScreen,
+    UnknownScreen, WeeklyScheduleScreen,
 };
 pub use librumad2::transactions::{
     OperationProgress, OperationStatus, Transaction, TransactionKind,
@@ -58,6 +58,24 @@ pub enum _Dialog {
         input_required: bool,
     },
     Processing,
+    CourseRefusal {
+        reasons: Vec<String>,
+        requisites: Vec<Requisite>,
+        director_approval: bool,
+    },
+}
+
+#[frb(mirror(RequisiteKind))]
+pub enum _RequisiteKind {
+    Prerequisite,
+    Corequisite,
+    Other,
+}
+
+#[frb(mirror(Requisite))]
+pub struct _Requisite {
+    pub kind: RequisiteKind,
+    pub text: String,
 }
 
 #[frb(mirror(MenuOption))]

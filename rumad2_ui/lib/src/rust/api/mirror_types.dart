@@ -317,6 +317,11 @@ sealed class Dialog with _$Dialog {
     required bool inputRequired,
   }) = Dialog_Notice;
   const factory Dialog.processing() = Dialog_Processing;
+  const factory Dialog.courseRefusal({
+    required List<String> reasons,
+    required List<Requisite> requisites,
+    required bool directorApproval,
+  }) = Dialog_CourseRefusal;
 }
 
 enum Flow { curriculum, registrationInfo, courseSearch, matriculate }
@@ -531,6 +536,26 @@ class PendingCourse {
           course == other.course &&
           credits == other.credits;
 }
+
+class Requisite {
+  final RequisiteKind kind;
+  final String text;
+
+  const Requisite({required this.kind, required this.text});
+
+  @override
+  int get hashCode => kind.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Requisite &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          text == other.text;
+}
+
+enum RequisiteKind { prerequisite, corequisite, other }
 
 class ScheduleCourse {
   final String slot;

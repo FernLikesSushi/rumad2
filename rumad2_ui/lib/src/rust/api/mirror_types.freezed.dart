@@ -942,12 +942,13 @@ extension DialogPatterns on Dialog {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Dialog_Notice value)?  notice,TResult Function( Dialog_Processing value)?  processing,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Dialog_Notice value)?  notice,TResult Function( Dialog_Processing value)?  processing,TResult Function( Dialog_CourseRefusal value)?  courseRefusal,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case Dialog_Notice() when notice != null:
 return notice(_that);case Dialog_Processing() when processing != null:
-return processing(_that);case _:
+return processing(_that);case Dialog_CourseRefusal() when courseRefusal != null:
+return courseRefusal(_that);case _:
   return orElse();
 
 }
@@ -965,12 +966,13 @@ return processing(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Dialog_Notice value)  notice,required TResult Function( Dialog_Processing value)  processing,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Dialog_Notice value)  notice,required TResult Function( Dialog_Processing value)  processing,required TResult Function( Dialog_CourseRefusal value)  courseRefusal,}){
 final _that = this;
 switch (_that) {
 case Dialog_Notice():
 return notice(_that);case Dialog_Processing():
-return processing(_that);}
+return processing(_that);case Dialog_CourseRefusal():
+return courseRefusal(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -984,12 +986,13 @@ return processing(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Dialog_Notice value)?  notice,TResult? Function( Dialog_Processing value)?  processing,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Dialog_Notice value)?  notice,TResult? Function( Dialog_Processing value)?  processing,TResult? Function( Dialog_CourseRefusal value)?  courseRefusal,}){
 final _that = this;
 switch (_that) {
 case Dialog_Notice() when notice != null:
 return notice(_that);case Dialog_Processing() when processing != null:
-return processing(_that);case _:
+return processing(_that);case Dialog_CourseRefusal() when courseRefusal != null:
+return courseRefusal(_that);case _:
   return null;
 
 }
@@ -1006,11 +1009,12 @@ return processing(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String message,  String raw,  bool inputRequired)?  notice,TResult Function()?  processing,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String message,  String raw,  bool inputRequired)?  notice,TResult Function()?  processing,TResult Function( List<String> reasons,  List<Requisite> requisites,  bool directorApproval)?  courseRefusal,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case Dialog_Notice() when notice != null:
 return notice(_that.message,_that.raw,_that.inputRequired);case Dialog_Processing() when processing != null:
-return processing();case _:
+return processing();case Dialog_CourseRefusal() when courseRefusal != null:
+return courseRefusal(_that.reasons,_that.requisites,_that.directorApproval);case _:
   return orElse();
 
 }
@@ -1028,11 +1032,12 @@ return processing();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String message,  String raw,  bool inputRequired)  notice,required TResult Function()  processing,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String message,  String raw,  bool inputRequired)  notice,required TResult Function()  processing,required TResult Function( List<String> reasons,  List<Requisite> requisites,  bool directorApproval)  courseRefusal,}) {final _that = this;
 switch (_that) {
 case Dialog_Notice():
 return notice(_that.message,_that.raw,_that.inputRequired);case Dialog_Processing():
-return processing();}
+return processing();case Dialog_CourseRefusal():
+return courseRefusal(_that.reasons,_that.requisites,_that.directorApproval);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1046,11 +1051,12 @@ return processing();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String message,  String raw,  bool inputRequired)?  notice,TResult? Function()?  processing,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String message,  String raw,  bool inputRequired)?  notice,TResult? Function()?  processing,TResult? Function( List<String> reasons,  List<Requisite> requisites,  bool directorApproval)?  courseRefusal,}) {final _that = this;
 switch (_that) {
 case Dialog_Notice() when notice != null:
 return notice(_that.message,_that.raw,_that.inputRequired);case Dialog_Processing() when processing != null:
-return processing();case _:
+return processing();case Dialog_CourseRefusal() when courseRefusal != null:
+return courseRefusal(_that.reasons,_that.requisites,_that.directorApproval);case _:
   return null;
 
 }
@@ -1161,6 +1167,90 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class Dialog_CourseRefusal extends Dialog {
+  const Dialog_CourseRefusal({required  List<String> reasons, required  List<Requisite> requisites, required this.directorApproval}): _reasons = reasons,_requisites = requisites,super._();
+  
+
+ final  List<String> _reasons;
+ List<String> get reasons {
+  if (_reasons is EqualUnmodifiableListView) return _reasons;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_reasons);
+}
+
+ final  List<Requisite> _requisites;
+ List<Requisite> get requisites {
+  if (_requisites is EqualUnmodifiableListView) return _requisites;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_requisites);
+}
+
+ final  bool directorApproval;
+
+/// Create a copy of Dialog
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$Dialog_CourseRefusalCopyWith<Dialog_CourseRefusal> get copyWith => _$Dialog_CourseRefusalCopyWithImpl<Dialog_CourseRefusal>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Dialog_CourseRefusal&&const DeepCollectionEquality().equals(other.reasons, _reasons)&&const DeepCollectionEquality().equals(other.requisites, _requisites)&&(identical(other.directorApproval, directorApproval) || other.directorApproval == directorApproval));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_reasons),const DeepCollectionEquality().hash(_requisites),directorApproval);
+}
+
+@override
+String toString() {
+    return 'Dialog.courseRefusal(reasons: $reasons, requisites: $requisites, directorApproval: $directorApproval)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $Dialog_CourseRefusalCopyWith<$Res> implements $DialogCopyWith<$Res> {
+  factory $Dialog_CourseRefusalCopyWith(Dialog_CourseRefusal value, $Res Function(Dialog_CourseRefusal) _then) = _$Dialog_CourseRefusalCopyWithImpl;
+@useResult
+$Res call({
+ List<String> reasons, List<Requisite> requisites, bool directorApproval
+});
+
+
+
+
+}
+/// @nodoc
+class _$Dialog_CourseRefusalCopyWithImpl<$Res>
+    implements $Dialog_CourseRefusalCopyWith<$Res> {
+  _$Dialog_CourseRefusalCopyWithImpl(this._self, this._then);
+
+  final Dialog_CourseRefusal _self;
+  final $Res Function(Dialog_CourseRefusal) _then;
+
+/// Create a copy of Dialog
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? reasons = null,Object? requisites = null,Object? directorApproval = null,}) {
+  return _then(Dialog_CourseRefusal(
+reasons: null == reasons ? _self._reasons : reasons // ignore: cast_nullable_to_non_nullable
+as List<String>,requisites: null == requisites ? _self._requisites : requisites // ignore: cast_nullable_to_non_nullable
+as List<Requisite>,directorApproval: null == directorApproval ? _self.directorApproval : directorApproval // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 mixin _$MatriculaMode {

@@ -99,8 +99,10 @@ pub use curriculum::{
 };
 pub use interact::{RumadScreen, Screen};
 pub use login::{LoginField, LoginScreen};
-pub use matricula::{MatriculaMode, MatriculaScreen, PanelSection, ScheduleCourse};
 pub(crate) use matricula::typed_section;
+pub use matricula::{
+    MatriculaMode, MatriculaScreen, PanelSection, Requisite, RequisiteKind, ScheduleCourse,
+};
 pub use menu::{MenuKind, MenuScreen, Term};
 pub use scrape::Meeting;
 pub use search::{SearchKind, SearchScreen};
@@ -263,6 +265,22 @@ pub enum Dialog {
     /// streams the eventual real result, so the UI never has to poll for
     /// it.
     Processing,
+    /// A course code refused on Matricula's `[Altas]`/`[Bajas]`/`[Cambio]`
+    /// prompt, which the remote re-shows underneath: `reasons` are the
+    /// remote's own lines ("CIIC5029 * NO cumple con los prerrequisitos o
+    /// correquisitos", "Curso en expediente", ...), and `requisites` the
+    /// refused course's requirements from the side panel, if it drew one.
+    /// The remote waits on the course prompt, not on Enter.
+    ///
+    /// `director_approval`: a requisite lists "DIR", the department
+    /// director's authorization -- something the student asks the
+    /// department for, not a course to take first.
+    #[serde(rename_all = "camelCase")]
+    CourseRefusal {
+        reasons: Vec<String>,
+        requisites: Vec<Requisite>,
+        director_approval: bool,
+    },
 }
 
 /// The result of classifying one raw screen: always a `TuiScreen`
@@ -517,14 +535,18 @@ fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
         });
     }
 
-    // A course code refused on Matricula's course prompt, in plain text
-    // between the table and the prompt -- see the scraper's doc comment.
+    // A course code refused on Matricula's course prompt, or a message
+    // there waiting on Enter, in plain text under the table -- see the
+    // scrapers' doc comments.
     if matricula::detect(raw) {
-        if let Some(message) = matricula::scrape_course_prompt_message(raw) {
+        if let Some(refusal) = matricula::scrape_course_refusal(raw) {
+            return Some(refusal);
+        }
+        if let Some(message) = matricula::scrape_enter_notice(raw) {
             return Some(Dialog::Notice {
                 message,
                 raw: raw.to_string(),
-                input_required: awaits_enter(raw),
+                input_required: true,
             });
         }
     }

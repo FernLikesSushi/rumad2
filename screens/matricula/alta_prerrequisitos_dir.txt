@@ -1,0 +1,23 @@
+ 02/dic/2026        U.P.R. - Recinto Universitario de Mayaguez          9:34 am
+                SELECCION DE SECCIONES 2do Sem 2026-2027    ESTUDIANTE
+ (802)REDACTED  REDACTED        0509-3  36 01/dic/2026 Crs. TTY
+                                                            12:00 pm    21   04
+     C U R S O    Seccion  Cr. Grado
+ 1.  QUIM 4102      070     3    S      Prerq.:  DIR
+ 2.  MATE 4031      020     3    S
+ 3.  GEOL 4015      050     3    S
+ 4.  ECON 3021      036     3    S
+ 5.  SOCI 3245      010     3    S
+ 6.  QUIM 4120      090     3    S      Corrq.:
+ 7.
+ 8.
+ 9.
+10.                                     Otrrq.:
+11.
+12.
+     NO  es curso GRADO
+     QUIM5091 *  NO  cumple con los prerrequisitos o correquisitos
+
+
+Abreviatura y numero de curso  o  FIN                                [Altas]
+QUIM5091

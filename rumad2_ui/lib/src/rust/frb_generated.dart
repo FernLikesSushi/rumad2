@@ -998,6 +998,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 1:
         return Dialog_Processing();
+      case 2:
+        return Dialog_CourseRefusal(
+          reasons: dco_decode_list_String(raw[1]),
+          requisites: dco_decode_list_requisite(raw[2]),
+          directorApproval: dco_decode_bool(raw[3]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -1085,6 +1091,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  List<Requisite> dco_decode_list_requisite(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_requisite).toList();
   }
 
   @protected
@@ -1266,6 +1278,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       course: dco_decode_String(arr[1]),
       credits: dco_decode_u_8(arr[2]),
     );
+  }
+
+  @protected
+  Requisite dco_decode_requisite(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return Requisite(
+      kind: dco_decode_requisite_kind(arr[0]),
+      text: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  RequisiteKind dco_decode_requisite_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RequisiteKind.values[raw as int];
   }
 
   @protected
@@ -1912,6 +1942,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 1:
         return Dialog_Processing();
+      case 2:
+        var var_reasons = sse_decode_list_String(deserializer);
+        var var_requisites = sse_decode_list_requisite(deserializer);
+        var var_directorApproval = sse_decode_bool(deserializer);
+        return Dialog_CourseRefusal(
+          reasons: var_reasons,
+          requisites: var_requisites,
+          directorApproval: var_directorApproval,
+        );
       default:
         throw UnimplementedError('');
     }
@@ -2065,6 +2104,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<Requisite> sse_decode_list_requisite(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Requisite>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_requisite(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -2268,6 +2319,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       course: var_course,
       credits: var_credits,
     );
+  }
+
+  @protected
+  Requisite sse_decode_requisite(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_requisite_kind(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    return Requisite(kind: var_kind, text: var_text);
+  }
+
+  @protected
+  RequisiteKind sse_decode_requisite_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return RequisiteKind.values[inner];
   }
 
   @protected
@@ -2919,6 +2985,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_bool(inputRequired, serializer);
       case Dialog_Processing():
         sse_encode_i_32(1, serializer);
+      case Dialog_CourseRefusal(
+        reasons: final reasons,
+        requisites: final requisites,
+        directorApproval: final directorApproval,
+      ):
+        sse_encode_i_32(2, serializer);
+        sse_encode_list_String(reasons, serializer);
+        sse_encode_list_requisite(requisites, serializer);
+        sse_encode_bool(directorApproval, serializer);
     }
   }
 
@@ -3056,6 +3131,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_requisite(
+    List<Requisite> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_requisite(item, serializer);
+    }
   }
 
   @protected
@@ -3238,6 +3325,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.category, serializer);
     sse_encode_String(self.course, serializer);
     sse_encode_u_8(self.credits, serializer);
+  }
+
+  @protected
+  void sse_encode_requisite(Requisite self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_requisite_kind(self.kind, serializer);
+    sse_encode_String(self.text, serializer);
+  }
+
+  @protected
+  void sse_encode_requisite_kind(RequisiteKind self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected

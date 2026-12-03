@@ -125,6 +125,9 @@ async fn to_actions(p: &mut Puppet) -> Result<Vec<ScheduleCourse>> {
 fn with_remote_notice(error: anyhow::Error, screen: &ClassifiedScreen) -> anyhow::Error {
     match &screen.dialog {
         Some(Dialog::Notice { message, .. }) => anyhow!("{error:#}: {message}"),
+        Some(Dialog::CourseRefusal { reasons, .. }) => {
+            anyhow!("{error:#}: {}", reasons.join("; "))
+        }
         _ => error,
     }
 }
@@ -271,7 +274,10 @@ pub async fn run(
             // refresh costs little and decides it.
             if matches!(&screen.screen, TuiScreen::Matricula(m)
                 if !matches!(m.mode, MatriculaMode::Section { .. }))
-                && !matches!(screen.dialog, Some(Dialog::Notice { .. }))
+                && !matches!(
+                    screen.dialog,
+                    Some(Dialog::Notice { .. } | Dialog::CourseRefusal { .. })
+                )
             {
                 screen = p.refresh().await?;
             }
@@ -388,6 +394,19 @@ mod tests {
         assert_eq!(
             format!("{error:#}"),
             "CIIC 4656 wasn't accepted: Curso incorrecto"
+        );
+    }
+
+    #[test]
+    fn a_course_refusal_shown_with_a_rejected_step_joins_the_error() {
+        let screen = classify(include_str!(
+            "../../screens/matricula/alta_prerrequisitos_dir.txt"
+        ));
+        let error = with_remote_notice(anyhow!("QUIM 5091 wasn't accepted"), &screen);
+        assert_eq!(
+            format!("{error:#}"),
+            "QUIM 5091 wasn't accepted: NO es curso GRADO; \
+             QUIM5091 * NO cumple con los prerrequisitos o correquisitos"
         );
     }
 

@@ -869,6 +869,15 @@ const _: fn() = || {
             let _: bool = input_required;
         }
         crate::api::mirror_types::Dialog::Processing => {}
+        crate::api::mirror_types::Dialog::CourseRefusal {
+            reasons,
+            requisites,
+            director_approval,
+        } => {
+            let _: Vec<String> = reasons;
+            let _: Vec<crate::api::mirror_types::Requisite> = requisites;
+            let _: bool = director_approval;
+        }
     }
     {
         let LoginField = None::<crate::api::mirror_types::LoginField>.unwrap();
@@ -929,6 +938,11 @@ const _: fn() = || {
         let _: String = PendingCourse.category;
         let _: String = PendingCourse.course;
         let _: u8 = PendingCourse.credits;
+    }
+    {
+        let Requisite = None::<crate::api::mirror_types::Requisite>.unwrap();
+        let _: crate::api::mirror_types::RequisiteKind = Requisite.kind;
+        let _: String = Requisite.text;
     }
     {
         let ScheduleCourse = None::<crate::api::mirror_types::ScheduleCourse>.unwrap();
@@ -1349,6 +1363,17 @@ impl SseDecode for crate::api::mirror_types::Dialog {
             1 => {
                 return crate::api::mirror_types::Dialog::Processing;
             }
+            2 => {
+                let mut var_reasons = <Vec<String>>::sse_decode(deserializer);
+                let mut var_requisites =
+                    <Vec<crate::api::mirror_types::Requisite>>::sse_decode(deserializer);
+                let mut var_directorApproval = <bool>::sse_decode(deserializer);
+                return crate::api::mirror_types::Dialog::CourseRefusal {
+                    reasons: var_reasons,
+                    requisites: var_requisites,
+                    director_approval: var_directorApproval,
+                };
+            }
             _ => {
                 unimplemented!("");
             }
@@ -1522,6 +1547,20 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::mirror_types::Requisite> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::mirror_types::Requisite>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -1780,6 +1819,31 @@ impl SseDecode for crate::api::mirror_types::PendingCourse {
             category: var_category,
             course: var_course,
             credits: var_credits,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mirror_types::Requisite {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::mirror_types::RequisiteKind>::sse_decode(deserializer);
+        let mut var_text = <String>::sse_decode(deserializer);
+        return crate::api::mirror_types::Requisite {
+            kind: var_kind,
+            text: var_text,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mirror_types::RequisiteKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mirror_types::RequisiteKind::Prerequisite,
+            1 => crate::api::mirror_types::RequisiteKind::Corequisite,
+            2 => crate::api::mirror_types::RequisiteKind::Other,
+            _ => unreachable!("Invalid variant for RequisiteKind: {}", inner),
         };
     }
 }
@@ -2491,6 +2555,17 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::Dial
             ]
             .into_dart(),
             crate::api::mirror_types::Dialog::Processing => [1.into_dart()].into_dart(),
+            crate::api::mirror_types::Dialog::CourseRefusal {
+                reasons,
+                requisites,
+                director_approval,
+            } => [
+                2.into_dart(),
+                reasons.into_into_dart().into_dart(),
+                requisites.into_into_dart().into_dart(),
+                director_approval.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -2798,6 +2873,49 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::mirror_types::Pend
     for crate::api::mirror_types::PendingCourse
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::mirror_types::PendingCourse> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::Requisite> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::mirror_types::Requisite>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::mirror_types::Requisite>>
+    for crate::api::mirror_types::Requisite
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::mirror_types::Requisite> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::RequisiteKind> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::mirror_types::RequisiteKind::Prerequisite => 0.into_dart(),
+            crate::api::mirror_types::RequisiteKind::Corequisite => 1.into_dart(),
+            crate::api::mirror_types::RequisiteKind::Other => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::mirror_types::RequisiteKind>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::mirror_types::RequisiteKind>>
+    for crate::api::mirror_types::RequisiteKind
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::mirror_types::RequisiteKind> {
         self.into()
     }
 }
@@ -3414,6 +3532,16 @@ impl SseEncode for crate::api::mirror_types::Dialog {
             crate::api::mirror_types::Dialog::Processing => {
                 <i32>::sse_encode(1, serializer);
             }
+            crate::api::mirror_types::Dialog::CourseRefusal {
+                reasons,
+                requisites,
+                director_approval,
+            } => {
+                <i32>::sse_encode(2, serializer);
+                <Vec<String>>::sse_encode(reasons, serializer);
+                <Vec<crate::api::mirror_types::Requisite>>::sse_encode(requisites, serializer);
+                <bool>::sse_encode(director_approval, serializer);
+            }
             _ => {
                 unimplemented!("");
             }
@@ -3556,6 +3684,16 @@ impl SseEncode for Vec<u8> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <u8>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::mirror_types::Requisite> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::mirror_types::Requisite>::sse_encode(item, serializer);
         }
     }
 }
@@ -3759,6 +3897,31 @@ impl SseEncode for crate::api::mirror_types::PendingCourse {
         <String>::sse_encode(self.category, serializer);
         <String>::sse_encode(self.course, serializer);
         <u8>::sse_encode(self.credits, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mirror_types::Requisite {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::mirror_types::RequisiteKind>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.text, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mirror_types::RequisiteKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mirror_types::RequisiteKind::Prerequisite => 0,
+                crate::api::mirror_types::RequisiteKind::Corequisite => 1,
+                crate::api::mirror_types::RequisiteKind::Other => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

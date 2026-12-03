@@ -9,7 +9,7 @@ use serde::Serialize;
 use std::sync::OnceLock;
 
 use super::interact::select_listed;
-use super::{MenuOption, RumadScreen};
+use super::{Dialog, MenuOption, RumadScreen};
 use crate::ssh::session::TuiSession;
 
 /// One row of the student's schedule on the `Matricula` screen, e.g.
@@ -90,13 +90,23 @@ impl RumadScreen for MatriculaScreen {
     /// ("Abreviatura y numero de curso o FIN"). `Section` exits the same
     /// way by typing the literal word "CAN" (with Enter) that its footer
     /// names ("CAN=Regresar"), not the ASCII cancel control character.
+    /// When the "no open sections" notice is still waiting on Enter, the
+    /// Enter goes first.
     async fn exit(&self, session: &mut TuiSession) -> anyhow::Result<()> {
         match self.mode {
             MatriculaMode::Actions { .. } => self.select(session, "S").await,
             MatriculaMode::Bajas | MatriculaMode::Altas | MatriculaMode::Cambio => {
                 self.line(session, "FIN").await
             }
-            MatriculaMode::Section { .. } => self.line(session, "CAN").await,
+            MatriculaMode::Section { .. } => {
+                // A course with no open sections first holds the empty panel
+                // on "Oprima <<Enter>> para continuar" (`alta_sin_secciones.txt`):
+                // the remote takes CAN only after that Enter.
+                if session.screen_text().contains(ENTER_PROMPT) {
+                    self.continue_screen(session).await?;
+                }
+                self.line(session, "CAN").await
+            }
         }
     }
 }
@@ -235,9 +245,17 @@ fn course_pattern() -> &'static Regex {
 /// The `Section` prompt, if `raw` shows one: the course from the side
 /// panel's "SECCIONES DISPONIBLES CURSO: FILO 3001" header, and the section
 /// numbers listed in that panel's column below it.
+///
+/// A course with no open sections reaches it in two steps. First the empty
+/// panel shows over "Curso NO tiene secciones disponibles (Cerradas y/o
+/// Reservadas)" and "Oprima <<Enter>> para continuar" (`alta_sin_secciones.txt`;
+/// the message is a `Dialog::Notice`, see `scrape_enter_notice`). Then
+/// Enter brings up the usual prompt over the same empty panel
+/// (`alta_sin_secciones_seccion.txt`). Both are this mode with no sections.
 pub(super) fn scrape_section_prompt(raw: &str) -> Option<MatriculaMode> {
     const HEADER: &str = "SECCIONES DISPONIBLES CURSO:";
-    if !raw.contains("Seccion seleccionada") {
+    let no_sections_notice = raw.contains(HEADER) && raw.contains(ENTER_PROMPT);
+    if !raw.contains("Seccion seleccionada") && !no_sections_notice {
         return None;
     }
     let lines: Vec<&str> = raw.lines().collect();
@@ -269,38 +287,87 @@ pub(super) fn scrape_section_prompt(raw: &str) -> Option<MatriculaMode> {
     Some(MatriculaMode::Section { course, sections })
 }
 
+/// Which requirement a `Requisite` is, after the side panel's label.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub enum RequisiteKind {
+    /// "Prerq.:"
+    Prerequisite,
+    /// "Corrq.:"
+    Corequisite,
+    /// "Otrrq.:"
+    Other,
+}
+
+/// One requirement of a refused course, from the side panel beside the
+/// schedule table, e.g. "Prerq.:  CIIC4082 O INEL4206 O DIR".
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Requisite {
+    pub kind: RequisiteKind,
+    /// The remote's own text after the label: course codes joined by "O"
+    /// (or), possibly "DIR" -- see `Dialog::CourseRefusal`.
+    pub text: String,
+}
+
 /// The remote's answer to a course code it refused, printed between the
 /// schedule table's last row ("12.") and the `[Altas]`/`[Bajas]`/`[Cambio]`
 /// course prompt it re-shows, e.g. "INEL4115 * Curso en expediente" (the
 /// course is already on the student's record, `alta_curso_en_expediente.txt`)
 /// or "Curso NO se ofrece: HIST 3455". Neither wears the `*** ... ***` /
 /// `<< ... >>` markers `notice` looks for, so without this the refusal
-/// reaches the app as a silent redraw of the same prompt.
+/// reaches the app as a silent redraw of the same prompt. The remote can
+/// print more than one reason ("NO es curso GRADO" above "... NO cumple con
+/// los prerrequisitos ...", `alta_prerrequisitos_dir.txt`); each is its own
+/// entry.
 ///
 /// A prerequisite refusal also lists the refused course's requirements in a
-/// side panel beside the table (`alta_prerrequisitos.txt`); those follow the
-/// refusal, one per line -- see `scrape_requisites`.
-pub(super) fn scrape_course_prompt_message(raw: &str) -> Option<String> {
+/// side panel beside the table (`alta_prerrequisitos.txt`) -- see
+/// `scrape_requisites`.
+pub(super) fn scrape_course_refusal(raw: &str) -> Option<Dialog> {
     const PROMPT: &str = "Abreviatura y numero de curso";
     let lines: Vec<&str> = raw.lines().collect();
     let prompt = lines.iter().position(|l| l.contains(PROMPT))?;
     let last_row = lines[..prompt]
         .iter()
         .rposition(|l| l.trim_start().starts_with("12."))?;
-    let refusal = lines[last_row + 1..prompt]
+    let reasons: Vec<String> = lines[last_row + 1..prompt]
+        .iter()
+        .map(|l| collapse(l))
+        .filter(|l| !l.is_empty())
+        .collect();
+    if reasons.is_empty() {
+        return None;
+    }
+    let requisites = scrape_requisites(&lines[..=last_row]);
+    let director_approval = requisites
+        .iter()
+        .any(|r| r.text.split_whitespace().any(|word| word == "DIR"));
+    Some(Dialog::CourseRefusal {
+        reasons,
+        requisites,
+        director_approval,
+    })
+}
+
+/// The line the remote waits on Enter with, under a Matricula message.
+const ENTER_PROMPT: &str = "Oprima <<Enter>> para continuar";
+
+/// A message printed under the schedule table that the remote holds on
+/// screen until Enter ("Oprima <<Enter>> para continuar"), e.g. "Curso NO
+/// tiene secciones disponibles (Cerradas y/o Reservadas)" after a course
+/// code with no open sections (`alta_sin_secciones.txt`).
+pub(super) fn scrape_enter_notice(raw: &str) -> Option<String> {
+    let lines: Vec<&str> = raw.lines().collect();
+    let prompt = lines.iter().position(|l| l.contains(ENTER_PROMPT))?;
+    let last_row = lines[..prompt]
+        .iter()
+        .rposition(|l| l.trim_start().starts_with("12."))?;
+    let message = lines[last_row + 1..prompt]
         .iter()
         .map(|l| collapse(l))
         .filter(|l| !l.is_empty())
         .collect::<Vec<_>>()
         .join(" ");
-    if refusal.is_empty() {
-        return None;
-    }
-    let message = std::iter::once(refusal)
-        .chain(scrape_requisites(&lines[..=last_row]))
-        .collect::<Vec<_>>()
-        .join("\n");
-    Some(message)
+    (!message.is_empty()).then_some(message)
 }
 
 /// The requirements side panel on the table rows: "Prerq.:", "Corrq.:" and
@@ -308,29 +375,34 @@ pub(super) fn scrape_course_prompt_message(raw: &str) -> Option<String> {
 /// ("CIIC4082 O INEL4206 O DIR"). Text in that column on a later row with no
 /// label of its own continues the label above it. Labels the remote left
 /// empty (a bare "Otrrq.:") are dropped.
-fn scrape_requisites(rows: &[&str]) -> Vec<String> {
-    const LABELS: [&str; 3] = ["Prerq.:", "Corrq.:", "Otrrq.:"];
+fn scrape_requisites(rows: &[&str]) -> Vec<Requisite> {
+    const LABELS: [(&str, RequisiteKind); 3] = [
+        ("Prerq.:", RequisiteKind::Prerequisite),
+        ("Corrq.:", RequisiteKind::Corequisite),
+        ("Otrrq.:", RequisiteKind::Other),
+    ];
     let Some(column) = rows
         .iter()
-        .find_map(|l| LABELS.iter().find_map(|label| l.find(label)))
+        .find_map(|l| LABELS.iter().find_map(|(label, _)| l.find(label)))
     else {
         return Vec::new();
     };
-    let mut requisites: Vec<(String, String)> = Vec::new();
+    let mut requisites: Vec<Requisite> = Vec::new();
     for row in rows {
         let panel = row.get(column..).unwrap_or("").trim();
-        if let Some(label) = LABELS.iter().find(|label| panel.starts_with(**label)) {
-            requisites.push((label.to_string(), collapse(&panel[label.len()..])));
-        } else if let (Some((_, value)), false) = (requisites.last_mut(), panel.is_empty()) {
-            value.push(' ');
-            value.push_str(&collapse(panel));
+        if let Some((label, kind)) = LABELS.iter().find(|(label, _)| panel.starts_with(label)) {
+            requisites.push(Requisite {
+                kind: *kind,
+                text: collapse(&panel[label.len()..]),
+            });
+        } else if let (Some(last), false) = (requisites.last_mut(), panel.is_empty()) {
+            last.text = format!("{} {}", last.text, collapse(panel))
+                .trim()
+                .to_string();
         }
     }
+    requisites.retain(|r| !r.text.is_empty());
     requisites
-        .into_iter()
-        .filter(|(_, value)| !value.trim().is_empty())
-        .map(|(label, value)| format!("{label} {}", value.trim()))
-        .collect()
 }
 
 /// `line` with every run of whitespace collapsed to one space, the VT's
@@ -371,6 +443,12 @@ mod tests {
         include_str!("../../../screens/matricula/alta_curso_en_expediente.txt");
     const ALTA_PRERREQUISITOS: &str =
         include_str!("../../../screens/matricula/alta_prerrequisitos.txt");
+    const ALTA_PRERREQUISITOS_DIR: &str =
+        include_str!("../../../screens/matricula/alta_prerrequisitos_dir.txt");
+    const ALTA_SIN_SECCIONES: &str =
+        include_str!("../../../screens/matricula/alta_sin_secciones.txt");
+    const ALTA_SIN_SECCIONES_SECCION: &str =
+        include_str!("../../../screens/matricula/alta_sin_secciones_seccion.txt");
 
     #[test]
     fn classifies_matricula_with_actions_mode() {
@@ -584,16 +662,16 @@ mod tests {
         };
         assert_eq!(courses.len(), 6);
         assert_eq!(*mode, MatriculaMode::Altas);
-        let Some(Dialog::Notice {
-            message,
-            input_required,
-            ..
-        }) = &result.dialog
-        else {
-            panic!("expected a Notice, got {:?}", result.dialog);
-        };
-        assert_eq!(message, "FISI4071 * Curso en expediente");
-        assert!(!input_required);
+        assert_eq!(
+            result.dialog,
+            Some(Dialog::CourseRefusal {
+                reasons: vec!["FISI4071 * Curso en expediente".into()],
+                requisites: vec![],
+                director_approval: false,
+            })
+        );
+        // The remote is back on the course prompt, not waiting on Enter.
+        assert!(!result.can_continue);
     }
 
     #[test]
@@ -606,16 +684,54 @@ mod tests {
         assert_eq!(courses.len(), 6);
         assert_eq!(courses[0].course, "QUIM 4102");
         assert_eq!(courses[0].status, "S");
-        let Some(Dialog::Notice { message, .. }) = &result.dialog else {
-            panic!("expected a Notice, got {:?}", result.dialog);
-        };
-        // The empty "Otrrq.:" is left out.
+        // The empty "Otrrq.:" is left out. "DIR" here is one option among
+        // courses; it still means the director can clear the student.
         assert_eq!(
-            message,
-            "QUIM5045 * NO cumple con los prerrequisitos o correquisitos\n\
-             Prerq.: MATE4031 O FISI4022 O DIR\n\
-             Corrq.: MATE4057 O FISI4063"
+            result.dialog,
+            Some(Dialog::CourseRefusal {
+                reasons: vec!["QUIM5045 * NO cumple con los prerrequisitos o correquisitos".into()],
+                requisites: vec![
+                    Requisite {
+                        kind: RequisiteKind::Prerequisite,
+                        text: "MATE4031 O FISI4022 O DIR".into(),
+                    },
+                    Requisite {
+                        kind: RequisiteKind::Corequisite,
+                        text: "MATE4057 O FISI4063".into(),
+                    },
+                ],
+                director_approval: true,
+            })
         );
+    }
+
+    #[test]
+    fn a_director_only_requisite_flags_director_approval_and_each_reason_keeps_its_line() {
+        assert_eq!(
+            classify(ALTA_PRERREQUISITOS_DIR).dialog,
+            Some(Dialog::CourseRefusal {
+                reasons: vec![
+                    "NO es curso GRADO".into(),
+                    "QUIM5091 * NO cumple con los prerrequisitos o correquisitos".into(),
+                ],
+                requisites: vec![Requisite {
+                    kind: RequisiteKind::Prerequisite,
+                    text: "DIR".into(),
+                }],
+                director_approval: true,
+            })
+        );
+    }
+
+    #[test]
+    fn refusals_without_dir_dont_flag_director_approval() {
+        let Some(Dialog::CourseRefusal {
+            director_approval, ..
+        }) = classify(ALTA_CURSO_EN_EXPEDIENTE).dialog
+        else {
+            panic!("expected a CourseRefusal");
+        };
+        assert!(!director_approval);
     }
 
     #[test]
@@ -629,8 +745,14 @@ mod tests {
         assert_eq!(
             scrape_requisites(&rows),
             [
-                "Prerq.: MATE4031 O FISI4022 O QUIM3002 O DIR",
-                "Corrq.: MATE4057"
+                Requisite {
+                    kind: RequisiteKind::Prerequisite,
+                    text: "MATE4031 O FISI4022 O QUIM3002 O DIR".into(),
+                },
+                Requisite {
+                    kind: RequisiteKind::Corequisite,
+                    text: "MATE4057".into(),
+                },
             ]
         );
     }
@@ -651,12 +773,12 @@ mod tests {
             ("     NO  es curso GRADO\n", "NO es curso GRADO"),
         ];
         for (line, expected) in cases {
-            let raw = ALTA_CURSO_EN_EXPEDIENTE
-                .replace("     FISI4071 * Curso en expediente\n", line);
-            let Some(Dialog::Notice { message, .. }) = classify(&raw).dialog else {
-                panic!("expected a Notice for:\n{raw}");
+            let raw =
+                ALTA_CURSO_EN_EXPEDIENTE.replace("     FISI4071 * Curso en expediente\n", line);
+            let Some(Dialog::CourseRefusal { reasons, .. }) = classify(&raw).dialog else {
+                panic!("expected a CourseRefusal for:\n{raw}");
             };
-            assert_eq!(message, expected);
+            assert_eq!(reasons, [expected]);
         }
     }
 
@@ -672,9 +794,55 @@ mod tests {
             ALTA_SECCION,
             SELECCION_SECCION,
         ] {
-            assert_eq!(scrape_course_prompt_message(raw), None, "{raw}");
+            assert_eq!(scrape_course_refusal(raw), None, "{raw}");
             assert_eq!(classify(raw).dialog, None, "{raw}");
         }
+    }
+
+    #[test]
+    fn no_open_sections_is_an_empty_section_step_waiting_on_enter() {
+        let result = classify(ALTA_SIN_SECCIONES);
+        let TuiScreen::Matricula(MatriculaScreen { courses, mode }) = &result.screen else {
+            panic!("expected Matricula");
+        };
+        assert_eq!(courses.len(), 6);
+        assert_eq!(
+            *mode,
+            MatriculaMode::Section {
+                course: "GEOL 4170".into(),
+                sections: vec![],
+            }
+        );
+        let Some(Dialog::Notice {
+            message,
+            input_required,
+            ..
+        }) = &result.dialog
+        else {
+            panic!("expected a Notice, got {:?}", result.dialog);
+        };
+        assert_eq!(
+            message,
+            "Curso NO tiene secciones disponibles (Cerradas y/o Reservadas)"
+        );
+        assert!(input_required);
+        assert!(result.can_continue);
+    }
+
+    #[test]
+    fn after_enter_the_section_prompt_lists_no_sections() {
+        let result = classify(ALTA_SIN_SECCIONES_SECCION);
+        let TuiScreen::Matricula(MatriculaScreen { mode, .. }) = &result.screen else {
+            panic!("expected Matricula");
+        };
+        assert_eq!(
+            *mode,
+            MatriculaMode::Section {
+                course: "GEOL 4170".into(),
+                sections: vec![],
+            }
+        );
+        assert_eq!(result.dialog, None);
     }
 
     #[test]

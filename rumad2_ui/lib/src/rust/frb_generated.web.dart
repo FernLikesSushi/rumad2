@@ -196,6 +196,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<Requisite> dco_decode_list_requisite(dynamic raw);
+
+  @protected
   List<ScheduleCourse> dco_decode_list_schedule_course(dynamic raw);
 
   @protected
@@ -248,6 +251,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PendingCourse dco_decode_pending_course(dynamic raw);
+
+  @protected
+  Requisite dco_decode_requisite(dynamic raw);
+
+  @protected
+  RequisiteKind dco_decode_requisite_kind(dynamic raw);
 
   @protected
   ScheduleCourse dco_decode_schedule_course(dynamic raw);
@@ -509,6 +518,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<Requisite> sse_decode_list_requisite(SseDeserializer deserializer);
+
+  @protected
   List<ScheduleCourse> sse_decode_list_schedule_course(
     SseDeserializer deserializer,
   );
@@ -565,6 +577,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PendingCourse sse_decode_pending_course(SseDeserializer deserializer);
+
+  @protected
+  Requisite sse_decode_requisite(SseDeserializer deserializer);
+
+  @protected
+  RequisiteKind sse_decode_requisite_kind(SseDeserializer deserializer);
 
   @protected
   ScheduleCourse sse_decode_schedule_course(SseDeserializer deserializer);
@@ -893,6 +911,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_requisite(
+    List<Requisite> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_schedule_course(
     List<ScheduleCourse> self,
     SseSerializer serializer,
@@ -969,6 +993,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_pending_course(PendingCourse self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_requisite(Requisite self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_requisite_kind(RequisiteKind self, SseSerializer serializer);
 
   @protected
   void sse_encode_schedule_course(

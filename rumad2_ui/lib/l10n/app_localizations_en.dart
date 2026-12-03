@@ -93,6 +93,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticeTitle => 'Notice';
 
   @override
+  String get courseRefusalTitle => 'Course not accepted';
+
+  @override
+  String get requisitePrerequisite => 'Prerequisites';
+
+  @override
+  String get requisiteCorequisite => 'Corequisites';
+
+  @override
+  String get requisiteOther => 'Other requirements';
+
+  @override
+  String get courseRefusalDirectorApproval =>
+      'DIR: requires authorization from the department director.';
+
+  @override
   String get authTitle => 'Authentication';
 
   @override

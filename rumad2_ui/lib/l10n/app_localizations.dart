@@ -254,6 +254,36 @@ abstract class AppLocalizations {
   /// **'Notice'**
   String get noticeTitle;
 
+  /// No description provided for @courseRefusalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course not accepted'**
+  String get courseRefusalTitle;
+
+  /// No description provided for @requisitePrerequisite.
+  ///
+  /// In en, this message translates to:
+  /// **'Prerequisites'**
+  String get requisitePrerequisite;
+
+  /// No description provided for @requisiteCorequisite.
+  ///
+  /// In en, this message translates to:
+  /// **'Corequisites'**
+  String get requisiteCorequisite;
+
+  /// No description provided for @requisiteOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other requirements'**
+  String get requisiteOther;
+
+  /// No description provided for @courseRefusalDirectorApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'DIR: requires authorization from the department director.'**
+  String get courseRefusalDirectorApproval;
+
   /// No description provided for @authTitle.
   ///
   /// In en, this message translates to:
