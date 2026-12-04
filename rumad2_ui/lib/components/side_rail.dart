@@ -113,7 +113,7 @@ class _SideRailState extends State<SideRail> {
         child: SizedBox(
           width: theme.minWidth ?? _defaultWidth,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+            padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
             // Catches arrow keys bubbling up from whichever item has focus.
             child: Focus(
               canRequestFocus: false,
@@ -122,6 +122,7 @@ class _SideRailState extends State<SideRail> {
               child: Column(
                 spacing: Spacing.xs,
                 children: [
+                  SizedBox(height: Spacing.sm),
                   for (final (i, d) in widget.destinations.indexed)
                     _item(
                       index: i,
