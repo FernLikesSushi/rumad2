@@ -156,6 +156,11 @@ async fn answer_prompts(
     credentials: Option<&Credentials>,
 ) -> Result<ClassifiedScreen> {
     for _ in 0..MAX_PROMPTS {
+        // A rejection like "Semestre NO activo" re-shows the same prompt;
+        // hand it back so the caller reports it instead of retrying.
+        if p.screen().clone().or_err().is_err() {
+            return Ok(p.screen().clone());
+        }
         match &p.screen().screen {
             TuiScreen::Menu(m)
                 if matches!(m.menu, MenuKind::SelectPeriod | MenuKind::HorarioSemester) =>

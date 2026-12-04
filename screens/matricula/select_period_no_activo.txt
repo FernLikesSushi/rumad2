@@ -1,0 +1,7 @@
+03/dic/2026        UNIVERSIDAD DE PUERTO RICO        11:52 pm
+                RECINTO UNIVERSITARIO DE MAYAGUEZ
+            S E L E C C I O N   D E   S E C C I O N E S
+
+            Semestre NO activo por el momento
+Indique Semestre:   1=1er Sem,   2=2do Sem,   3=1er Verano o Verano Extendido
+1                   4=2do Verano o Admision Temprana    S=salir

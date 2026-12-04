@@ -184,7 +184,11 @@ pub async fn run(
     allow_section_changes: bool,
     mut on_update: impl FnMut(&OperationProgress),
 ) -> Result<Vec<OperationProgress>> {
-    flows::run(p, crate::flows::Flow::Matriculate, term, Some(credentials)).await?;
+    // E.g. "Semestre NO activo por el momento" on the term prompt.
+    flows::run(p, crate::flows::Flow::Matriculate, term, Some(credentials))
+        .await?
+        .or_err()
+        .map_err(anyhow::Error::msg)?;
 
     let mut progress = operations
         .iter()

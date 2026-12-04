@@ -318,8 +318,7 @@ impl ClassifiedScreen {
     /// other `Notice` messages, passes through unchanged.
     pub fn or_err(self) -> Result<ClassifiedScreen, String> {
         if let Some(Dialog::Notice { message, .. }) = &self.dialog {
-            let lower = message.to_lowercase();
-            if lower.contains("no esta disponible") || lower.contains("no está disponible") {
+            if is_unavailable(message) {
                 return Err(message.clone());
             }
         }
@@ -499,6 +498,15 @@ fn awaits_enter(raw: &str) -> bool {
     raw.contains("<<Enter>>") || raw.contains("Oprima Enter") || raw.contains("Oprima Return")
 }
 
+/// "Cuenta ESTUDIANTE NO esta disponible por el momento", or "Semestre NO
+/// activo por el momento" after picking an inactive term on `SelectPeriod`.
+fn is_unavailable(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    lower.contains("no esta disponible")
+        || lower.contains("no está disponible")
+        || lower.contains("no activo por el momento")
+}
+
 /// The `Dialog` overlaid on top of whatever `classify_screen` finds, if
 /// any -- checked in priority order since more than one pattern could in
 /// principle match the same raw text (e.g. a rejection could theoretically
@@ -509,10 +517,7 @@ fn awaits_enter(raw: &str) -> bool {
 /// priority informational advisories ("<< message >>" or a boxed
 /// "****...****" variant).
 fn detect_dialog(raw: &str, collapsed: &str) -> Option<Dialog> {
-    let notice_line = raw.lines().find(|line| {
-        let lower = line.to_lowercase();
-        lower.contains("no esta disponible") || lower.contains("no está disponible")
-    });
+    let notice_line = raw.lines().find(|line| is_unavailable(line));
     if let Some(line) = notice_line {
         return Some(Dialog::Notice {
             message: line.trim().to_string(),
@@ -640,6 +645,23 @@ Opcion deseada:   ";
         assert_eq!(
             result.or_err(),
             Err("Cuenta ESTUDIANTE NO esta disponible por el momento".to_string())
+        );
+    }
+
+    #[test]
+    fn inactive_semester_is_an_unavailable_notice_over_select_period() {
+        let raw = include_str!("../../../screens/matricula/select_period_no_activo.txt");
+        let result = classify(raw);
+        assert!(matches!(
+            &result.screen,
+            TuiScreen::Menu(MenuScreen {
+                menu: MenuKind::SelectPeriod,
+                ..
+            })
+        ));
+        assert_eq!(
+            result.or_err(),
+            Err("Semestre NO activo por el momento".to_string())
         );
     }
 
