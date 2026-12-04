@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -12,7 +14,6 @@ import '../l10n/l10n.dart';
 import '../provider/session.dart';
 import '../router/router.dart';
 import '../src/rust/api/mirror_types.dart';
-import '../src/rust/api/session.dart';
 
 /// Port of the Solid app's `SessionLauncher`: one button per [Flow], plus
 /// "advanced mode" for the screen-by-screen view.
@@ -27,29 +28,29 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
   /// Answers the term prompts on the way (course search, matriculate).
   Term _term = Term.firstSemester;
 
-  /// Leaves the launcher for the session view. The launcher is one-shot:
-  /// once left, the router redirect keeps it hidden until logout (see
-  /// [RumadSessionNotifier.launcherSeen]).
-  void _openSession() {
-    ref.read(rumadSessionProvider.notifier).launcherSeen = true;
+  /// Opens the screen-by-screen view for the rest of the session.
+  void _openAdvanced() {
+    ref.read(rumadSessionProvider.notifier).advancedMode = true;
     context.go(Routes.session);
   }
 
-  /// Runs [flow], then shows the session view. Failures stay here as a
-  /// snackbar.
+  /// Runs [flow], then shows the session view. A failure disconnects.
   Future<void> _run(Flow flow) async {
     final term = _term;
+    final notifier = ref.read(rumadSessionProvider.notifier);
+    // Disconnecting leaves this page, so the error shows on the root.
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
     try {
       await RumadSessionNotifier.runFlowMutation(flow).run(
         ref,
         (tx) => tx.get(rumadSessionProvider.notifier).runFlow(flow, term),
       );
-      if (mounted) _openSession();
+      // present the session view if the flow completed successfully
+      if (mounted) context.go(Routes.session);
     } catch (e) {
-      if (!mounted) return;
-      // Rejected credentials leave the student on Login to try again.
-      if (e is SessionError_CredentialsRejected) _openSession();
-      await showErrorDialog(context, e);
+      // if an error occurs, we disconnect and show the error dialog on the root context
+      unawaited(notifier.disconnect());
+      if (rootContext.mounted) await showErrorDialog(rootContext, e);
     }
   }
 
@@ -113,7 +114,7 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
                   subtitle: l10n.launcherAdvancedDescription,
                   variant: TileButtonVariant.text,
                   minHeight: TileButton.compactHeight,
-                  onPressed: busy ? null : _openSession,
+                  onPressed: busy ? null : _openAdvanced,
                 ),
               ],
             ),

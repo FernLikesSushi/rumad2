@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,7 @@ import '../components/screens/weekly_schedule_screen.dart';
 import '../components/spinner.dart';
 import '../l10n/l10n.dart';
 import '../provider/session.dart';
+import '../router/router.dart';
 import '../src/rust/api/mirror_types.dart';
 
 /// Fast replies never flash the spinner. Matches Solid's SPINNER_DELAY_MS.
@@ -27,9 +29,8 @@ const _spinnerDelay = Duration(milliseconds: 150);
 /// Flutter port of Solid's TuiSession: renders whatever the backend is
 /// currently showing, dispatches to the matching screen widget, and offers
 /// the shared Continue control. Leaving is not a page pop here: the remote
-/// screen's exit and the session's logout both live in the app bar, and
-/// there is no way back to the launcher short of logging out and back in
-/// (see the router's one-shot launcher redirect).
+/// screen's exit and the session's logout both live in the app bar. Outside
+/// advanced mode, reaching the main menu returns to the launcher.
 class SessionPage extends ConsumerWidget {
   const SessionPage({super.key});
 
@@ -37,6 +38,15 @@ class SessionPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final screens = ref.watch(rumadScreensProvider);
+    final screen = screens.value?.screen;
+    final atMainMenu =
+        screen is TuiScreen_Menu && screen.field0.menu == MenuKind.mainMenu;
+    if (atMainMenu && !ref.read(rumadSessionProvider.notifier).advancedMode) {
+      // Navigating during build isn't allowed.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.go(Routes.simple);
+      });
+    }
 
     return PopScope(
       // Back must not fall through to the launcher; the app bar's logout

@@ -43,8 +43,8 @@ final List<_Tab> _tabs = [
           builder: (context, state) => const ConnectPage(),
           // Nested so each page stacks on the one before it: Connect, then
           // the launcher, then the session view. The session view opts out
-          // of popping (PopScope) and the launcher is one-shot, so nothing
-          // but logout navigates backwards here.
+          // of popping (PopScope); outside advanced mode it returns to the
+          // launcher on reaching the main menu.
           routes: [
             GoRoute(
               path: 'simple',
@@ -114,12 +114,9 @@ GoRouter router(Ref ref) {
       if (!needsSession) return null;
       final session = ref.read(rumadSessionProvider);
       if (session == null) return Routes.connect;
-      // The launcher is a one-shot connect-time step: once a flow (or
-      // advanced mode) has been chosen, anything landing on /simple goes
-      // straight back to the session view. Logging out clears the flag,
-      // so connecting again shows the launcher once more.
+      // Advanced mode skips the launcher for the rest of the session.
       if (state.matchedLocation == Routes.simple &&
-          ref.read(rumadSessionProvider.notifier).launcherSeen) {
+          ref.read(rumadSessionProvider.notifier).advancedMode) {
         return Routes.session;
       }
       return null;

@@ -27,12 +27,10 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
   /// Guards against two flows driving the session at once.
   bool _flowRunning = false;
 
-  /// Whether the launcher ([Routes.simple]) has been left for a flow (or
-  /// advanced mode) during this session. The launcher is a one-shot
-  /// connect-time step: once chosen, the router redirect sends any later
-  /// attempt back to the session view, so the only way back to it is
-  /// logging out and connecting again. Cleared with every new session.
-  bool launcherSeen = false;
+  /// Whether the student picked advanced mode on the launcher. Outside it,
+  /// failures disconnect and reaching the main menu returns to the
+  /// launcher. Cleared with every new session.
+  bool advancedMode = false;
 
   /// Fan-out of the current session's screen stream, with the most recent
   /// screen replayed to each new subscriber so the UI still sees the
@@ -112,7 +110,7 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
     if (state != session) return;
     bool alreadyNull = state == null;
     state = null;
-    launcherSeen = false;
+    advancedMode = false;
     _screenSub?.cancel();
     _screenSub = null;
     _screenReplayerStream.clearLatest();
@@ -146,7 +144,7 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
     final session = state;
     // Cleared first so the UI updates without waiting for the logout.
     state = null;
-    launcherSeen = false;
+    advancedMode = false;
     _screenSub?.cancel();
     _screenSub = null;
     _screenReplayerStream.clearLatest();
