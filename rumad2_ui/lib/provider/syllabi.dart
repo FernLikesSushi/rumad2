@@ -5,8 +5,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'syllabi.g.dart';
 
-/// Bundled from librumad2; see `pubspec.yaml`.
-const syllabiAsset = '../librumad2/data/syllabi.json';
+/// Inside the package: a `../` asset path is copied outside
+/// `flutter_assets` and missing from builds.
+const syllabiAsset = 'assets/syllabi.json';
 
 /// "HIST 3455" and "hist3455" both become "HIST3455".
 String normalizeCourseCode(String code) =>

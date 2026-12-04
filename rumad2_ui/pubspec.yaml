@@ -93,7 +93,7 @@ flutter:
 
   # Course syllabus links, from scripts/find_syllabi.py.
   assets:
-    - ../librumad2/data/syllabi.json
+    - assets/syllabi.json
     - assets/logo.svg
 
   # To add assets to your application, add an assets section, like this:

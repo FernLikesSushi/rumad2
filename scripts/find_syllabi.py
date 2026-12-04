@@ -4,7 +4,7 @@
 UPRM department sites are WordPress subsites (www.uprm.edu/<dept>/) with
 Yoast/core sitemaps. This walks every subsite's page sitemaps, collects
 links whose filename or text names a registry course code, ranks them,
-and writes librumad2/data/syllabi.json ({code: [url, ...]}, best first, every link that loads).
+and writes rumad2_ui/assets/syllabi.json ({code: [url, ...]}, best first, every link that loads).
 
     python3 scripts/find_syllabi.py
 """
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COURSES = ROOT / "librumad2/data/courses.json"
-OUT = ROOT / "librumad2/data/syllabi.json"
+OUT = ROOT / "rumad2_ui/assets/syllabi.json"
 BASE = "https://www.uprm.edu"
 # Subsites known from catalog URLs; the rest are discovered from links.
 SEED_SLUGS = {"cse", "inme", "oeg", "enfermeria", "asuntosacademicos"}
