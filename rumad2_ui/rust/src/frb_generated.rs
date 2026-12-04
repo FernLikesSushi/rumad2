@@ -774,6 +774,7 @@ const _: fn() = || {
         let ConfirmedScheduleScreen =
             None::<crate::api::mirror_types::ConfirmedScheduleScreen>.unwrap();
         let _: Vec<crate::api::mirror_types::ConfirmedCourse> = ConfirmedScheduleScreen.courses;
+        let _: bool = ConfirmedScheduleScreen.confirmed;
     }
     {
         let CourseResultsScreen = None::<crate::api::mirror_types::CourseResultsScreen>.unwrap();
@@ -958,6 +959,11 @@ const _: fn() = || {
         let _: Vec<String> = ScheduleRow.days;
     }
     {
+        let ScheduledCourse = None::<crate::api::mirror_types::ScheduledCourse>.unwrap();
+        let _: String = ScheduledCourse.label;
+        let _: Vec<crate::api::mirror_types::Meeting> = ScheduledCourse.meetings;
+    }
+    {
         let SearchScreen = None::<crate::api::mirror_types::SearchScreen>.unwrap();
         let _: crate::api::mirror_types::SearchKind = SearchScreen.search;
     }
@@ -1025,6 +1031,7 @@ const _: fn() = || {
         let WeeklyScheduleScreen = None::<crate::api::mirror_types::WeeklyScheduleScreen>.unwrap();
         let _: Vec<String> = WeeklyScheduleScreen.days;
         let _: Vec<crate::api::mirror_types::ScheduleRow> = WeeklyScheduleScreen.rows;
+        let _: Vec<crate::api::mirror_types::ScheduledCourse> = WeeklyScheduleScreen.courses;
     }
 };
 
@@ -1146,8 +1153,10 @@ impl SseDecode for crate::api::mirror_types::ConfirmedScheduleScreen {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_courses =
             <Vec<crate::api::mirror_types::ConfirmedCourse>>::sse_decode(deserializer);
+        let mut var_confirmed = <bool>::sse_decode(deserializer);
         return crate::api::mirror_types::ConfirmedScheduleScreen {
             courses: var_courses,
+            confirmed: var_confirmed,
         };
     }
 }
@@ -1594,6 +1603,20 @@ impl SseDecode for Vec<crate::api::mirror_types::ScheduleRow> {
     }
 }
 
+impl SseDecode for Vec<crate::api::mirror_types::ScheduledCourse> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::mirror_types::ScheduledCourse>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::mirror_types::Transaction> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1878,6 +1901,18 @@ impl SseDecode for crate::api::mirror_types::ScheduleRow {
     }
 }
 
+impl SseDecode for crate::api::mirror_types::ScheduledCourse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_label = <String>::sse_decode(deserializer);
+        let mut var_meetings = <Vec<crate::api::mirror_types::Meeting>>::sse_decode(deserializer);
+        return crate::api::mirror_types::ScheduledCourse {
+            label: var_label,
+            meetings: var_meetings,
+        };
+    }
+}
+
 impl SseDecode for crate::api::mirror_types::SearchKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2141,9 +2176,12 @@ impl SseDecode for crate::api::mirror_types::WeeklyScheduleScreen {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_days = <Vec<String>>::sse_decode(deserializer);
         let mut var_rows = <Vec<crate::api::mirror_types::ScheduleRow>>::sse_decode(deserializer);
+        let mut var_courses =
+            <Vec<crate::api::mirror_types::ScheduledCourse>>::sse_decode(deserializer);
         return crate::api::mirror_types::WeeklyScheduleScreen {
             days: var_days,
             rows: var_rows,
+            courses: var_courses,
         };
     }
 }
@@ -2281,7 +2319,11 @@ impl flutter_rust_bridge::IntoDart
     for FrbWrapper<crate::api::mirror_types::ConfirmedScheduleScreen>
 {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [self.0.courses.into_into_dart().into_dart()].into_dart()
+        [
+            self.0.courses.into_into_dart().into_dart(),
+            self.0.confirmed.into_into_dart().into_dart(),
+        ]
+        .into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
@@ -2965,6 +3007,27 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::mirror_types::Sche
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::ScheduledCourse> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.label.into_into_dart().into_dart(),
+            self.0.meetings.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::mirror_types::ScheduledCourse>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::mirror_types::ScheduledCourse>>
+    for crate::api::mirror_types::ScheduledCourse
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::mirror_types::ScheduledCourse> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::SearchKind> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self.0 {
@@ -3270,6 +3333,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::mirror_types::Week
         [
             self.0.days.into_into_dart().into_dart(),
             self.0.rows.into_into_dart().into_dart(),
+            self.0.courses.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3375,6 +3439,7 @@ impl SseEncode for crate::api::mirror_types::ConfirmedScheduleScreen {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<crate::api::mirror_types::ConfirmedCourse>>::sse_encode(self.courses, serializer);
+        <bool>::sse_encode(self.confirmed, serializer);
     }
 }
 
@@ -3718,6 +3783,16 @@ impl SseEncode for Vec<crate::api::mirror_types::ScheduleRow> {
     }
 }
 
+impl SseEncode for Vec<crate::api::mirror_types::ScheduledCourse> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::mirror_types::ScheduledCourse>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::mirror_types::Transaction> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3941,6 +4016,14 @@ impl SseEncode for crate::api::mirror_types::ScheduleRow {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.period, serializer);
         <Vec<String>>::sse_encode(self.days, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mirror_types::ScheduledCourse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.label, serializer);
+        <Vec<crate::api::mirror_types::Meeting>>::sse_encode(self.meetings, serializer);
     }
 }
 
@@ -4183,6 +4266,7 @@ impl SseEncode for crate::api::mirror_types::WeeklyScheduleScreen {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<String>>::sse_encode(self.days, serializer);
         <Vec<crate::api::mirror_types::ScheduleRow>>::sse_encode(self.rows, serializer);
+        <Vec<crate::api::mirror_types::ScheduledCourse>>::sse_encode(self.courses, serializer);
     }
 }
 

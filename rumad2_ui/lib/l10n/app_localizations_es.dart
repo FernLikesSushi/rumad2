@@ -286,10 +286,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get courseResultsColumnsAvailable => 'Disp.';
 
   @override
-  String get weeklyScheduleColumnsPeriod => 'Períodos';
+  String get confirmedScheduleTitle => 'Horario Confirmado';
 
   @override
-  String get confirmedScheduleTitle => 'Horario Confirmado';
+  String get unconfirmedScheduleTitle => 'Horario sin Confirmar';
 
   @override
   String get confirmedScheduleColumnsCourse => 'Curso';

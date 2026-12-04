@@ -123,6 +123,7 @@ const mockCourseResults = CourseResultsScreen(
 );
 
 const mockConfirmedSchedule = ConfirmedScheduleScreen(
+  confirmed: true,
   courses: [
     ConfirmedCourse(
       course: 'BIOL 3045',
@@ -186,6 +187,23 @@ const mockWeeklySchedule = WeeklyScheduleScreen(
     ScheduleRow(
       period: '10:00-10:50',
       days: ['', 'INGL3103 - 045', '', 'INGL3103 - 045', '', ''],
+    ),
+  ],
+  courses: [
+    ScheduledCourse(
+      label: 'MATE3031 - 030',
+      meetings: [
+        Meeting(day: 1, startMinutes: 510, endMinutes: 560),
+        Meeting(day: 3, startMinutes: 510, endMinutes: 560),
+        Meeting(day: 5, startMinutes: 510, endMinutes: 560),
+      ],
+    ),
+    ScheduledCourse(
+      label: 'INGL3103 - 045',
+      meetings: [
+        Meeting(day: 2, startMinutes: 600, endMinutes: 650),
+        Meeting(day: 4, startMinutes: 600, endMinutes: 650),
+      ],
     ),
   ],
 );

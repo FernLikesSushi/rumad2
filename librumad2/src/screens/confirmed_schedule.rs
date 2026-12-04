@@ -1,5 +1,6 @@
-//! The student's confirmed enrollment (`Matricula`'s own `[CONFIRMADA]`
-//! report, shown after actually confirming a schedule): one row per
+//! The student's schedule report from `Matricula`: `[CONFIRMADA]` after
+//! confirming (`horario_confirmado.txt`), or the same report untagged for a
+//! selection not yet confirmed (`horario_seleccion.txt`). One row per
 //! enrolled course with its section, credits, room, and meeting days/
 //! times. Distinct from `CourseResultsScreen` (every section of *one*
 //! course code, a lookup) and `MatriculaScreen` (the interactive course
@@ -33,6 +34,8 @@ pub struct ConfirmedCourse {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ConfirmedScheduleScreen {
     pub courses: Vec<ConfirmedCourse>,
+    /// Tagged `[CONFIRMADA]`; false for a selection not yet confirmed.
+    pub confirmed: bool,
 }
 
 #[async_trait]
@@ -61,7 +64,14 @@ impl RumadScreen for ConfirmedScheduleScreen {
     }
 }
 
-pub(super) const DETECT_HINT: &str = "[CONFIRMADA]";
+const CONFIRMED_HINT: &str = "[CONFIRMADA]";
+
+/// The "* MATRICULA <term> *" title and Enter-to-finish footer, which both
+/// the confirmed and unconfirmed reports have.
+pub(super) fn detect(raw: &str) -> bool {
+    raw.contains(CONFIRMED_HINT)
+        || (raw.contains("* MATRICULA ") && raw.contains("Oprima <<Enter>> para Finalizar"))
+}
 
 fn row_pattern() -> &'static Regex {
     static PATTERN: OnceLock<Regex> = OnceLock::new();
@@ -117,6 +127,7 @@ fn parse_row(line: &str) -> Option<ConfirmedCourse> {
 pub(super) fn scrape(raw: &str) -> ConfirmedScheduleScreen {
     ConfirmedScheduleScreen {
         courses: raw.lines().filter_map(parse_row).collect(),
+        confirmed: raw.contains(CONFIRMED_HINT),
     }
 }
 
@@ -127,14 +138,17 @@ mod tests {
 
     const HORARIO_CONFIRMADO: &str =
         include_str!("../../../screens/matricula/horario_confirmado.txt");
+    const HORARIO_SELECCION: &str =
+        include_str!("../../../screens/matricula/horario_seleccion.txt");
 
     #[test]
     fn classifies_confirmed_schedule() {
-        let TuiScreen::ConfirmedSchedule(ConfirmedScheduleScreen { courses }) =
+        let TuiScreen::ConfirmedSchedule(ConfirmedScheduleScreen { courses, confirmed }) =
             classify(HORARIO_CONFIRMADO).screen
         else {
             panic!("expected ConfirmedSchedule");
         };
+        assert!(confirmed);
         assert_eq!(
             courses,
             vec![
@@ -214,5 +228,50 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn classifies_unconfirmed_schedule() {
+        let TuiScreen::ConfirmedSchedule(ConfirmedScheduleScreen { courses, confirmed }) =
+            classify(HORARIO_SELECCION).screen
+        else {
+            panic!("expected ConfirmedSchedule");
+        };
+        assert!(!confirmed);
+        let codes: Vec<_> = courses.iter().map(|c| c.course.as_str()).collect();
+        assert_eq!(
+            codes,
+            [
+                "QUIM 3131",
+                "MATE 4009",
+                "FISI 3171",
+                "ECON 3021",
+                "HIST 3111",
+                "ESPA 3101"
+            ]
+        );
+        assert_eq!(
+            courses[3],
+            ConfirmedCourse {
+                course: "ECON 3021".to_string(),
+                section: "012".to_string(),
+                credits: 3,
+                room: "C 204B".to_string(),
+                professor: "WEBER, KLAUS DIETER".to_string(),
+                meetings: vec![
+                    Meeting {
+                        day: 2,
+                        start_minutes: 9 * 60,
+                        end_minutes: 10 * 60 + 15
+                    },
+                    Meeting {
+                        day: 4,
+                        start_minutes: 9 * 60,
+                        end_minutes: 10 * 60 + 15
+                    },
+                ],
+            }
+        );
+        assert_eq!(courses[4].meetings[0].start_minutes, 13 * 60 + 30);
     }
 }

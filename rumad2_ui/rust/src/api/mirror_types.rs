@@ -19,8 +19,8 @@ pub use librumad2::screens::{
     CourseStatus, CurriculumCourse, CurriculumPage, CurriculumScreen, CurriculumSummary, Dialog,
     LoginField, LoginScreen, MatriculaMode, MatriculaScreen, Meeting, MenuKind, MenuOption,
     MenuScreen, PanelSection, PendingCourse, Requisite, RequisiteKind, ScheduleCourse, ScheduleRow,
-    SearchKind, SearchScreen, SummaryCredits, SummaryIndex, SummaryIndices, Term, TuiScreen,
-    UnknownScreen, WeeklyScheduleScreen,
+    ScheduledCourse, SearchKind, SearchScreen, SummaryCredits, SummaryIndex, SummaryIndices, Term,
+    TuiScreen, UnknownScreen, WeeklyScheduleScreen,
 };
 pub use librumad2::transactions::{
     OperationProgress, OperationStatus, Transaction, TransactionKind,
@@ -192,6 +192,7 @@ pub struct _ConfirmedCourse {
 #[frb(mirror(ConfirmedScheduleScreen))]
 pub struct _ConfirmedScheduleScreen {
     pub courses: Vec<ConfirmedCourse>,
+    pub confirmed: bool,
 }
 
 #[frb(mirror(ScheduleRow))]
@@ -204,6 +205,13 @@ pub struct _ScheduleRow {
 pub struct _WeeklyScheduleScreen {
     pub days: Vec<String>,
     pub rows: Vec<ScheduleRow>,
+    pub courses: Vec<ScheduledCourse>,
+}
+
+#[frb(mirror(ScheduledCourse))]
+pub struct _ScheduledCourse {
+    pub label: String,
+    pub meetings: Vec<Meeting>,
 }
 
 #[frb(mirror(SearchKind))]

@@ -626,17 +626,17 @@ abstract class AppLocalizations {
   /// **'Avail.'**
   String get courseResultsColumnsAvailable;
 
-  /// No description provided for @weeklyScheduleColumnsPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Period'**
-  String get weeklyScheduleColumnsPeriod;
-
   /// No description provided for @confirmedScheduleTitle.
   ///
   /// In en, this message translates to:
   /// **'Confirmed Schedule'**
   String get confirmedScheduleTitle;
+
+  /// No description provided for @unconfirmedScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unconfirmed Schedule'**
+  String get unconfirmedScheduleTitle;
 
   /// No description provided for @confirmedScheduleColumnsCourse.
   ///

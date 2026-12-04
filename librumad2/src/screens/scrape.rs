@@ -78,23 +78,11 @@ pub(super) fn parse_schedule(schedule: &str) -> Vec<Meeting> {
     let Some(captures) = schedule_pattern().captures(schedule) else {
         return Vec::new();
     };
+    let (start_minutes, end_minutes) = resolve_range(
+        [&captures[2], &captures[3], &captures[4], &captures[5]],
+        captures.get(6).map(|m| m.as_str()),
+    );
     let days = &captures[1];
-    let start_hour: u32 = captures[2].parse().unwrap_or(0);
-    let start_min: u32 = captures[3].parse().unwrap_or(0);
-    let end_hour: u32 = captures[4].parse().unwrap_or(0);
-    let end_min: u32 = captures[5].parse().unwrap_or(0);
-    let marker_pm = captures
-        .get(6)
-        .is_some_and(|m| m.as_str().eq_ignore_ascii_case("pm"));
-
-    let end_minutes = resolve_hour(end_hour, marker_pm) * 60 + end_min;
-    let start_with_marker = resolve_hour(start_hour, marker_pm) * 60 + start_min;
-    let start_without_marker = resolve_hour(start_hour, false) * 60 + start_min;
-    let start_minutes = if marker_pm && start_with_marker <= end_minutes {
-        start_with_marker
-    } else {
-        start_without_marker
-    };
 
     days.chars()
         .filter_map(iso_weekday)
@@ -104,6 +92,35 @@ pub(super) fn parse_schedule(schedule: &str) -> Vec<Meeting> {
             end_minutes,
         })
         .collect()
+}
+
+/// Parses a bare time range with no day letters, e.g. the weekly grid's
+/// "12:30- 2:20 pm" period cells, with `parse_schedule`'s am/pm rule.
+pub(super) fn parse_time_range(text: &str) -> Option<(u32, u32)> {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    let pattern = PATTERN.get_or_init(|| {
+        Regex::new(r"(?i)(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*(am|pm)?").unwrap()
+    });
+    let c = pattern.captures(text)?;
+    Some(resolve_range(
+        [&c[1], &c[2], &c[3], &c[4]],
+        c.get(5).map(|m| m.as_str()),
+    ))
+}
+
+/// Start/end hour and minute digits plus the trailing marker, as minutes
+/// since midnight.
+fn resolve_range([sh, sm, eh, em]: [&str; 4], marker: Option<&str>) -> (u32, u32) {
+    let num = |s: &str| s.parse::<u32>().unwrap_or(0);
+    let marker_pm = marker.is_some_and(|m| m.eq_ignore_ascii_case("pm"));
+    let end = resolve_hour(num(eh), marker_pm) * 60 + num(em);
+    let start_with_marker = resolve_hour(num(sh), marker_pm) * 60 + num(sm);
+    let start = if marker_pm && start_with_marker <= end {
+        start_with_marker
+    } else {
+        resolve_hour(num(sh), false) * 60 + num(sm)
+    };
+    (start, end)
 }
 
 /// Locates the day-letters+time-range span within `text` (if any) and

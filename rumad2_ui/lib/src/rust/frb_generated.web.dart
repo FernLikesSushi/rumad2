@@ -205,6 +205,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScheduleRow> dco_decode_list_schedule_row(dynamic raw);
 
   @protected
+  List<ScheduledCourse> dco_decode_list_scheduled_course(dynamic raw);
+
+  @protected
   List<Transaction> dco_decode_list_transaction(dynamic raw);
 
   @protected
@@ -263,6 +266,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScheduleRow dco_decode_schedule_row(dynamic raw);
+
+  @protected
+  ScheduledCourse dco_decode_scheduled_course(dynamic raw);
 
   @protected
   SearchKind dco_decode_search_kind(dynamic raw);
@@ -529,6 +535,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScheduleRow> sse_decode_list_schedule_row(SseDeserializer deserializer);
 
   @protected
+  List<ScheduledCourse> sse_decode_list_scheduled_course(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Transaction> sse_decode_list_transaction(SseDeserializer deserializer);
 
   @protected
@@ -589,6 +600,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScheduleRow sse_decode_schedule_row(SseDeserializer deserializer);
+
+  @protected
+  ScheduledCourse sse_decode_scheduled_course(SseDeserializer deserializer);
 
   @protected
   SearchKind sse_decode_search_kind(SseDeserializer deserializer);
@@ -929,6 +943,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_scheduled_course(
+    List<ScheduledCourse> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_transaction(
     List<Transaction> self,
     SseSerializer serializer,
@@ -1008,6 +1028,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_schedule_row(ScheduleRow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scheduled_course(
+    ScheduledCourse self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_search_kind(SearchKind self, SseSerializer serializer);

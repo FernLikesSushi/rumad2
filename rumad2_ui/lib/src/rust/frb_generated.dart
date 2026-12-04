@@ -832,10 +832,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ConfirmedScheduleScreen dco_decode_confirmed_schedule_screen(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 1)
-      throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return ConfirmedScheduleScreen(
       courses: dco_decode_list_confirmed_course(arr[0]),
+      confirmed: dco_decode_bool(arr[1]),
     );
   }
 
@@ -1112,6 +1113,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ScheduledCourse> dco_decode_list_scheduled_course(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_scheduled_course).toList();
+  }
+
+  @protected
   List<Transaction> dco_decode_list_transaction(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_transaction).toList();
@@ -1326,6 +1333,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScheduledCourse dco_decode_scheduled_course(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScheduledCourse(
+      label: dco_decode_String(arr[0]),
+      meetings: dco_decode_list_meeting(arr[1]),
+    );
+  }
+
+  @protected
   SearchKind dco_decode_search_kind(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return SearchKind.values[raw as int];
@@ -1524,11 +1543,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WeeklyScheduleScreen dco_decode_weekly_schedule_screen(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return WeeklyScheduleScreen(
       days: dco_decode_list_String(arr[0]),
       rows: dco_decode_list_schedule_row(arr[1]),
+      courses: dco_decode_list_scheduled_course(arr[2]),
     );
   }
 
@@ -1758,7 +1778,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_courses = sse_decode_list_confirmed_course(deserializer);
-    return ConfirmedScheduleScreen(courses: var_courses);
+    var var_confirmed = sse_decode_bool(deserializer);
+    return ConfirmedScheduleScreen(
+      courses: var_courses,
+      confirmed: var_confirmed,
+    );
   }
 
   @protected
@@ -2145,6 +2169,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ScheduledCourse> sse_decode_list_scheduled_course(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScheduledCourse>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scheduled_course(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<Transaction> sse_decode_list_transaction(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2362,6 +2400,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ScheduledCourse sse_decode_scheduled_course(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_label = sse_decode_String(deserializer);
+    var var_meetings = sse_decode_list_meeting(deserializer);
+    return ScheduledCourse(label: var_label, meetings: var_meetings);
+  }
+
+  @protected
   SearchKind sse_decode_search_kind(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
@@ -2574,7 +2620,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_days = sse_decode_list_String(deserializer);
     var var_rows = sse_decode_list_schedule_row(deserializer);
-    return WeeklyScheduleScreen(days: var_days, rows: var_rows);
+    var var_courses = sse_decode_list_scheduled_course(deserializer);
+    return WeeklyScheduleScreen(
+      days: var_days,
+      rows: var_rows,
+      courses: var_courses,
+    );
   }
 
   @protected
@@ -2836,6 +2887,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_confirmed_course(self.courses, serializer);
+    sse_encode_bool(self.confirmed, serializer);
   }
 
   @protected
@@ -3170,6 +3222,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_scheduled_course(
+    List<ScheduledCourse> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scheduled_course(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_transaction(
     List<Transaction> self,
     SseSerializer serializer,
@@ -3361,6 +3425,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_scheduled_course(
+    ScheduledCourse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.label, serializer);
+    sse_encode_list_meeting(self.meetings, serializer);
+  }
+
+  @protected
   void sse_encode_search_kind(SearchKind self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
@@ -3540,6 +3614,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_String(self.days, serializer);
     sse_encode_list_schedule_row(self.rows, serializer);
+    sse_encode_list_scheduled_course(self.courses, serializer);
   }
 }
 

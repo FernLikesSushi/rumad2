@@ -1,0 +1,24 @@
+04/dic/2026       U.P.R. - Recinto Universitario de Mayagez           12:01 am
+                        * MATRICULA  2do Sem  2026-2027 *
+
+      REDACTED-USER-ID      REDACTED-NAME          [0509 3]
+
+   Curso    Sec.  Crs.  Saln     Das - Horas         Profesor
+   -----    ----  ----  -----     ------------         --------
+ QUIM 3131  070    3    Q 214  LWV      9:30-10:20   ALVARADO, LINA
+ MATE 4009  030    3    M 112  LWV     11:30-12:20   OCASIO VEGA, PEDRO
+ FISI 3171  050    3    F 225  LWV      7:30- 8:20   TORRES, ELENA M.
+ ECON 3021  012    3    C 204B MJ       9:00-10:15   WEBER, KLAUS DIETER
+ HIST 3111  090    3    CH214  LWV      1:30- 2:20pm SANTOS LUGO, MARIA
+ ESPA 3101  110    3    S 113  LWV      3:30- 4:20pm GARCIA, ROBERTO
+
+
+
+
+
+
+
+* Cursos :  6       Crditos :  18 *
+--Leyenda:  @ =  No cumple con los prerrequisitos o correquisitos
+            & = Curso aprobado o matriculado actualmente
+          Sec.=  Seccin cerrada                Oprima <<Enter>> para Finalizar

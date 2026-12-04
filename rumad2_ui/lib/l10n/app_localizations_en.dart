@@ -286,10 +286,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseResultsColumnsAvailable => 'Avail.';
 
   @override
-  String get weeklyScheduleColumnsPeriod => 'Period';
+  String get confirmedScheduleTitle => 'Confirmed Schedule';
 
   @override
-  String get confirmedScheduleTitle => 'Confirmed Schedule';
+  String get unconfirmedScheduleTitle => 'Unconfirmed Schedule';
 
   @override
   String get confirmedScheduleColumnsCourse => 'Course';

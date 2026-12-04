@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../src/rust/api/mirror_types.dart';
+import '../course_link.dart';
 import '../course_section_card.dart';
 import '../course_table.dart';
 import '../layout.dart';
+import '../room_link.dart';
 import '../week_calendar.dart';
 
 /// Faithful port of Solid's ConfirmedSchedule: a table of enrolled courses
@@ -21,7 +23,9 @@ class ConfirmedScheduleScreenView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
-          context.l10n.confirmedScheduleTitle,
+          screen.confirmed
+              ? context.l10n.confirmedScheduleTitle
+              : context.l10n.unconfirmedScheduleTitle,
           style: theme.textTheme.titleLarge,
         ),
         const SizedBox(height: Spacing.sm),
@@ -39,7 +43,7 @@ class ConfirmedScheduleScreenView extends StatelessWidget {
       columns: [
         CourseColumn(
           l10n.confirmedScheduleColumnsCourse,
-          (c) => Text(c.course),
+          (c) => CourseLink(course: c.course),
         ),
         CourseColumn(
           l10n.confirmedScheduleColumnsSection,
@@ -50,7 +54,10 @@ class ConfirmedScheduleScreenView extends StatelessWidget {
           (c) => Text('${c.credits}'),
           numeric: true,
         ),
-        CourseColumn(l10n.confirmedScheduleColumnsRoom, (c) => Text(c.room)),
+        CourseColumn(
+          l10n.confirmedScheduleColumnsRoom,
+          (c) => RoomLink(room: c.room),
+        ),
         CourseColumn(
           l10n.confirmedScheduleColumnsProfessor,
           (c) => Text(c.professor),

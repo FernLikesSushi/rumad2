@@ -12,6 +12,7 @@
 use async_trait::async_trait;
 use serde::Serialize;
 
+use super::scrape::{parse_time_range, Meeting};
 use super::RumadScreen;
 use crate::ssh::session::TuiSession;
 
@@ -23,6 +24,14 @@ pub struct ScheduleRow {
     pub days: Vec<String>,
 }
 
+/// One course's meetings gathered from the grid's cells.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ScheduledCourse {
+    /// The cell text with its whitespace collapsed, e.g. "FILO4045 - 020".
+    pub label: String,
+    pub meetings: Vec<Meeting>,
+}
+
 /// The student's own schedule as a weekly day/time grid, e.g. a "Lunes",
 /// "Martes", ... column header row and one `ScheduleRow` per time period
 /// underneath.
@@ -30,6 +39,9 @@ pub struct ScheduleRow {
 pub struct WeeklyScheduleScreen {
     pub days: Vec<String>,
     pub rows: Vec<ScheduleRow>,
+    /// `rows` regrouped by course, in first-seen order. "Hora Universal"
+    /// cells are left out since it's the same block for everyone.
+    pub courses: Vec<ScheduledCourse>,
 }
 
 #[async_trait]
@@ -86,7 +98,7 @@ pub(super) fn scrape(raw: &str) -> WeeklyScheduleScreen {
         .map(|cells| cells.into_iter().skip(1).collect::<Vec<_>>())
         .unwrap_or_default();
 
-    let rows = lines
+    let rows: Vec<ScheduleRow> = lines
         .filter_map(table_cells)
         // Excludes both the header-separator row (dash-filled, no digits)
         // and the single-cell "Cursos N - Creditos N" totals row (has
@@ -108,7 +120,43 @@ pub(super) fn scrape(raw: &str) -> WeeklyScheduleScreen {
         })
         .collect();
 
-    WeeklyScheduleScreen { days, rows }
+    let courses = group_courses(&rows);
+    WeeklyScheduleScreen {
+        days,
+        rows,
+        courses,
+    }
+}
+
+const UNIVERSAL_HOUR: &str = "Hora Universal";
+
+/// Columns run Lunes..Sabado, so column `i` is ISO weekday `i + 1`.
+fn group_courses(rows: &[ScheduleRow]) -> Vec<ScheduledCourse> {
+    let mut courses: Vec<ScheduledCourse> = Vec::new();
+    for row in rows {
+        let Some((start_minutes, end_minutes)) = parse_time_range(&row.period) else {
+            continue;
+        };
+        for (i, cell) in row.days.iter().enumerate() {
+            let label = cell.split_whitespace().collect::<Vec<_>>().join(" ");
+            if label.is_empty() || label == UNIVERSAL_HOUR {
+                continue;
+            }
+            let meeting = Meeting {
+                day: i as u8 + 1,
+                start_minutes,
+                end_minutes,
+            };
+            match courses.iter_mut().find(|c| c.label == label) {
+                Some(course) => course.meetings.push(meeting),
+                None => courses.push(ScheduledCourse {
+                    label,
+                    meetings: vec![meeting],
+                }),
+            }
+        }
+    }
+    courses
 }
 
 #[cfg(test)]
@@ -120,7 +168,7 @@ mod tests {
 
     #[test]
     fn classifies_weekly_schedule_grid() {
-        let TuiScreen::WeeklySchedule(WeeklyScheduleScreen { days, rows }) =
+        let TuiScreen::WeeklySchedule(WeeklyScheduleScreen { days, rows, .. }) =
             classify(HORARIO_ESTIMADO).screen
         else {
             panic!("expected WeeklySchedule");
@@ -149,10 +197,45 @@ mod tests {
         // (see this module's doc comment) -- confirm it still comes
         // through with the right length instead of panicking or being
         // silently dropped.
-        let WeeklyScheduleScreen { days, rows } = scrape(HORARIO_ESTIMADO);
+        let WeeklyScheduleScreen { days, rows, .. } = scrape(HORARIO_ESTIMADO);
         let last = rows.last().expect("at least one row");
         assert_eq!(last.period, "4:30- 5:45 pm");
         assert_eq!(last.days.len(), days.len());
         assert_eq!(last.days.last().unwrap(), "");
+    }
+
+    #[test]
+    fn groups_cells_into_course_meetings() {
+        let courses = scrape(HORARIO_ESTIMADO).courses;
+        let labels: Vec<_> = courses.iter().map(|c| c.label.as_str()).collect();
+        assert_eq!(
+            labels,
+            [
+                "FILO4045 - 020",
+                "EDFI3645 - 041",
+                "INEL4115 - 061",
+                "INGE3045 - 086",
+                "BIOL3045 - 080"
+            ]
+        );
+        let meeting = |day, start_minutes, end_minutes| Meeting {
+            day,
+            start_minutes,
+            end_minutes,
+        };
+        assert_eq!(
+            courses[0].meetings,
+            [
+                meeting(1, 8 * 60 + 30, 9 * 60 + 20),
+                meeting(3, 8 * 60 + 30, 9 * 60 + 20),
+                meeting(5, 8 * 60 + 30, 9 * 60 + 20),
+            ]
+        );
+        // "12:30- 2:20 pm": the pm marker skips the start, as in parse_schedule.
+        assert_eq!(
+            courses[2].meetings,
+            [meeting(3, 12 * 60 + 30, 14 * 60 + 20)]
+        );
+        assert_eq!(courses[3].meetings[0], meeting(2, 14 * 60, 15 * 60 + 15));
     }
 }

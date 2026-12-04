@@ -106,7 +106,7 @@ pub use matricula::{
 pub use menu::{MenuKind, MenuScreen, Term};
 pub use scrape::Meeting;
 pub use search::{SearchKind, SearchScreen};
-pub use weekly_schedule::{ScheduleRow, WeeklyScheduleScreen};
+pub use weekly_schedule::{ScheduleRow, ScheduledCourse, WeeklyScheduleScreen};
 
 /// One `key. label` (or `key=label`) entry scraped off a `MenuScreen`,
 /// e.g. `{key: "2", label: "Seleccion de Secciones  (Matricula)"}`.
@@ -459,7 +459,7 @@ fn classify_screen(raw: &str) -> TuiScreen {
         });
     }
 
-    if raw.contains(confirmed_schedule::DETECT_HINT) {
+    if confirmed_schedule::detect(raw) {
         return TuiScreen::ConfirmedSchedule(confirmed_schedule::scrape(raw));
     }
 

@@ -81,18 +81,23 @@ class ConfirmedCourse {
 
 class ConfirmedScheduleScreen {
   final List<ConfirmedCourse> courses;
+  final bool confirmed;
 
-  const ConfirmedScheduleScreen({required this.courses});
+  const ConfirmedScheduleScreen({
+    required this.courses,
+    required this.confirmed,
+  });
 
   @override
-  int get hashCode => courses.hashCode;
+  int get hashCode => courses.hashCode ^ confirmed.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ConfirmedScheduleScreen &&
           runtimeType == other.runtimeType &&
-          courses == other.courses;
+          courses == other.courses &&
+          confirmed == other.confirmed;
 }
 
 class CourseResultsScreen {
@@ -610,6 +615,24 @@ class ScheduleRow {
           days == other.days;
 }
 
+class ScheduledCourse {
+  final String label;
+  final List<Meeting> meetings;
+
+  const ScheduledCourse({required this.label, required this.meetings});
+
+  @override
+  int get hashCode => label.hashCode ^ meetings.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScheduledCourse &&
+          runtimeType == other.runtimeType &&
+          label == other.label &&
+          meetings == other.meetings;
+}
+
 enum SearchKind { horarioCurso, horarioSeccion }
 
 class SearchScreen {
@@ -777,11 +800,16 @@ class UnknownScreen {
 class WeeklyScheduleScreen {
   final List<String> days;
   final List<ScheduleRow> rows;
+  final List<ScheduledCourse> courses;
 
-  const WeeklyScheduleScreen({required this.days, required this.rows});
+  const WeeklyScheduleScreen({
+    required this.days,
+    required this.rows,
+    required this.courses,
+  });
 
   @override
-  int get hashCode => days.hashCode ^ rows.hashCode;
+  int get hashCode => days.hashCode ^ rows.hashCode ^ courses.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -789,5 +817,6 @@ class WeeklyScheduleScreen {
       other is WeeklyScheduleScreen &&
           runtimeType == other.runtimeType &&
           days == other.days &&
-          rows == other.rows;
+          rows == other.rows &&
+          courses == other.courses;
 }
