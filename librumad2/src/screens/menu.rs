@@ -67,11 +67,9 @@ impl RumadScreen for MenuScreen {
         session.send_line(text).await
     }
 
-    /// `MainMenu`/`MenuDespliegue`/`SelectPeriod` all exit via the default
-    /// "0" (confirmed live for the first two; `SelectPeriod`'s own
-    /// "S=salir" is just a normal `select`, not a separate exit keystroke,
-    /// so the default "0" is simply never used there but is harmless).
-    /// `HorarioSemester` is the one exception -- PF4 exits it specifically,
+    /// `MainMenu`/`MenuDespliegue` exit via the default "0" (confirmed
+    /// live). `SelectPeriod` ignores "0"; it exits with its listed
+    /// "S=salir". `HorarioSemester` exits with PF4 specifically,
     /// per its own footer's "[PF4=(9)Fin]" hint. Either way `exit()`
     /// reaches a real destination for every kind, so `can_exit`'s default
     /// (`true`) needs no override here -- see that method's own doc
@@ -81,6 +79,7 @@ impl RumadScreen for MenuScreen {
     async fn exit(&self, session: &mut TuiSession) -> anyhow::Result<()> {
         match self.menu {
             MenuKind::HorarioSemester => session.send_key(Key::F4).await,
+            MenuKind::SelectPeriod => self.select(session, "S").await,
             _ => self.select(session, "0").await,
         }
     }
