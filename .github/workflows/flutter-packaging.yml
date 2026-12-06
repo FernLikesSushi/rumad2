@@ -122,6 +122,19 @@ jobs:
       # it installs the removed `tools` package and fails. Cargokit installs
       # the NDK Flutter asks for through the preinstalled sdkmanager.
 
+      # Xcode 26.5+'s actool crashes on Icon Composer .icon files
+      # ("attempt to insert nil object"). 26.4.1 compiles them.
+      # TODO: drop this pin once a newer Xcode's actool handles .icon again.
+      - name: Pin Xcode for actool
+        if: runner.os == 'macOS'
+        run: |
+          if [ -d /Applications/Xcode_26.4.1.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.4.1.app
+          else
+            echo "::warning::Xcode 26.4.1 not on this runner; using the default."
+          fi
+          xcodebuild -version
+
       - name: Install macOS DMG packager
         if: matrix.platform == 'macos'
         run: npm install --global appdmg
