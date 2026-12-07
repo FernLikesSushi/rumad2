@@ -113,7 +113,7 @@ class _MapPageState extends State<MapPage> {
             _searchControls(l10n),
             ?_roomName(room),
             const SizedBox(height: Spacing.sm),
-            _mapView(room?.location),
+            _mapView(l10n, room?.location),
             ?_externalMapButtons(l10n, room),
           ],
         ),
@@ -128,9 +128,9 @@ class _MapPageState extends State<MapPage> {
           child: Text(room.name),
         );
 
-  Widget _mapView(LatLng? location) => Expanded(
+  Widget _mapView(AppLocalizations l10n, LatLng? location) => Expanded(
     child: location == null
-        ? const Center(child: Text('No location available'))
+        ? Center(child: Text(l10n.mapNoLocation))
         : MapView(key: ValueKey(_roomCode), center: location, pins: _pins()),
   );
 
