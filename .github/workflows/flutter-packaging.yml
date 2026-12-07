@@ -122,18 +122,21 @@ jobs:
       # it installs the removed `tools` package and fails. Cargokit installs
       # the NDK Flutter asks for through the preinstalled sdkmanager.
 
-      # Xcode 26.5+'s actool crashes on Icon Composer .icon files
-      # ("attempt to insert nil object"). 26.4.1 compiles them.
-      # TODO: drop this pin once a newer Xcode's actool handles .icon again.
-      - name: Pin Xcode for actool
+      # The app icon uses Icon Composer features only Xcode 27+ can compile;
+      # Xcode 26's actool crashes on it ("attempt to insert nil object").
+      # Older Xcode builds use the output of assets/compile-apple-icons.sh,
+      # committed in rumad2_ui/{ios,macos}/Runner/PrecompiledIcons/.
+      # TODO: drop this step once runners ship Xcode 27.
+      - name: Use precompiled app icons on Xcode < 27
         if: runner.os == 'macOS'
+        shell: bash
         run: |
-          if [ -d /Applications/Xcode_26.4.1.app ]; then
-            sudo xcode-select -s /Applications/Xcode_26.4.1.app
-          else
-            echo "::warning::Xcode 26.4.1 not on this runner; using the default."
-          fi
           xcodebuild -version
+          major=$(xcodebuild -version | awk '/^Xcode /{split($2, v, "."); print v[1]; exit}')
+          [ "$major" -lt 27 ] || exit 0
+          assets/compile-apple-icons.sh --check ||
+            { echo "::error::Precompiled app icons are stale -- run assets/compile-apple-icons.sh with Xcode 27+ and commit."; exit 1; }
+          echo "FLUTTER_XCODE_RUMAD_PRECOMPILED_ICONS=YES" >> "$GITHUB_ENV"
 
       - name: Install macOS DMG packager
         if: matrix.platform == 'macos'
