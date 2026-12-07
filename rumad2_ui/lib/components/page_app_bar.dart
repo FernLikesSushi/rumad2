@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rumad2_ui/provider/credentials.dart';
 
 import '../l10n/l10n.dart';
 import '../provider/session.dart';
@@ -64,6 +65,8 @@ class DisconnectButton extends ConsumerWidget {
       tooltip: context.l10n.logout,
       onPressed: () {
         ref.read(rumadSessionProvider.notifier).disconnect();
+        // clear the remembered student credentials so the next connect is a fresh login
+        ref.read(studentCredentialsProvider.notifier).forget();
         context.go(Routes.connect);
       },
       icon: const Icon(LucideIcons.logOut),
