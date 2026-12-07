@@ -347,6 +347,12 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get navMap;
 
+  /// No description provided for @mapNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location available'**
+  String get mapNoLocation;
+
   /// No description provided for @openMenu.
   ///
   /// In en, this message translates to:
@@ -532,6 +538,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'E N R O L L M E N T'**
   String get matriculaTitle;
+
+  /// No description provided for @ajustesTicketLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Ajustes Ticket Link'**
+  String get ajustesTicketLink;
 
   /// No description provided for @sectionClosed.
   ///

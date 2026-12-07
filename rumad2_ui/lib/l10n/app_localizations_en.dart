@@ -142,6 +142,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMap => 'Map';
 
   @override
+  String get mapNoLocation => 'No location available';
+
+  @override
   String get openMenu => 'Open menu';
 
   @override
@@ -237,6 +240,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matriculaTitle => 'E N R O L L M E N T';
+
+  @override
+  String get ajustesTicketLink => 'Ajustes Ticket Link';
 
   @override
   String get sectionClosed => 'Closed';

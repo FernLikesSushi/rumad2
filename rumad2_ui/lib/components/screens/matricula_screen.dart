@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../provider/session.dart';
@@ -13,6 +15,9 @@ import '../menu_icons.dart';
 import '../option_buttons.dart';
 import '../tag.dart';
 import '_actions.dart';
+
+/// The issue asking for an Ajustes link and other shortcuts on this screen.
+const _ajustesLink = 'https://ajustes.uprm.edu/';
 
 /// Faithful port of Solid's Matricula: course list + mode-specific controls
 /// (Actions grid, Section picker with closed badges, or free-text Bajas /
@@ -50,6 +55,15 @@ class _MatriculaScreenViewState extends ConsumerState<MatriculaScreenView> {
         _courses(l10n),
         const SizedBox(height: Spacing.md),
         _modeControls(context, widget.screen.mode, l10n, busy),
+        const SizedBox(height: Spacing.sm),
+        TextButton.icon(
+          onPressed: () => launchUrl(
+            Uri.parse(_ajustesLink),
+            mode: LaunchMode.externalApplication,
+          ),
+          icon: const Icon(LucideIcons.externalLink),
+          label: Text(l10n.ajustesTicketLink),
+        ),
         // TODO: add weekly schedule
       ],
     );
