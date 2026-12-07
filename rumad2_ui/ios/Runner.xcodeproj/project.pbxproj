@@ -15,9 +15,9 @@
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
-		B7A1C0A02F00000000AC1C0A /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = B7A1C0A12F00000000AC1C0A /* AppIcon.icon */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		B7A1C0A02F00000000AC1C0A /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = B7A1C0A12F00000000AC1C0A /* AppIcon.icon */; };
 		D1584AA5C46459F457286797 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8FD33D5D4D72801DF906AB9A /* Pods_Runner.framework */; };
 /* End PBXBuildFile section */
 
@@ -65,10 +65,10 @@
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		97C146FB1CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		B7A1C0A12F00000000AC1C0A /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = AppIcon.icon; path = ../../assets/AppleIcons.xcassets/AppIcon.icon; sourceTree = SOURCE_ROOT; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B4795EF4EAA65D4696142696 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		B7A1C0A12F00000000AC1C0A /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = AppIcon.icon; path = ../../assets/AppleIcons.xcassets/AppIcon.icon; sourceTree = SOURCE_ROOT; };
 		D89CA09F863A672AB1019EA7 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		DE9F2C30AEC3DE4B047AAAE8 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -210,7 +210,6 @@
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				510C42F3A96527D5350C15FB /* [CP] Embed Pods Frameworks */,
-				283D606E08AC3C410D3AE89F /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -289,23 +288,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		283D606E08AC3C410D3AE89F /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -376,6 +358,22 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		B7A1C0A42F00000000AC1C0A /* Precompiled App Icon */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
+			);
+			name = "Precompiled App Icon";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "[ \"${RUMAD_PRECOMPILED_ICONS:-}\" = YES ] || exit 0\n# CI on Xcode < 27: copy the icon and asset catalog precompiled by\n# assets/compile-apple-icons.sh (EXCLUDED_SOURCE_FILE_NAMES skips compiling them).\nsrc=\"${SRCROOT}/Runner/PrecompiledIcons\"\ndest=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nplist=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nmkdir -p \"$dest\"\nfind \"$src\" -type f ! -name partial.plist ! -name inputs.sha256 -exec cp {} \"$dest/\" \\;\nfor key in CFBundleIconFile CFBundleIconName CFBundleIcons CFBundleIcons~ipad; do\n  plutil -remove \"$key\" \"$plist\" > /dev/null 2>&1 || true\ndone\n/usr/libexec/PlistBuddy -c \"Merge \\\"$src/partial.plist\\\"\" \"$plist\"\n";
+		};
 		F2DB0900DB9D6BC8672BC716 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -397,22 +395,6 @@
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
-		};
-		B7A1C0A42F00000000AC1C0A /* Precompiled App Icon */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
-			);
-			name = "Precompiled App Icon";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "[ \"${RUMAD_PRECOMPILED_ICONS:-}\" = YES ] || exit 0\n# CI on Xcode < 27: copy the icon and asset catalog precompiled by\n# assets/compile-apple-icons.sh (EXCLUDED_SOURCE_FILE_NAMES skips compiling them).\nsrc=\"${SRCROOT}/Runner/PrecompiledIcons\"\ndest=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nplist=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nmkdir -p \"$dest\"\nfind \"$src\" -type f ! -name partial.plist ! -name inputs.sha256 -exec cp {} \"$dest/\" \\;\nfor key in CFBundleIconFile CFBundleIconName CFBundleIcons CFBundleIcons~ipad; do\n  plutil -remove \"$key\" \"$plist\" > /dev/null 2>&1 || true\ndone\n/usr/libexec/PlistBuddy -c \"Merge \\\"$src/partial.plist\\\"\" \"$plist\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -522,12 +504,11 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
-				EXCLUDED_SOURCE_FILE_NAMES = "$(RUMAD_ICON_EXCLUDES_$(RUMAD_PRECOMPILED_ICONS))";
-				RUMAD_ICON_EXCLUDES_YES = "AppIcon.icon Assets.xcassets";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(RUMAD_ICON_EXCLUDES_$(RUMAD_PRECOMPILED_ICONS))";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -535,6 +516,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = me.fern.rumad2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RUMAD_ICON_EXCLUDES_YES = "AppIcon.icon Assets.xcassets";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -708,12 +690,11 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
-				EXCLUDED_SOURCE_FILE_NAMES = "$(RUMAD_ICON_EXCLUDES_$(RUMAD_PRECOMPILED_ICONS))";
-				RUMAD_ICON_EXCLUDES_YES = "AppIcon.icon Assets.xcassets";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(RUMAD_ICON_EXCLUDES_$(RUMAD_PRECOMPILED_ICONS))";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -721,6 +702,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = me.fern.rumad2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RUMAD_ICON_EXCLUDES_YES = "AppIcon.icon Assets.xcassets";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -732,12 +714,11 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
-				EXCLUDED_SOURCE_FILE_NAMES = "$(RUMAD_ICON_EXCLUDES_$(RUMAD_PRECOMPILED_ICONS))";
-				RUMAD_ICON_EXCLUDES_YES = "AppIcon.icon Assets.xcassets";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(RUMAD_ICON_EXCLUDES_$(RUMAD_PRECOMPILED_ICONS))";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -745,6 +726,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = me.fern.rumad2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RUMAD_ICON_EXCLUDES_YES = "AppIcon.icon Assets.xcassets";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
