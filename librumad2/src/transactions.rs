@@ -185,7 +185,7 @@ pub async fn run(
     mut on_update: impl FnMut(&OperationProgress),
 ) -> Result<Vec<OperationProgress>> {
     // E.g. "Semestre NO activo por el momento" on the term prompt.
-    flows::run(p, crate::flows::Flow::Matriculate, term, Some(credentials))
+    flows::run(p, crate::flows::Flow::Matriculate, Some(term), Some(credentials))
         .await?
         .or_err()
         .map_err(anyhow::Error::msg)?;

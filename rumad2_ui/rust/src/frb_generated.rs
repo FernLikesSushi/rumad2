@@ -456,7 +456,7 @@ fn wire__crate__api__session__RumadSession_run_flow_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RumadSession>,
             >>::sse_decode(&mut deserializer);
             let api_flow = <crate::api::mirror_types::Flow>::sse_decode(&mut deserializer);
-            let api_term = <crate::api::mirror_types::Term>::sse_decode(&mut deserializer);
+            let api_term = <Option<crate::api::mirror_types::Term>>::sse_decode(&mut deserializer);
             let api_credentials =
                 <Option<crate::api::mirror_types::Credentials>>::sse_decode(&mut deserializer);
             deserializer.end();
@@ -1814,6 +1814,17 @@ impl SseDecode for Option<crate::api::mirror_types::Dialog> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::mirror_types::Dialog>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::mirror_types::Term> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::mirror_types::Term>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -3954,6 +3965,16 @@ impl SseEncode for Option<crate::api::mirror_types::Dialog> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::mirror_types::Dialog>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::mirror_types::Term> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::mirror_types::Term>::sse_encode(value, serializer);
         }
     }
 }

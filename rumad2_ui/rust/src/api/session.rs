@@ -110,12 +110,12 @@ impl RumadSession {
 
     /// Drives the session from wherever it is to `flow`'s destination,
     /// answering term prompts with `term` and `Login` with `credentials`.
-    /// Without credentials it stops on `Login`. Holds the session for the
+    /// Without either it stops on that prompt. Holds the session for the
     /// whole flow, so nothing else interleaves with its steps.
     pub async fn run_flow(
         &self,
         flow: Flow,
-        term: Term,
+        term: Option<Term>,
         credentials: Option<Credentials>,
     ) -> Result<(), SessionError> {
         self.run(async |p| {

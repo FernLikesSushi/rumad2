@@ -125,9 +125,10 @@ class RumadSessionNotifier extends _$RumadSessionNotifier {
     ref.read(connectionLostProvider.notifier).reportLost();
   }
 
-  /// Drives the session to [flow]'s screen; see [RumadSession.runFlow].
+  /// Drives the session to [flow]'s screen, answering its term prompt with
+  /// [term] if given; see [RumadSession.runFlow].
   /// Run it through [runFlowMutation] so the UI can tell which flow is pending.
-  Future<void> runFlow(Flow flow, Term term) async {
+  Future<void> runFlow(Flow flow, {Term? term}) async {
     if (_flowRunning) throw StateError('a flow is already running');
     _flowRunning = true;
     try {

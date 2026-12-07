@@ -1,7 +1,7 @@
 //! Multi-step shortcuts on a [`Puppet`]: from wherever the session is, back
 //! out to `MainMenu`, then through the menus to one destination screen.
 //! Term prompts get the caller's chosen [`Term`], and `Login` gets the
-//! caller's [`Credentials`]; without them the flow stops on `Login`.
+//! caller's [`Credentials`]; without either, the flow stops on that prompt.
 
 use std::fmt;
 
@@ -58,13 +58,14 @@ const MAX_EXITS: usize = 8;
 /// Term or `Login` prompts answered before the destination.
 const MAX_PROMPTS: usize = 4;
 
-/// Runs `flow` and returns the screen it lands on: the destination, or
-/// `Login` if it was asked for and `credentials` is `None`. A rejected
+/// Runs `flow` and returns the screen it lands on: the destination, the
+/// term prompt if `term` is `None`, or `Login` if it was asked for and
+/// `credentials` is `None`. A rejected
 /// login fails with a [`CredentialsRejected`] (check with `downcast_ref`).
 pub async fn run(
     p: &mut Puppet,
     flow: Flow,
-    term: Term,
+    term: Option<Term>,
     credentials: Option<&Credentials>,
 ) -> Result<ClassifiedScreen> {
     p.refresh().await?;
@@ -149,10 +150,11 @@ async fn open_registration_info(
     m.select(s, &option.key).await
 }
 
-/// Answers term prompts and `Login` until some other screen shows.
+/// Answers term prompts and `Login` until some other screen shows, or one
+/// shows that there is no answer for.
 async fn answer_prompts(
     p: &mut Puppet,
-    term: Term,
+    term: Option<Term>,
     credentials: Option<&Credentials>,
 ) -> Result<ClassifiedScreen> {
     for _ in 0..MAX_PROMPTS {
@@ -165,6 +167,9 @@ async fn answer_prompts(
             TuiScreen::Menu(m)
                 if matches!(m.menu, MenuKind::SelectPeriod | MenuKind::HorarioSemester) =>
             {
+                let Some(term) = term else {
+                    bail!("no term provided for {:?}", m.menu)
+                };
                 p.act(async |m: &MenuScreen, s| m.choose_term(s, term).await)
                     .await?;
             }

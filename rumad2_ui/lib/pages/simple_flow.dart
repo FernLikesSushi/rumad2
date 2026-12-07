@@ -9,6 +9,7 @@ import '../components/notice_dialog.dart';
 import '../components/page_app_bar.dart';
 import '../components/layout.dart';
 import '../components/responsive_grid.dart';
+import '../components/term_prompt.dart';
 import '../components/tile_button.dart';
 import '../l10n/l10n.dart';
 import '../provider/session.dart';
@@ -25,9 +26,6 @@ class SimpleFlowPage extends ConsumerStatefulWidget {
 }
 
 class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
-  /// Answers the term prompts on the way (course search, matriculate).
-  Term _term = Term.firstSemester;
-
   /// Opens the screen-by-screen view for the rest of the session.
   void _openAdvanced() {
     ref.read(rumadSessionProvider.notifier).advancedMode = true;
@@ -36,14 +34,18 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
 
   /// Runs [flow], then shows the session view. A failure disconnects.
   Future<void> _run(Flow flow) async {
-    final term = _term;
+    Term? term;
+    if (_asksTerm(flow)) {
+      term = await showTermPrompt(context);
+      if (term == null || !mounted) return;
+    }
     final notifier = ref.read(rumadSessionProvider.notifier);
     // Disconnecting leaves this page, so the error shows on the root.
     final rootContext = Navigator.of(context, rootNavigator: true).context;
     try {
       await RumadSessionNotifier.runFlowMutation(flow).run(
         ref,
-        (tx) => tx.get(rumadSessionProvider.notifier).runFlow(flow, term),
+        (tx) => tx.get(rumadSessionProvider.notifier).runFlow(flow, term: term),
       );
       // present the session view if the flow completed successfully
       if (mounted) context.go(Routes.session);
@@ -83,17 +85,6 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
                   l10n.launcherTitle,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                DropdownMenu<Term>(
-                  expandedInsets: EdgeInsets.zero,
-                  enabled: !busy,
-                  label: Text(l10n.launcherTerm),
-                  initialSelection: _term,
-                  onSelected: (t) => setState(() => _term = t ?? _term),
-                  dropdownMenuEntries: [
-                    for (final t in Term.values)
-                      DropdownMenuEntry(value: t, label: _termLabel(l10n, t)),
-                  ],
-                ),
                 // One button per flow.
                 ResponsiveGrid(
                   children: [
@@ -125,7 +116,7 @@ class _SimpleFlowPageState extends ConsumerState<SimpleFlowPage> {
   }
 }
 
-// Icons and localized text for each flow and term.
+// Icons and localized text for each flow.
 
 IconData _flowIcon(Flow flow) => switch (flow) {
   Flow.curriculum => LucideIcons.graduationCap,
@@ -148,9 +139,8 @@ String _flowDescription(AppLocalizations l10n, Flow flow) => switch (flow) {
   Flow.matriculate => l10n.launcherFlowsMatriculateDescription,
 };
 
-String _termLabel(AppLocalizations l10n, Term term) => switch (term) {
-  Term.firstSemester => l10n.enrollDialogTermsFirstSemester,
-  Term.secondSemester => l10n.enrollDialogTermsSecondSemester,
-  Term.firstSummer => l10n.enrollDialogTermsFirstSummer,
-  Term.secondSummer => l10n.enrollDialogTermsSecondSummer,
+/// Whether [flow] passes a term prompt on the way to its screen.
+bool _asksTerm(Flow flow) => switch (flow) {
+  Flow.courseSearch || Flow.matriculate => true,
+  Flow.curriculum || Flow.registrationInfo => false,
 };

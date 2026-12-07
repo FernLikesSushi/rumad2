@@ -70,7 +70,7 @@ class _FakeSession extends RumadSession {
   @override
   Future<void> runFlow({
     required Flow flow,
-    required Term term,
+    Term? term,
     Credentials? credentials,
   }) async {}
 

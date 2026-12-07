@@ -105,6 +105,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SessionError dco_decode_box_autoadd_session_error(dynamic raw);
 
   @protected
+  Term dco_decode_box_autoadd_term(dynamic raw);
+
+  @protected
   UnknownScreen dco_decode_box_autoadd_unknown_screen(dynamic raw);
 
   @protected
@@ -246,6 +249,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Dialog? dco_decode_opt_box_autoadd_dialog(dynamic raw);
+
+  @protected
+  Term? dco_decode_opt_box_autoadd_term(dynamic raw);
 
   @protected
   PanelSection dco_decode_panel_section(dynamic raw);
@@ -417,6 +423,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  Term sse_decode_box_autoadd_term(SseDeserializer deserializer);
+
+  @protected
   UnknownScreen sse_decode_box_autoadd_unknown_screen(
     SseDeserializer deserializer,
   );
@@ -580,6 +589,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Dialog? sse_decode_opt_box_autoadd_dialog(SseDeserializer deserializer);
+
+  @protected
+  Term? sse_decode_opt_box_autoadd_term(SseDeserializer deserializer);
 
   @protected
   PanelSection sse_decode_panel_section(SseDeserializer deserializer);
@@ -777,6 +789,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     SessionError self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_term(Term self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_unknown_screen(
@@ -1005,6 +1020,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     Dialog? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_term(Term? self, SseSerializer serializer);
 
   @protected
   void sse_encode_panel_section(PanelSection self, SseSerializer serializer);

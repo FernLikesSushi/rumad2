@@ -1001,12 +1001,6 @@ abstract class AppLocalizations {
   /// **'What do you want to do?'**
   String get launcherTitle;
 
-  /// No description provided for @launcherTerm.
-  ///
-  /// In en, this message translates to:
-  /// **'Term'**
-  String get launcherTerm;
-
   /// No description provided for @launcherFlowsCurriculumLabel.
   ///
   /// In en, this message translates to:
@@ -1073,17 +1067,17 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get launcherHome;
 
+  /// No description provided for @termPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which term?'**
+  String get termPromptTitle;
+
   /// No description provided for @enrollDialogTitle.
   ///
   /// In en, this message translates to:
   /// **'Enroll profile'**
   String get enrollDialogTitle;
-
-  /// No description provided for @enrollDialogTerm.
-  ///
-  /// In en, this message translates to:
-  /// **'Term'**
-  String get enrollDialogTerm;
 
   /// No description provided for @enrollDialogTermsFirstSemester.
   ///

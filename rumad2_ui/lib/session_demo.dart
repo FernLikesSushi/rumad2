@@ -31,7 +31,7 @@ Future<void> main() async {
     //    needs Login stops there.
     await session.runFlow(
       flow: Flow.curriculum,
-      term: Term.firstSemester,
+      term: null,
       credentials: null,
     );
   } on SessionError catch (e) {

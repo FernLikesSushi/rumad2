@@ -109,7 +109,7 @@ abstract class RustLibApi extends BaseApi {
   Future<void> crateApiSessionRumadSessionRunFlow({
     required RumadSession that,
     required Flow flow,
-    required Term term,
+    Term? term,
     Credentials? credentials,
   });
 
@@ -399,7 +399,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<void> crateApiSessionRumadSessionRunFlow({
     required RumadSession that,
     required Flow flow,
-    required Term term,
+    Term? term,
     Credentials? credentials,
   }) {
     return handler.executeNormal(
@@ -411,7 +411,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_flow(flow, serializer);
-          sse_encode_term(term, serializer);
+          sse_encode_opt_box_autoadd_term(term, serializer);
           sse_encode_opt_box_autoadd_credentials(credentials, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -782,6 +782,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SessionError dco_decode_box_autoadd_session_error(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_session_error(raw);
+  }
+
+  @protected
+  Term dco_decode_box_autoadd_term(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_term(raw);
   }
 
   @protected
@@ -1263,6 +1269,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Term? dco_decode_opt_box_autoadd_term(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_term(raw);
+  }
+
+  @protected
   PanelSection dco_decode_panel_section(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1720,6 +1732,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_session_error(deserializer));
+  }
+
+  @protected
+  Term sse_decode_box_autoadd_term(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_term(deserializer));
   }
 
   @protected
@@ -2339,6 +2357,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Term? sse_decode_opt_box_autoadd_term(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_term(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PanelSection sse_decode_panel_section(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_section = sse_decode_String(deserializer);
@@ -2834,6 +2863,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_session_error(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_term(Term self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_term(self, serializer);
   }
 
   @protected
@@ -3377,6 +3412,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_term(Term? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_term(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_panel_section(PanelSection self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.section, serializer);
@@ -3665,11 +3710,11 @@ class RumadSessionImpl extends RustOpaque implements RumadSession {
 
   /// Drives the session from wherever it is to `flow`'s destination,
   /// answering term prompts with `term` and `Login` with `credentials`.
-  /// Without credentials it stops on `Login`. Holds the session for the
+  /// Without either it stops on that prompt. Holds the session for the
   /// whole flow, so nothing else interleaves with its steps.
   Future<void> runFlow({
     required Flow flow,
-    required Term term,
+    Term? term,
     Credentials? credentials,
   }) => RustLib.instance.api.crateApiSessionRumadSessionRunFlow(
     that: this,

@@ -481,9 +481,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get launcherTitle => '¿Qué quieres hacer?';
 
   @override
-  String get launcherTerm => 'Semestre';
-
-  @override
   String get launcherFlowsCurriculumLabel => 'Currículo';
 
   @override
@@ -521,10 +518,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get launcherHome => 'Inicio';
 
   @override
-  String get enrollDialogTitle => 'Matricular perfil';
+  String get termPromptTitle => '¿Para qué semestre?';
 
   @override
-  String get enrollDialogTerm => 'Semestre';
+  String get enrollDialogTitle => 'Matricular perfil';
 
   @override
   String get enrollDialogTermsFirstSemester => '1er Semestre';

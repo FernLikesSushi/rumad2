@@ -13,6 +13,7 @@ import '../components/layout.dart';
 import '../components/notice_dialog.dart';
 import '../components/page_app_bar.dart';
 import '../components/room_link.dart';
+import '../components/term_prompt.dart';
 import '../components/time_block_editor.dart';
 import '../components/week_calendar.dart';
 import '../l10n/l10n.dart';
@@ -323,7 +324,8 @@ class _EnrollDialog extends ConsumerStatefulWidget {
 }
 
 class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
-  Term _term = Term.firstSemester;
+  /// The term of the last run, for its failure message.
+  Term? _term;
   bool _allowSectionChanges = false;
   final _id = TextEditingController();
   final _accessCode = TextEditingController();
@@ -338,13 +340,6 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
     _ssn.dispose();
     super.dispose();
   }
-
-  String _termLabel(AppLocalizations l10n, Term term) => switch (term) {
-    Term.firstSemester => l10n.enrollDialogTermsFirstSemester,
-    Term.secondSemester => l10n.enrollDialogTermsSecondSemester,
-    Term.firstSummer => l10n.enrollDialogTermsFirstSummer,
-    Term.secondSummer => l10n.enrollDialogTermsSecondSummer,
-  };
 
   void _saveCredentials() {
     final birth = _birthDate;
@@ -442,8 +437,9 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
   /// offered for enrollment right now.
   String _failureReason(AppLocalizations l10n, EnrollmentState enrollment) {
     final message = enrollment.message ?? '';
-    if (message.contains('still on SelectPeriod')) {
-      return l10n.enrollDialogTermUnavailable(_termLabel(l10n, _term));
+    final term = _term;
+    if (term != null && message.contains('still on SelectPeriod')) {
+      return l10n.enrollDialogTermUnavailable(termLabel(l10n, term));
     }
     return message;
   }
@@ -461,7 +457,6 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Spacing.sm,
         children: [
-          _termSelector(l10n, enrollment.isRunning),
           _sectionChangesToggle(l10n, enrollment.isRunning),
           _credentialsSection(context, l10n, enrollment, hasCredentials),
           if (statusMessage != null) Text(statusMessage),
@@ -525,22 +520,6 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
       EnrollmentStatus.credentialsRejected =>
         l10n.enrollDialogCredentialsRejected,
     };
-  }
-
-  Widget _termSelector(AppLocalizations l10n, bool running) {
-    return DropdownMenu<Term>(
-      enabled: !running,
-      expandedInsets: EdgeInsets.zero,
-      label: Text(l10n.enrollDialogTerm),
-      initialSelection: _term,
-      onSelected: (term) {
-        if (term != null) setState(() => _term = term);
-      },
-      dropdownMenuEntries: [
-        for (final term in Term.values)
-          DropdownMenuEntry(value: term, label: _termLabel(l10n, term)),
-      ],
-    );
   }
 
   Widget _credentialsSection(
@@ -731,6 +710,16 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
     );
   }
 
+  /// Asks for the term, then enrolls every course in it.
+  Future<void> _enroll() async {
+    final term = await showTermPrompt(context);
+    if (term == null || !mounted) return;
+    setState(() => _term = term);
+    await ref
+        .read(enrollmentRunnerProvider.notifier)
+        .enrollAll(term, allowSectionChanges: _allowSectionChanges);
+  }
+
   List<Widget> _dialogActions(
     AppLocalizations l10n,
     bool hasCredentials,
@@ -742,11 +731,7 @@ class _EnrollDialogState extends ConsumerState<_EnrollDialog> {
         child: Text(l10n.enrollDialogClose),
       ),
       FilledButton(
-        onPressed: !hasCredentials || running
-            ? null
-            : () => ref
-                  .read(enrollmentRunnerProvider.notifier)
-                  .enrollAll(_term, allowSectionChanges: _allowSectionChanges),
+        onPressed: !hasCredentials || running ? null : _enroll,
         child: Text(l10n.enrollDialogStart),
       ),
     ];
